@@ -140,7 +140,7 @@ export default function RulesPage() {
     if (!ruleId) return;
     const section = ruleSection(ruleId);
     if (section) markSeen(`rule:${section.id}`);
-    const t = setTimeout(() => document.getElementById(ruleAnchor(section?.id ?? ruleId))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    const t = setTimeout(() => document.getElementById(ruleAnchor(section?.id ?? ruleId))?.scrollIntoView({ block: 'start' }), 50);
     return () => clearTimeout(t);
   }, [ruleId, location.key]);
 

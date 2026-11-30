@@ -16,8 +16,8 @@ export default function GrammarIndex() {
   return (
     <div>
       <PageHeader title={sk.grammar.title} subtitle={sk.grammar.subtitle} />
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           {lessons.map((l) => {
             const topics = GRAMMAR_TOPICS.filter((t) => t.lesson === l);
             return (
@@ -39,7 +39,7 @@ export default function GrammarIndex() {
             );
           })}
         </div>
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <div className="lg:sticky lg:top-6">
             <ParticleHelper />
           </div>
