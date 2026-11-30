@@ -53,3 +53,7 @@ $RECYCLE.BIN/
 *.bak
 tmp/
 temp/
+
+# Private course material (handouts, raw word list) - never committed
+content/
+_private/
