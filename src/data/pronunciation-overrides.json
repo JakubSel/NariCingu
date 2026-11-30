@@ -1,0 +1,6 @@
+{
+  "태권도": { "respell": "태꿘도", "rules": ["tensing"] },
+  "물가": { "respell": "물까", "rules": ["tensing"] },
+  "꽃잎": { "respell": "꼰닙", "rules": ["n-insertion", "nasalization"] },
+  "솜이불": { "respell": "솜니불", "rules": ["n-insertion"] }
+}

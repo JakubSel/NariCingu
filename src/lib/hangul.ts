@@ -1,6 +1,4 @@
-const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const MEDIALS = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
-const FINALS = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+import { FINALS, INITIALS, VOWELS } from './pronunciation/jamo.ts';
 
 export interface Jamo {
   initial: string;
@@ -13,7 +11,7 @@ export function decompose(syllable: string): Jamo | null {
   if (Number.isNaN(code) || code < 0 || code > 11171) return null;
   return {
     initial: INITIALS[Math.floor(code / 588)],
-    medial: MEDIALS[Math.floor((code % 588) / 28)],
+    medial: VOWELS[Math.floor((code % 588) / 28)],
     final: FINALS[code % 28],
   };
 }

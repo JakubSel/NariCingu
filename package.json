@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "validate": "node scripts/validate-content.mjs",
-    "sync-stories": "node scripts/sync-stories.mjs"
+    "sync-stories": "node scripts/sync-stories.mjs",
+    "test": "vitest run",
+    "import-vocabulary": "node scripts/import-vocabulary.mjs"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -23,6 +25,7 @@
     "postcss": "8.4.49",
     "tailwindcss": "3.4.17",
     "typescript": "5.6.3",
-    "vite": "6.0.7"
+    "vite": "6.0.7",
+    "vitest": "3.0.9"
   }
 }
