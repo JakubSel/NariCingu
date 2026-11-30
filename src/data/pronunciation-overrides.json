@@ -2,5 +2,8 @@
   "태권도": { "respell": "태꿘도", "rules": ["tensing"] },
   "물가": { "respell": "물까", "rules": ["tensing"] },
   "꽃잎": { "respell": "꼰닙", "rules": ["n-insertion", "nasalization"] },
-  "솜이불": { "respell": "솜니불", "rules": ["n-insertion"] }
+  "솜이불": { "respell": "솜니불", "rules": ["n-insertion"] },
+  "거예요": { "respell": "꺼예요", "rules": ["tensing"] },
+  "거입니다": { "respell": "꺼입니다", "rules": ["tensing"] },
+  "거입니까": { "respell": "꺼입니까", "rules": ["tensing"] }
 }

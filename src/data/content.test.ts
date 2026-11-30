@@ -52,3 +52,14 @@ describe('pronunciation rule sections', () => {
     expect(pronounce(korean).rules).toContain(rule);
   });
 });
+
+describe('pronunciation overrides', () => {
+  it.each([
+    ['제 거예요.', 'če kkŏ-je-jo.'],
+    ['누구 거예요?', 'nu-gu kkŏ-je-jo?'],
+    ['누구 거입니까?', 'nu-gu kkŏ-im-ni-kka?'],
+    ['거기', 'kŏ-gi'], // only 거 + copula is tensed
+  ])('%s → %s', (text, pron) => {
+    expect(pronounce(text).pronunciation).toBe(pron);
+  });
+});
