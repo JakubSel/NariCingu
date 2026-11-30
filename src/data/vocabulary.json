@@ -1,0 +1,1408 @@
+{
+  "entries": [
+    {
+      "id": "lesson-1:중국",
+      "lesson": 1,
+      "korean": "중국",
+      "meaning": "Čína",
+      "sourceMeaning": "Čína",
+      "type": "country",
+      "pronunciation": "čuŋ-guk",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-1:일본",
+      "lesson": 1,
+      "korean": "일본",
+      "meaning": "Japonsko",
+      "sourceMeaning": "Japonsko",
+      "type": "country",
+      "pronunciation": "il-bon",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-1:프랑스",
+      "lesson": 1,
+      "korean": "프랑스",
+      "meaning": "Francúzsko",
+      "sourceMeaning": "Francie",
+      "type": "country",
+      "pronunciation": "phŭ-raŋ-sŭ",
+      "rules": []
+    },
+    {
+      "id": "lesson-1:호주",
+      "lesson": 1,
+      "korean": "호주",
+      "meaning": "Austrália",
+      "sourceMeaning": "Austrálie",
+      "type": "country",
+      "pronunciation": "ho-džu",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-1:선생님",
+      "lesson": 1,
+      "korean": "선생님",
+      "meaning": "učiteľ, učiteľka",
+      "sourceMeaning": "učitel",
+      "type": "profession",
+      "pronunciation": "sŏn-seŋ-nim",
+      "rules": []
+    },
+    {
+      "id": "lesson-1:의사",
+      "lesson": 1,
+      "korean": "의사",
+      "meaning": "lekár, lekárka",
+      "sourceMeaning": "lékař",
+      "type": "profession",
+      "pronunciation": "ŭi-sa",
+      "rules": []
+    },
+    {
+      "id": "lesson-1:요리사",
+      "lesson": 1,
+      "korean": "요리사",
+      "meaning": "kuchár, kuchárka",
+      "sourceMeaning": "kuchař",
+      "type": "profession",
+      "pronunciation": "jo-ri-sa",
+      "rules": []
+    },
+    {
+      "id": "lesson-1:가수",
+      "lesson": 1,
+      "korean": "가수",
+      "meaning": "spevák, speváčka",
+      "sourceMeaning": "zpěvák",
+      "type": "profession",
+      "pronunciation": "ka-su",
+      "rules": []
+    },
+    {
+      "id": "lesson-1:미국",
+      "lesson": 1,
+      "korean": "미국",
+      "meaning": "USA, Spojené štáty",
+      "sourceMeaning": "USA",
+      "type": "country",
+      "pronunciation": "mi-guk",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-1:한국",
+      "lesson": 1,
+      "korean": "한국",
+      "meaning": "Južná Kórea",
+      "sourceMeaning": "JIžní Korea",
+      "type": "country",
+      "pronunciation": "han-guk",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-1:독일",
+      "lesson": 1,
+      "korean": "독일",
+      "meaning": "Nemecko",
+      "sourceMeaning": "Německo",
+      "type": "country",
+      "pronunciation": "to-gil",
+      "rules": [
+        "liaison",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-1:영국",
+      "lesson": 1,
+      "korean": "영국",
+      "meaning": "Anglicko, Veľká Británia",
+      "sourceMeaning": "Anglie",
+      "type": "country",
+      "pronunciation": "jŏŋ-guk",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-1:학생",
+      "lesson": 1,
+      "korean": "학생",
+      "meaning": "študent, študentka",
+      "sourceMeaning": "student",
+      "type": "profession",
+      "pronunciation": "hak-sseŋ",
+      "rules": [
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-1:회사원",
+      "lesson": 1,
+      "korean": "회사원",
+      "meaning": "zamestnanec vo firme",
+      "sourceMeaning": "zaměstnanec ve firmě",
+      "type": "profession",
+      "pronunciation": "hwe-sa-wŏn",
+      "rules": []
+    },
+    {
+      "id": "lesson-1:기자",
+      "lesson": 1,
+      "korean": "기자",
+      "meaning": "reportér, novinár",
+      "sourceMeaning": "reportér",
+      "type": "profession",
+      "pronunciation": "ki-dža",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-1:군인",
+      "lesson": 1,
+      "korean": "군인",
+      "meaning": "vojak",
+      "sourceMeaning": "voják",
+      "type": "profession",
+      "pronunciation": "ku-nin",
+      "rules": [
+        "liaison"
+      ]
+    },
+    {
+      "id": "lesson-2:저",
+      "lesson": 2,
+      "korean": "저",
+      "meaning": "ja (zdvorilo)",
+      "sourceMeaning": "já",
+      "type": "other",
+      "pronunciation": "čŏ",
+      "rules": []
+    },
+    {
+      "id": "lesson-2:주부",
+      "lesson": 2,
+      "korean": "주부",
+      "meaning": "žena v domácnosti",
+      "sourceMeaning": "žena v domácnosti",
+      "type": "profession",
+      "pronunciation": "ču-bu",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-2:사람",
+      "lesson": 2,
+      "korean": "사람",
+      "meaning": "človek",
+      "sourceMeaning": "člověk",
+      "type": "noun",
+      "pronunciation": "sa-ram",
+      "rules": []
+    },
+    {
+      "id": "lesson-2:네",
+      "lesson": 2,
+      "korean": "네",
+      "meaning": "áno",
+      "sourceMeaning": "ano",
+      "type": "other",
+      "pronunciation": "ne",
+      "rules": []
+    },
+    {
+      "id": "lesson-2:아니요",
+      "lesson": 2,
+      "korean": "아니요",
+      "meaning": "nie",
+      "sourceMeaning": "ne",
+      "type": "other",
+      "pronunciation": "a-ni-jo",
+      "rules": []
+    },
+    {
+      "id": "lesson-2:어느",
+      "lesson": 2,
+      "korean": "어느",
+      "meaning": "ktorý, ktorá, ktoré",
+      "sourceMeaning": "který",
+      "type": "other",
+      "pronunciation": "ŏ-nŭ",
+      "rules": []
+    },
+    {
+      "id": "lesson-2:나라",
+      "lesson": 2,
+      "korean": "나라",
+      "meaning": "krajina, štát",
+      "sourceMeaning": "země, stát",
+      "type": "noun",
+      "pronunciation": "na-ra",
+      "rules": []
+    },
+    {
+      "id": "lesson-2:캐나다",
+      "lesson": 2,
+      "korean": "캐나다",
+      "meaning": "Kanada",
+      "sourceMeaning": "Kanada",
+      "type": "country",
+      "pronunciation": "khe-na-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-2:인도",
+      "lesson": 2,
+      "korean": "인도",
+      "meaning": "India",
+      "sourceMeaning": "Indie",
+      "type": "country",
+      "pronunciation": "in-do",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-2:여러분",
+      "lesson": 2,
+      "korean": "여러분",
+      "meaning": "vy všetci (oslovenie skupiny)",
+      "sourceMeaning": "všichni, \"hej vy\", \"hej lidi\"",
+      "type": "other",
+      "pronunciation": "jŏ-rŏ-bun",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:의자",
+      "lesson": 3,
+      "korean": "의자",
+      "meaning": "stolička",
+      "sourceMeaning": "židle",
+      "type": "noun",
+      "pronunciation": "ŭi-dža",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:공책",
+      "lesson": 3,
+      "korean": "공책",
+      "meaning": "zošit",
+      "sourceMeaning": "sešit",
+      "type": "noun",
+      "pronunciation": "koŋ-čhek",
+      "rules": []
+    },
+    {
+      "id": "lesson-3:볼펜",
+      "lesson": 3,
+      "korean": "볼펜",
+      "meaning": "pero (guľôčkové)",
+      "sourceMeaning": "pero",
+      "type": "noun",
+      "pronunciation": "pol-phen",
+      "rules": []
+    },
+    {
+      "id": "lesson-3:지우개",
+      "lesson": 3,
+      "korean": "지우개",
+      "meaning": "guma (na gumovanie)",
+      "sourceMeaning": "guma",
+      "type": "noun",
+      "pronunciation": "či-u-ge",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:시계",
+      "lesson": 3,
+      "korean": "시계",
+      "meaning": "hodiny, hodinky",
+      "sourceMeaning": "hodiny",
+      "type": "noun",
+      "pronunciation": "ši-ge",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:사전",
+      "lesson": 3,
+      "korean": "사전",
+      "meaning": "slovník",
+      "sourceMeaning": "slovník",
+      "type": "noun",
+      "pronunciation": "sa-džŏn",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:휴대폰",
+      "lesson": 3,
+      "korean": "휴대폰",
+      "meaning": "mobilný telefón",
+      "sourceMeaning": "mobilní telefon",
+      "type": "noun",
+      "pronunciation": "hju-de-phon",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:지도",
+      "lesson": 3,
+      "korean": "지도",
+      "meaning": "mapa",
+      "sourceMeaning": "mapa",
+      "type": "noun",
+      "pronunciation": "či-do",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:창문",
+      "lesson": 3,
+      "korean": "창문",
+      "meaning": "okno",
+      "sourceMeaning": "okno",
+      "type": "noun",
+      "pronunciation": "čhaŋ-mun",
+      "rules": []
+    },
+    {
+      "id": "lesson-3:모자",
+      "lesson": 3,
+      "korean": "모자",
+      "meaning": "čiapka, klobúk",
+      "sourceMeaning": "čepice",
+      "type": "noun",
+      "pronunciation": "mo-dža",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:우산",
+      "lesson": 3,
+      "korean": "우산",
+      "meaning": "dáždnik",
+      "sourceMeaning": "deštník",
+      "type": "noun",
+      "pronunciation": "u-san",
+      "rules": []
+    },
+    {
+      "id": "lesson-3:신문",
+      "lesson": 3,
+      "korean": "신문",
+      "meaning": "noviny",
+      "sourceMeaning": "noviny",
+      "type": "noun",
+      "pronunciation": "šin-mun",
+      "rules": []
+    },
+    {
+      "id": "lesson-3:카메라",
+      "lesson": 3,
+      "korean": "카메라",
+      "meaning": "fotoaparát",
+      "sourceMeaning": "fotoaparát",
+      "type": "noun",
+      "pronunciation": "kha-me-ra",
+      "rules": []
+    },
+    {
+      "id": "lesson-3:안경",
+      "lesson": 3,
+      "korean": "안경",
+      "meaning": "okuliare",
+      "sourceMeaning": "brýle",
+      "type": "noun",
+      "pronunciation": "an-gjŏŋ",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:동전",
+      "lesson": 3,
+      "korean": "동전",
+      "meaning": "minca",
+      "sourceMeaning": "mince",
+      "type": "noun",
+      "pronunciation": "toŋ-džŏn",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-4:국적",
+      "lesson": 4,
+      "korean": "국적",
+      "meaning": "národnosť, štátna príslušnosť",
+      "sourceMeaning": "národnost",
+      "type": "noun",
+      "pronunciation": "kuk-ččŏk",
+      "rules": [
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-4:명함",
+      "lesson": 4,
+      "korean": "명함",
+      "meaning": "vizitka",
+      "sourceMeaning": "vizitka",
+      "type": "noun",
+      "pronunciation": "mjŏŋ-ham",
+      "pronunciationAlt": "mjŏŋ-am",
+      "rules": [
+        "h-drop"
+      ]
+    },
+    {
+      "id": "lesson-4:전화번호",
+      "lesson": 4,
+      "korean": "전화번호",
+      "meaning": "telefónne číslo",
+      "sourceMeaning": "telefonní číslo",
+      "type": "noun",
+      "pronunciation": "čŏn-hwa-bŏn-ho",
+      "pronunciationAlt": "čŏ-nwa-bŏ-no",
+      "rules": [
+        "h-drop",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-4:직업",
+      "lesson": 4,
+      "korean": "직업",
+      "meaning": "povolanie, zamestnanie",
+      "sourceMeaning": "zaměstnání",
+      "type": "noun",
+      "pronunciation": "či-gŏp",
+      "rules": [
+        "liaison",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-4:영어",
+      "lesson": 4,
+      "korean": "영어",
+      "meaning": "angličtina",
+      "sourceMeaning": "angličtina",
+      "type": "noun",
+      "pronunciation": "jŏŋ-ŏ",
+      "rules": []
+    },
+    {
+      "id": "lesson-4:컴퓨터",
+      "lesson": 4,
+      "korean": "컴퓨터",
+      "meaning": "počítač",
+      "sourceMeaning": "počítač",
+      "type": "noun",
+      "pronunciation": "khŏm-phju-thŏ",
+      "rules": []
+    },
+    {
+      "id": "lesson-4:전자 사전",
+      "lesson": 4,
+      "korean": "전자 사전",
+      "meaning": "elektronický slovník",
+      "sourceMeaning": "elektronický slovník",
+      "type": "noun",
+      "pronunciation": "čŏn-dža sa-džŏn",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-4:복사기",
+      "lesson": 4,
+      "korean": "복사기",
+      "meaning": "kopírka",
+      "sourceMeaning": "kopírka",
+      "type": "noun",
+      "pronunciation": "pok-ssa-gi",
+      "rules": [
+        "tensing",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-4:핸드폰",
+      "lesson": 4,
+      "korean": "핸드폰",
+      "meaning": "mobil",
+      "sourceMeaning": "mobil",
+      "type": "noun",
+      "pronunciation": "hen-dŭ-phon",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-4:가위",
+      "lesson": 4,
+      "korean": "가위",
+      "meaning": "nožnice",
+      "sourceMeaning": "nůžky",
+      "type": "noun",
+      "pronunciation": "ka-wi",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:구두",
+      "lesson": 5,
+      "korean": "구두",
+      "meaning": "elegantné topánky",
+      "sourceMeaning": "elegantní boty",
+      "type": "noun",
+      "pronunciation": "ku-du",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:지갑",
+      "lesson": 5,
+      "korean": "지갑",
+      "meaning": "peňaženka",
+      "sourceMeaning": "peněženka",
+      "type": "noun",
+      "pronunciation": "či-gap",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:잡지",
+      "lesson": 5,
+      "korean": "잡지",
+      "meaning": "časopis",
+      "sourceMeaning": "časopis",
+      "type": "noun",
+      "pronunciation": "čap-čči",
+      "rules": [
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-5:교통카드",
+      "lesson": 5,
+      "korean": "교통카드",
+      "meaning": "karta na MHD",
+      "sourceMeaning": "kartička na mhd",
+      "type": "noun",
+      "pronunciation": "kjo-thoŋ-kha-dŭ",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:휴지",
+      "lesson": 5,
+      "korean": "휴지",
+      "meaning": "papierová vreckovka, toaletný papier",
+      "sourceMeaning": "kapesník, toaletní papír",
+      "type": "noun",
+      "pronunciation": "hju-dži",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:사과",
+      "lesson": 5,
+      "korean": "사과",
+      "meaning": "jablko",
+      "sourceMeaning": "jablko",
+      "type": "noun",
+      "pronunciation": "sa-gwa",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:영화",
+      "lesson": 5,
+      "korean": "영화",
+      "meaning": "film",
+      "sourceMeaning": "film",
+      "type": "noun",
+      "pronunciation": "jŏŋ-hwa",
+      "pronunciationAlt": "jŏŋ-wa",
+      "rules": [
+        "h-drop"
+      ]
+    },
+    {
+      "id": "lesson-5:우유",
+      "lesson": 5,
+      "korean": "우유",
+      "meaning": "mlieko",
+      "sourceMeaning": "mléko",
+      "type": "noun",
+      "pronunciation": "u-ju",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:딸기",
+      "lesson": 5,
+      "korean": "딸기",
+      "meaning": "jahoda",
+      "sourceMeaning": "jahoda",
+      "type": "noun",
+      "pronunciation": "ttal-gi",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:방",
+      "lesson": 5,
+      "korean": "방",
+      "meaning": "izba",
+      "sourceMeaning": "pokoj",
+      "type": "noun",
+      "pronunciation": "paŋ",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:냉장고",
+      "lesson": 5,
+      "korean": "냉장고",
+      "meaning": "chladnička",
+      "sourceMeaning": "lednice",
+      "type": "noun",
+      "pronunciation": "neŋ-džaŋ-go",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:에어컨",
+      "lesson": 5,
+      "korean": "에어컨",
+      "meaning": "klimatizácia",
+      "sourceMeaning": "klimatizace",
+      "type": "noun",
+      "pronunciation": "e-ŏ-khŏn",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:자",
+      "lesson": 5,
+      "korean": "자",
+      "meaning": "pravítko",
+      "sourceMeaning": "pravítko",
+      "type": "noun",
+      "pronunciation": "ča",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:커피",
+      "lesson": 5,
+      "korean": "커피",
+      "meaning": "káva",
+      "sourceMeaning": "káva",
+      "type": "noun",
+      "pronunciation": "khŏ-phi",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:콜라",
+      "lesson": 5,
+      "korean": "콜라",
+      "meaning": "kola",
+      "sourceMeaning": "kola",
+      "type": "noun",
+      "pronunciation": "khol-la",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:주스",
+      "lesson": 5,
+      "korean": "주스",
+      "meaning": "džús",
+      "sourceMeaning": "džus",
+      "type": "noun",
+      "pronunciation": "ču-sŭ",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:물",
+      "lesson": 5,
+      "korean": "물",
+      "meaning": "voda",
+      "sourceMeaning": "voda",
+      "type": "noun",
+      "pronunciation": "mul",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:오렌지",
+      "lesson": 5,
+      "korean": "오렌지",
+      "meaning": "pomaranč",
+      "sourceMeaning": "pomeranč",
+      "type": "noun",
+      "pronunciation": "o-ren-dži",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:집",
+      "lesson": 5,
+      "korean": "집",
+      "meaning": "dom, domov",
+      "sourceMeaning": "dům",
+      "type": "noun",
+      "pronunciation": "čip",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:바나나",
+      "lesson": 5,
+      "korean": "바나나",
+      "meaning": "banán",
+      "sourceMeaning": "banán",
+      "type": "noun",
+      "pronunciation": "pa-na-na",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:텔레비전",
+      "lesson": 5,
+      "korean": "텔레비전",
+      "meaning": "televízor",
+      "sourceMeaning": "televize",
+      "type": "noun",
+      "pronunciation": "thel-le-bi-džŏn",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:침대",
+      "lesson": 5,
+      "korean": "침대",
+      "meaning": "posteľ",
+      "sourceMeaning": "postel",
+      "type": "noun",
+      "pronunciation": "čhim-de",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-5:룸메이트",
+      "lesson": 5,
+      "korean": "룸메이트",
+      "meaning": "spolubývajúci",
+      "sourceMeaning": "spolubydlící",
+      "type": "noun",
+      "pronunciation": "rum-me-i-thŭ",
+      "rules": []
+    },
+    {
+      "id": "lesson-5:도서관",
+      "lesson": 5,
+      "korean": "도서관",
+      "meaning": "knižnica",
+      "sourceMeaning": "knihovna",
+      "type": "noun",
+      "pronunciation": "to-sŏ-gwan",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:배우",
+      "lesson": 6,
+      "korean": "배우",
+      "meaning": "herec, herečka",
+      "sourceMeaning": "herec",
+      "type": "profession",
+      "pronunciation": "pe-u",
+      "rules": []
+    },
+    {
+      "id": "lesson-6:태국",
+      "lesson": 6,
+      "korean": "태국",
+      "meaning": "Thajsko",
+      "sourceMeaning": "Thajsko",
+      "type": "country",
+      "pronunciation": "the-guk",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:러시아",
+      "lesson": 6,
+      "korean": "러시아",
+      "meaning": "Rusko",
+      "sourceMeaning": "Rusko",
+      "type": "country",
+      "pronunciation": "rŏ-ši-a",
+      "rules": []
+    },
+    {
+      "id": "lesson-6:꽃",
+      "lesson": 6,
+      "korean": "꽃",
+      "meaning": "kvet",
+      "sourceMeaning": "květina",
+      "type": "noun",
+      "pronunciation": "kkot",
+      "rules": [
+        "final-seven"
+      ]
+    },
+    {
+      "id": "lesson-6:컵",
+      "lesson": 6,
+      "korean": "컵",
+      "meaning": "hrnček, pohár",
+      "sourceMeaning": "hrnek",
+      "type": "noun",
+      "pronunciation": "khŏp",
+      "rules": []
+    },
+    {
+      "id": "lesson-6:옷장",
+      "lesson": 6,
+      "korean": "옷장",
+      "meaning": "šatník, skriňa na oblečenie",
+      "sourceMeaning": "skříň na oblečení",
+      "type": "noun",
+      "pronunciation": "ot-ččaŋ",
+      "rules": [
+        "final-seven",
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-6:자다",
+      "lesson": 6,
+      "korean": "자다",
+      "meaning": "spať",
+      "sourceMeaning": "spát",
+      "type": "verb",
+      "pronunciation": "ča-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:일하다",
+      "lesson": 6,
+      "korean": "일하다",
+      "meaning": "pracovať",
+      "sourceMeaning": "pracovat",
+      "type": "verb",
+      "pronunciation": "il-ha-da",
+      "pronunciationAlt": "i-ra-da",
+      "rules": [
+        "h-drop",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:옷을 사다",
+      "lesson": 6,
+      "korean": "옷을 사다",
+      "meaning": "kúpiť si oblečenie",
+      "sourceMeaning": "koupit oblečení",
+      "type": "verb",
+      "pronunciation": "o-sŭl sa-da",
+      "rules": [
+        "liaison",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:영화를 보다",
+      "lesson": 6,
+      "korean": "영화를 보다",
+      "meaning": "pozerať film",
+      "sourceMeaning": "dívat se na film",
+      "type": "verb",
+      "pronunciation": "jŏŋ-hwa-rŭl po-da",
+      "pronunciationAlt": "jŏŋ-wa-rŭl po-da",
+      "rules": [
+        "h-drop",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:밥을 먹다",
+      "lesson": 6,
+      "korean": "밥을 먹다",
+      "meaning": "jesť (doslova jesť ryžu)",
+      "sourceMeaning": "jíst",
+      "type": "verb",
+      "pronunciation": "pa-bŭl mŏk-tta",
+      "rules": [
+        "liaison",
+        "tensing",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:책을 읽다",
+      "lesson": 6,
+      "korean": "책을 읽다",
+      "meaning": "čítať knihu",
+      "sourceMeaning": "číst knihu",
+      "type": "verb",
+      "pronunciation": "čhe-gŭl ik-tta",
+      "rules": [
+        "liaison",
+        "tensing",
+        "voicing",
+        "double-final"
+      ]
+    },
+    {
+      "id": "lesson-6:은행원",
+      "lesson": 6,
+      "korean": "은행원",
+      "meaning": "bankový úradník, bankár",
+      "sourceMeaning": "bankéř",
+      "type": "profession",
+      "pronunciation": "ŭn-heŋ-wŏn",
+      "pronunciationAlt": "ŭ-neŋ-wŏn",
+      "rules": [
+        "h-drop"
+      ]
+    },
+    {
+      "id": "lesson-6:베트남",
+      "lesson": 6,
+      "korean": "베트남",
+      "meaning": "Vietnam",
+      "sourceMeaning": "Vietnam",
+      "type": "country",
+      "pronunciation": "pe-thŭ-nam",
+      "rules": []
+    },
+    {
+      "id": "lesson-6:몽골",
+      "lesson": 6,
+      "korean": "몽골",
+      "meaning": "Mongolsko",
+      "sourceMeaning": "Mongolsko",
+      "type": "country",
+      "pronunciation": "moŋ-gol",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:돈",
+      "lesson": 6,
+      "korean": "돈",
+      "meaning": "peniaze",
+      "sourceMeaning": "peníze",
+      "type": "noun",
+      "pronunciation": "ton",
+      "rules": []
+    },
+    {
+      "id": "lesson-6:사진",
+      "lesson": 6,
+      "korean": "사진",
+      "meaning": "fotografia",
+      "sourceMeaning": "fotografie",
+      "type": "noun",
+      "pronunciation": "sa-džin",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:옷",
+      "lesson": 6,
+      "korean": "옷",
+      "meaning": "oblečenie",
+      "sourceMeaning": "oblečení",
+      "type": "noun",
+      "pronunciation": "ot",
+      "rules": [
+        "final-seven"
+      ]
+    },
+    {
+      "id": "lesson-6:공부하다",
+      "lesson": 6,
+      "korean": "공부하다",
+      "meaning": "študovať, učiť sa",
+      "sourceMeaning": "studovat",
+      "type": "verb",
+      "pronunciation": "koŋ-bu-ha-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:운동하다",
+      "lesson": 6,
+      "korean": "운동하다",
+      "meaning": "cvičiť, športovať",
+      "sourceMeaning": "cvičit",
+      "type": "verb",
+      "pronunciation": "un-doŋ-ha-da",
+      "pronunciationAlt": "un-doŋ-a-da",
+      "rules": [
+        "h-drop",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:친구를 만나다",
+      "lesson": 6,
+      "korean": "친구를 만나다",
+      "meaning": "stretnúť sa s kamarátom",
+      "sourceMeaning": "potkat kamaráda",
+      "type": "verb",
+      "pronunciation": "čhin-gu-rŭl man-na-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:태권도를 배우다",
+      "lesson": 6,
+      "korean": "태권도를 배우다",
+      "meaning": "učiť sa taekwondo",
+      "sourceMeaning": "učit se taekwondo",
+      "type": "verb",
+      "pronunciation": "the-kkwŏn-do-rŭl pe-u-da",
+      "rules": [
+        "tensing",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:커피를 마시다",
+      "lesson": 6,
+      "korean": "커피를 마시다",
+      "meaning": "piť kávu",
+      "sourceMeaning": "pít kávu",
+      "type": "verb",
+      "pronunciation": "khŏ-phi-rŭl ma-ši-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-6:숙제를 하다",
+      "lesson": 6,
+      "korean": "숙제를 하다",
+      "meaning": "robiť domácu úlohu",
+      "sourceMeaning": "dělat domácí úkoly",
+      "type": "verb",
+      "pronunciation": "suk-čče-rŭl ha-da",
+      "rules": [
+        "tensing",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:백화점",
+      "lesson": 7,
+      "korean": "백화점",
+      "meaning": "obchodný dom",
+      "sourceMeaning": "obchodní dům",
+      "type": "noun",
+      "pronunciation": "pe-khwa-džŏm",
+      "rules": [
+        "aspiration",
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:시장",
+      "lesson": 7,
+      "korean": "시장",
+      "meaning": "trh",
+      "sourceMeaning": "trh",
+      "type": "noun",
+      "pronunciation": "ši-džaŋ",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:커피숍",
+      "lesson": 7,
+      "korean": "커피숍",
+      "meaning": "kaviareň",
+      "sourceMeaning": "kavárna",
+      "type": "noun",
+      "pronunciation": "khŏ-phi-šop",
+      "rules": []
+    },
+    {
+      "id": "lesson-7:극장",
+      "lesson": 7,
+      "korean": "극장",
+      "meaning": "divadlo, kino",
+      "sourceMeaning": "divadlo",
+      "type": "noun",
+      "pronunciation": "kŭk-ččaŋ",
+      "rules": [
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-7:식당",
+      "lesson": 7,
+      "korean": "식당",
+      "meaning": "reštaurácia, jedáleň",
+      "sourceMeaning": "restaurace",
+      "type": "noun",
+      "pronunciation": "šik-ttaŋ",
+      "rules": [
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-7:회사",
+      "lesson": 7,
+      "korean": "회사",
+      "meaning": "firma, spoločnosť",
+      "sourceMeaning": "firma",
+      "type": "noun",
+      "pronunciation": "hwe-sa",
+      "rules": []
+    },
+    {
+      "id": "lesson-7:지금",
+      "lesson": 7,
+      "korean": "지금",
+      "meaning": "teraz",
+      "sourceMeaning": "teď",
+      "type": "other",
+      "pronunciation": "či-gŭm",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:쉬다",
+      "lesson": 7,
+      "korean": "쉬다",
+      "meaning": "oddychovať",
+      "sourceMeaning": "odpočívat",
+      "type": "verb",
+      "pronunciation": "swi-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:노래방",
+      "lesson": 7,
+      "korean": "노래방",
+      "meaning": "karaoke",
+      "sourceMeaning": "karaoke",
+      "type": "noun",
+      "pronunciation": "no-re-baŋ",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:피자",
+      "lesson": 7,
+      "korean": "피자",
+      "meaning": "pizza",
+      "sourceMeaning": "pizza",
+      "type": "noun",
+      "pronunciation": "phi-dža",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:아르바이트하다",
+      "lesson": 7,
+      "korean": "아르바이트하다",
+      "meaning": "mať brigádu, brigádovať",
+      "sourceMeaning": "dělat brigádu",
+      "type": "verb",
+      "pronunciation": "a-rŭ-ba-i-thŭ-ha-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:요리하다",
+      "lesson": 7,
+      "korean": "요리하다",
+      "meaning": "variť",
+      "sourceMeaning": "vařit",
+      "type": "verb",
+      "pronunciation": "jo-ri-ha-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:오늘",
+      "lesson": 7,
+      "korean": "오늘",
+      "meaning": "dnes",
+      "sourceMeaning": "dnes",
+      "type": "other",
+      "pronunciation": "o-nŭl",
+      "rules": []
+    },
+    {
+      "id": "lesson-7:고기",
+      "lesson": 7,
+      "korean": "고기",
+      "meaning": "mäso",
+      "sourceMeaning": "maso",
+      "type": "noun",
+      "pronunciation": "ko-gi",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:드라마",
+      "lesson": 7,
+      "korean": "드라마",
+      "meaning": "seriál",
+      "sourceMeaning": "seriál",
+      "type": "noun",
+      "pronunciation": "tŭ-ra-ma",
+      "rules": []
+    },
+    {
+      "id": "lesson-7:스포츠 센터",
+      "lesson": 7,
+      "korean": "스포츠 센터",
+      "meaning": "športové centrum",
+      "sourceMeaning": "sportovní centrum",
+      "type": "noun",
+      "pronunciation": "sŭ-pho-čhŭ sen-thŏ",
+      "rules": []
+    },
+    {
+      "id": "lesson-7:차",
+      "lesson": 7,
+      "korean": "차",
+      "meaning": "čaj; auto",
+      "sourceMeaning": "čaj, auto",
+      "type": "noun",
+      "pronunciation": "čha",
+      "rules": []
+    },
+    {
+      "id": "lesson-7:가르치다",
+      "lesson": 7,
+      "korean": "가르치다",
+      "meaning": "učiť (niekoho), vyučovať",
+      "sourceMeaning": "vyučovat",
+      "type": "verb",
+      "pronunciation": "ka-rŭ-čhi-da",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:공항",
+      "lesson": 7,
+      "korean": "공항",
+      "meaning": "letisko",
+      "sourceMeaning": "letiště",
+      "type": "noun",
+      "pronunciation": "koŋ-haŋ",
+      "pronunciationAlt": "koŋ-aŋ",
+      "rules": [
+        "h-drop"
+      ]
+    },
+    {
+      "id": "lesson-7:우체국",
+      "lesson": 7,
+      "korean": "우체국",
+      "meaning": "pošta",
+      "sourceMeaning": "pošta",
+      "type": "noun",
+      "pronunciation": "u-čhe-guk",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:은행",
+      "lesson": 7,
+      "korean": "은행",
+      "meaning": "banka",
+      "sourceMeaning": "banka",
+      "type": "noun",
+      "pronunciation": "ŭn-heŋ",
+      "pronunciationAlt": "ŭ-neŋ",
+      "rules": [
+        "h-drop"
+      ]
+    },
+    {
+      "id": "lesson-7:가게",
+      "lesson": 7,
+      "korean": "가게",
+      "meaning": "obchod",
+      "sourceMeaning": "obchod",
+      "type": "noun",
+      "pronunciation": "ka-ge",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-7:대사관",
+      "lesson": 7,
+      "korean": "대사관",
+      "meaning": "veľvyslanectvo",
+      "sourceMeaning": "ambasáda",
+      "type": "noun",
+      "pronunciation": "te-sa-gwan",
+      "rules": [
+        "voicing"
+      ]
+    }
+  ]
+}

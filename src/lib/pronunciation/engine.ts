@@ -295,7 +295,10 @@ interface Piece {
 function transcribeRun(run: string, rules: Set<RuleId>): Piece {
   const syls = [...run].map((ch) => decompose(ch)!);
   const careful = applyRules(syls, false, rules);
-  const colloquial = applyRules(syls, true, rules);
+  // The colloquial pass only contributes h-drop; its knock-on effects (e.g. liaison in 으냉) are not reported.
+  const colloquialRules = new Set<RuleId>();
+  const colloquial = applyRules(syls, true, colloquialRules);
+  if (colloquialRules.has('h-drop')) rules.add('h-drop');
   return {
     latin: toLatin(careful, rules),
     alt: toLatin(colloquial, new Set()),

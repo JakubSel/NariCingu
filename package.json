@@ -10,7 +10,7 @@
     "validate": "node scripts/validate-content.mjs",
     "sync-stories": "node scripts/sync-stories.mjs",
     "test": "vitest run",
-    "import-vocabulary": "node scripts/import-vocabulary.mjs"
+    "import-vocabulary": "node scripts/import-vocabulary.ts"
   },
   "dependencies": {
     "react": "18.3.1",
