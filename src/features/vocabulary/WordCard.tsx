@@ -3,7 +3,8 @@ import { EyeIcon } from '../../components/Icons';
 import PlayButton from '../../components/PlayButton';
 import { PronunciationText, RuleChips } from '../../components/Pronunciation';
 import { accText } from '../../components/ui';
-import { hasBatchim, pronounce } from '../../lib/pronunciation';
+import { attach } from '../../lib/grammar/forms';
+import { pronounce } from '../../lib/pronunciation';
 import { accuracy, useProgress } from '../../lib/progress';
 import { vocabItemKey, type VocabEntry } from '../../lib/vocabulary';
 import { sk } from '../../strings/sk';
@@ -15,7 +16,7 @@ export const WORD_RATE = 0.9;
 export function copulaSentence(e: VocabEntry): { label: string; korean: string } | null {
   if (e.type === 'country') return { label: sk.vocabulary.nationality, korean: `${e.korean} 사람이에요` };
   if (e.type === 'noun' || e.type === 'profession')
-    return { label: sk.vocabulary.itIs, korean: `${e.korean}${hasBatchim(e.korean) ? '이에요' : '예요'}` };
+    return { label: sk.vocabulary.itIs, korean: attach(e.korean, 'copula') };
   return null;
 }
 

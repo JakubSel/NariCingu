@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import PlayButton from '../../components/PlayButton';
+import { attach } from '../../lib/grammar/forms';
 import { hasBatchim, pronounce } from '../../lib/pronunciation';
 import { sk } from '../../strings/sk';
 
 /** Particle forms chosen by 받침. Pure – exported for tests. */
 export function particleForms(noun: string) {
-  const b = hasBatchim(noun);
   const r = sk.grammar.helper.rows;
   return [
-    { label: r.topic, korean: noun + (b ? '은' : '는') },
-    { label: r.subject, korean: noun + (b ? '이' : '가') },
-    { label: r.copula, korean: noun + (b ? '이에요' : '예요') },
-    { label: r.negation, korean: `${noun}${b ? '이' : '가'} 아니에요` },
-    { label: r.object, korean: noun + (b ? '을' : '를') },
-    { label: r.and, korean: noun + (b ? '과' : '와') },
+    { label: r.topic, korean: attach(noun, 'topic') },
+    { label: r.subject, korean: attach(noun, 'subject') },
+    { label: r.copula, korean: attach(noun, 'copula') },
+    { label: r.negation, korean: `${attach(noun, 'subject')} 아니에요` },
+    { label: r.object, korean: attach(noun, 'object') },
+    { label: r.and, korean: attach(noun, 'and') },
   ];
 }
 
