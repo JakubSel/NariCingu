@@ -11,6 +11,13 @@ permission of the copyright holder.
 Using the published application at https://jakubsel.github.io/NariCingu/ for
 personal learning is permitted.
 
+Third-party material: the emoji pictures in src/assets/openmoji/ are from
+OpenMoji (https://openmoji.org/), the open-source emoji and icon project, and
+are licensed under the Creative Commons Attribution-ShareAlike 4.0
+International License (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/). That license, not the terms
+above, applies to those files.
+
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
 FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE
