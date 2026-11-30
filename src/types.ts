@@ -1,5 +1,5 @@
-// Typy zodpovedajú štruktúre JSON súborov v public/data/.
-// Voliteľné pole `audio` = cesta k nahrávke (napr. "audio/ga.mp3"). Ak chýba, použije sa syntéza reči.
+// Types match the structure of the JSON files in public/data/ (vocabulary is bundled from src/data/).
+// Optional `audio` = path to a recording (e.g. "audio/ga.mp3"). Without it, speech synthesis is used.
 
 export interface Example {
   ko: string;
@@ -151,11 +151,11 @@ export interface ListeningExercise {
   title: string;
   description: string;
   icon: string;
-  /** Voliteľné obmedzenie na kategórie slovnej zásoby (pre typ words/meaning). */
+  /** Optional restriction to vocabulary categories (course lessons, `lesson-<n>`) for words/meaning. */
   categories?: string[];
-  /** Voliteľné obmedzenie na pravidlá asimilácie. */
+  /** Optional restriction to assimilation rules. */
   rules?: string[];
-  /** Voliteľné obmedzenie na lekcie trénera (pre typ pairs). */
+  /** Optional restriction to trainer lessons (for type pairs). */
   lessons?: string[];
 }
 

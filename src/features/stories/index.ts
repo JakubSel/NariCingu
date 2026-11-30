@@ -1,5 +1,5 @@
-// Príbehy (Ilgi, 읽기): knižnica a čítačka kórejských príbehov z Korean Story Lab.
-// Len prehrávanie statických súborov z public/stories, bez servera a bez API.
+// Stories (Ilgi, 읽기): library and reader for Korean stories from Korean Story Lab.
+// Plays static files from public/stories only – no server, no API.
 import './stories.css';
 
 export { Library as StoriesLibrary } from './components/Library';

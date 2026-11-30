@@ -5,7 +5,7 @@ import { vocabularyCategories } from './vocabulary';
 const FILES = ['hangul', 'pronunciation', 'assimilation', 'listening'] as const;
 
 async function loadJson(name: string) {
-  // no-cache: úpravy JSON sa prejavia bez nového buildu
+  // no-cache: JSON edits show up without a new build
   const res = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`Nepodarilo sa načítať data/${name}.json (${res.status})`);
   return res.json();

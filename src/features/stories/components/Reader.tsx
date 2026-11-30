@@ -91,14 +91,14 @@ function StoryView({ story }: { story: Story }) {
     );
   }, [assimilation]);
 
-  // Prepojenie s prehľadom: „Nedávno precvičované“ / „Pokračovať“ a séria dní.
+  // Link with the dashboard: "recently practised" / "continue" and the day streak.
   useEffect(() => {
     visit({ key: `story:${story.id}`, title: story.title, subtitle: `Príbeh${titleTr ? ` – ${titleTr}` : ''}`, path: `/pribehy/${story.id}` });
   }, [story.id, story.title, titleTr]);
 
   const counted = useRef(false);
   useEffect(() => {
-    // jedno započítanie za otvorenie príbehu, až keď sa naozaj počúva
+    // counted once per opened story, and only once it is actually being listened to
     if (playing && !counted.current) {
       counted.current = true;
       recordPractice(`story:${story.id}`);

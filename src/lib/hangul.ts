@@ -26,8 +26,8 @@ export function jamoList(word: string): string[] {
 }
 
 /**
- * Pre množinu podobných slabík vráti zvuk (jamo), ktorým sa `item` od ostatných líši.
- * Napr. contrastTag(["가","까","카"], "까") === "ㄲ".
+ * For a set of similar syllables, returns the sound (jamo) that makes `item` differ from the others.
+ * E.g. contrastTag(["가","까","카"], "까") === "ㄲ".
  */
 export function contrastTag(set: string[], item: string): string | undefined {
   const chars = [...item];
@@ -42,7 +42,7 @@ export function contrastTag(set: string[], item: string): string | undefined {
   return undefined;
 }
 
-/** Hrubá podobnosť dvoch kórejských slov (na výber zradných možností). */
+/** Rough similarity of two Korean words (for picking tricky distractors). */
 export function similarity(a: string, b: string): number {
   if (a === b) return -1;
   const ja = jamoList(a);

@@ -256,7 +256,7 @@ export default function TrainerLesson() {
   const lesson = pronunciation.lessons.find((l) => l.id === id);
   const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'theory') as Tab;
   const [round, setRound] = useState(0);
-  // váhovanie podľa slabých zvukov – čítame aktuálny stav bez odberu zmien
+  // weighted by weak sounds – reads the current state without subscribing to changes
   const questions = useMemo(() => (lesson ? lessonQuiz(lesson, 12, progressStore.get()) : []), [lesson, round]);
 
   useEffect(() => {

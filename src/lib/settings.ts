@@ -8,7 +8,7 @@ export interface Settings {
   voiceURI: string;
   autoplay: boolean;
   level: string;
-  /** Zobrazovať výslovnosť (romanizáciu) pod možnosťami v kvízoch ešte pred odpoveďou. */
+  /** Show the pronunciation (romanization) under quiz options before answering. */
   showHints: boolean;
 }
 

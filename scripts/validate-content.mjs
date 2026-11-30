@@ -1,4 +1,4 @@
-// Overí štruktúru obsahu v public/data/*.json. Spusti: npm run validate
+// Checks the structure of the content in public/data/*.json. Run: npm run validate
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';

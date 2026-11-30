@@ -1,7 +1,7 @@
-# Textové súbory v repozitári vždy s LF (bez varovaní LF/CRLF na Windowse).
+# Text files in the repository always use LF (no LF/CRLF warnings on Windows).
 * text=auto eol=lf
 
-# Binárne súbory – git ich nikdy neupravuje ani neporovnáva ako text.
+# Binary files – git never modifies or diffs them as text.
 *.mp3 binary
 *.wav binary
 *.ogg binary

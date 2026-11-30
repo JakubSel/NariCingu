@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Jednoduchý reaktívny store perzistovaný v localStorage.
- * `merge` spojí predvolené hodnoty s uloženými (predvolene plytko) – nové polia tak dostanú
- * predvolenú hodnotu a staré uložené dáta ostanú zachované.
+ * Simple reactive store persisted in localStorage.
+ * `merge` combines the defaults with the saved data (shallow by default), so new fields get
+ * their default value and previously saved data is kept.
  */
 export function createStore<T extends object>(
   key: string,
@@ -18,7 +18,7 @@ export function createStore<T extends object>(
       const raw = localStorage.getItem(key);
       if (raw) return merge(initial(), JSON.parse(raw));
     } catch {
-      /* poškodené dáta alebo zablokovaný localStorage */
+      /* corrupted data or blocked localStorage */
     }
     return initial();
   }
@@ -28,7 +28,7 @@ export function createStore<T extends object>(
     try {
       localStorage.setItem(key, JSON.stringify(state));
     } catch {
-      /* ignoruj – napr. súkromné okno */
+      /* ignore – e.g. private window */
     }
     listeners.forEach((l) => l());
   }

@@ -17,7 +17,7 @@ function refreshVoices() {
 if (ttsSupported) {
   refreshVoices();
   window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
-  // niektoré prehliadače udalosť voiceschanged nevyvolajú
+  // some browsers never fire voiceschanged
   setTimeout(() => {
     voicesLoaded = true;
     refreshVoices();
@@ -50,7 +50,7 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
 }
 
 let currentAudio: HTMLAudioElement | null = null;
-/** Každé nové prehrávanie zvýši token – staršie prehrávania sa tak zrušia. */
+/** Every new playback bumps the token, which cancels older playbacks. */
 let token = 0;
 
 export function stop() {
@@ -63,7 +63,7 @@ export function stop() {
 export interface PlayOptions {
   text: string;
   audio?: string;
-  /** Násobok globálnej rýchlosti z nastavení. */
+  /** Multiplier of the global speech rate from settings. */
   rate?: number;
 }
 
@@ -105,9 +105,9 @@ function speak(text: string, rate: number, my: number): Promise<void> {
     };
     u.onend = finish;
     u.onerror = finish;
-    // poistka – niektoré prehliadače onend nevyvolajú
+    // safety net – some browsers never fire onend
     setTimeout(finish, 1500 + (text.length * 500) / u.rate);
-    // Chrome potrebuje po cancel() krátku pauzu
+    // Chrome needs a short pause after cancel()
     setTimeout(() => {
       if (my === token) window.speechSynthesis.speak(u);
       else finish();
@@ -115,7 +115,7 @@ function speak(text: string, rate: number, my: number): Promise<void> {
   });
 }
 
-/** Prehrá nahrávku (ak je k dispozícii) alebo kórejskú syntézu reči. */
+/** Plays the recording (if available) or Korean speech synthesis. */
 export function play(opts: PlayOptions): Promise<void> {
   stop();
   return playOne(opts, token);
@@ -123,7 +123,7 @@ export function play(opts: PlayOptions): Promise<void> {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Prehrá viac položiek za sebou. Ak sa medzitým spustí iné prehrávanie, sekvencia sa ukončí. */
+/** Plays several items in a row. If another playback starts meanwhile, the sequence stops. */
 export async function playSequence(items: PlayOptions[], gapMs = 450): Promise<void> {
   stop();
   const my = token;

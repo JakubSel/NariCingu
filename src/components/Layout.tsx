@@ -122,7 +122,7 @@ function StreakBadge() {
 
 export default function Layout() {
   const { pathname } = useLocation();
-  // Čítačka príbehov má vlastný pevný prehrávač dole, ktorý na mobile nahrádza spodnú navigáciu.
+  // The story reader has its own fixed player at the bottom, which replaces the bottom navigation on phones.
   const inStory = /^\/pribehy\/./.test(pathname);
   useThemeEffect();
   useEffect(() => {
@@ -131,7 +131,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen md:flex">
-      {/* Bočný panel – desktop */}
+      {/* Sidebar – desktop */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white px-3 py-5 dark:border-slate-800 dark:bg-slate-900 md:flex">
         <Link to="/" className="mb-6 flex items-center gap-2.5 px-3">
           <span className="ko grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-lg font-bold text-white">소</span>
@@ -172,7 +172,7 @@ export default function Layout() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        {/* Horná lišta – mobil */}
+        {/* Top bar – mobile */}
         <header className="safe-top sticky top-0 z-20 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85 md:hidden">
           <div className="flex h-14 items-center gap-2 px-4">
             <Link to="/" className="flex items-center gap-2">
@@ -194,7 +194,7 @@ export default function Layout() {
           <Outlet />
         </main>
 
-        {/* Spodná navigácia – mobil */}
+        {/* Bottom navigation – mobile */}
         {!inStory && (
           <nav className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95 md:hidden">
             <div className="grid grid-cols-7">

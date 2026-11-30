@@ -15,12 +15,12 @@ import { pick, sample, shuffle, weightedSample } from './utils';
 export interface QuizOption {
   value: string;
   label: string;
-  /** Text pod možnosťou – vždy viditeľný. */
+  /** Text under the option – always visible. */
   sub?: string;
-  /** Text, ktorý sa ukáže až po odpovedi (napr. preklad). */
+  /** Text shown only after answering (e.g. a translation). */
   after?: string;
   tag?: string;
-  /** Ak je zadané, po odpovedi sa dá možnosť prehrať (porovnanie). */
+  /** When set, the option can be played after answering (comparison). */
   audioText?: string;
   audio?: string;
 }
@@ -31,7 +31,7 @@ export interface QuizQuestion {
   audio?: string;
   rate?: number;
   prompt: string;
-  /** Veľký text nad možnosťami (napr. napísaná podoba slova). */
+  /** Large text above the options (e.g. the written form of the word). */
   showText?: string;
   showSub?: string;
   options: QuizOption[];
@@ -49,7 +49,7 @@ const soundWeight = (progress: Progress | undefined, tag?: string) => {
   return 1 + (1 - c.c / c.t) * 4;
 };
 
-/* ---------- Tréner výslovnosti ---------- */
+/* ---------- Pronunciation trainer ---------- */
 
 export function lessonPool(lesson: Lesson): QuizQuestion[] {
   const pool: QuizQuestion[] = [];
@@ -134,7 +134,7 @@ export function hangulQuiz(group: HangulGroup, n = 10): QuizQuestion[] {
   });
 }
 
-/* ---------- Asimilácia ---------- */
+/* ---------- Assimilation (sound changes) ---------- */
 
 export function assimilationQuestion(ex: AssimExample, opts: { options?: number; showWritten?: boolean } = {}): QuizQuestion {
   const n = opts.options ?? 3;
@@ -157,7 +157,7 @@ export function assimilationQuiz(examples: AssimExample[], n = 8, opts?: { optio
   return sample(examples, n).map((e) => assimilationQuestion(e, opts));
 }
 
-/* ---------- Slovná zásoba ---------- */
+/* ---------- Vocabulary ---------- */
 
 function distractorWords(word: Word, pool: Word[], n: number, mode: 'random' | 'similar' | 'mixed'): Word[] {
   const others = pool.filter((w) => w.ko !== word.ko && w.sk !== word.sk);
@@ -204,7 +204,7 @@ export function wordQuiz(words: Word[], n: number, options = 4, levelId?: string
   });
 }
 
-/* ---------- Tréning počúvania ---------- */
+/* ---------- Listening training ---------- */
 
 export function soundSetQuestions(sets: string[][], n: number, progress?: Progress): QuizQuestion[] {
   const pool = sets.flatMap((set, si) =>
@@ -247,7 +247,7 @@ export function listeningQuiz(
         .filter((l) => !ex.lessons || ex.lessons.includes(l.id))
         .flatMap((l) => l.minimalSets.flatMap((s, si) => setQuestions(s, `${l.id}-m${si}`)));
       qs = weightedSample(pool, n, (q) => soundWeight(progress, q.tag));
-      // pokročilým sa zamieša poradie možností – nemôžu sa spoliehať na poradie ㄱ ㄲ ㅋ
+      // advanced level shuffles the options – learners cannot rely on the ㄱ ㄲ ㅋ order
       if (level.id === 'advanced') qs = qs.map((q) => ({ ...q, options: shuffle(q.options) }));
       break;
     }
@@ -262,7 +262,7 @@ export function listeningQuiz(
   return qs.map((q) => ({ ...q, rate: level.rate }));
 }
 
-/* ---------- Denný tréning ---------- */
+/* ---------- Daily practice ---------- */
 
 export function dailyMix(content: Content, progress: Progress): QuizQuestion[] {
   const lessonQs = weightedSample(
@@ -292,7 +292,7 @@ export function dailyMix(content: Content, progress: Progress): QuizQuestion[] {
   return shuffle([...lessonQs, ...assimQs, ...wordQs]);
 }
 
-/** Náhodný kontrolný pár pre cvičenie „rovnaké alebo rozdielne“. */
+/** Random test pair for the "same or different" exercise. */
 export function sameDifferentRound<T extends { text: string }>(groups: T[][]): { a: T; b: T; same: boolean } {
   const g = pick(groups.filter((x) => x.length >= 2));
   const a = pick(g);

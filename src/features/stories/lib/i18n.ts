@@ -1,5 +1,5 @@
-// Texty čítačky. Aplikácia je len po slovensky, preto je tu iba jeden slovník;
-// useT() ostáva, aby sa dal neskôr doplniť ďalší jazyk bez zmien v komponentoch.
+// Reader texts. The app is Slovak only, so there is a single dictionary;
+// useT() stays so that another language can be added later without touching components.
 
 const sk = {
   title: 'Príbehy',
@@ -32,7 +32,7 @@ const sk = {
   resume: (t: string) => `Pokračuješ od ${t}`,
   demo: 'Ukážka bez hlasu',
   shortcuts: 'Medzerník prehrá/pozastaví, šípky prepínajú vety, R opakuje vetu, T preklad, P výslovnosť.',
-  // Rovnaké názvy ako v sekcii Asimilácia (public/data/assimilation.json).
+  // Same names as the old assimilation rules (public/data/assimilation.json).
   rules: {
     liaison: 'spojenie',
     double_final: 'dvojitý 받침',

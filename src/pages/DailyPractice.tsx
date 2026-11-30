@@ -9,7 +9,7 @@ import { progressStore, visit } from '../lib/progress';
 export default function DailyPractice() {
   const content = useContent();
   const navigate = useNavigate();
-  // otázky sa generujú raz – nie pri každej zmene pokroku
+  // questions are generated once – not on every progress change
   const [questions, setQuestions] = useState(() => dailyMix(content, progressStore.get()));
 
   useEffect(() => {

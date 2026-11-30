@@ -59,7 +59,7 @@ export default function Writing() {
 
   const word = queue[idx % Math.max(1, queue.length)];
 
-  // v diktáte prehraj slovo automaticky
+  // in dictation, play the word automatically
   useEffect(() => {
     if (mode !== 'dictation' || !word || !settings.autoplay) return;
     const t = setTimeout(() => play({ text: word.ko, audio: word.audio }), 300);
@@ -123,7 +123,7 @@ export default function Writing() {
       </div>
 
       <div className="card p-4 sm:p-6">
-        {/* zadanie */}
+        {/* task */}
         <div className="mb-5 flex flex-col items-center text-center">
           {mode === 'dictation' ? (
             <div className="flex items-center gap-3">
@@ -153,7 +153,7 @@ export default function Writing() {
           {[...word.ko.replace(/\s+/g, '')].length} {[...word.ko.replace(/\s+/g, '')].length === 1 ? 'slabika' : 'slabík(y)'} – jedno políčko na slabiku
         </p>
 
-        {/* ovládanie */}
+        {/* controls */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button className="btn-secondary" onClick={() => canvas.current?.undo()} disabled={!strokes}>
             ↶ Späť

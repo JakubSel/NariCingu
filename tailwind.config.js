@@ -8,7 +8,7 @@ export default {
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'sans-serif'],
         ko: ['Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', 'Nanum Gothic', 'sans-serif'],
       },
-      // Celadon farby čítačky príbehov – premenné sú definované len pod .ilgi-reader (src/features/stories/stories.css).
+      // Celadon colours of the story reader – the variables are defined only under .ilgi-reader (src/features/stories/stories.css).
       colors: {
         paper: 'rgb(var(--paper) / <alpha-value>)',
         surface: 'rgb(var(--surface) / <alpha-value>)',

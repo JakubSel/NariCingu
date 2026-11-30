@@ -15,7 +15,7 @@ export function pick<T>(arr: readonly T[], rnd: () => number = Math.random): T {
   return arr[Math.floor(rnd() * arr.length)];
 }
 
-/** Vážený výber bez opakovania. */
+/** Weighted sampling without replacement. */
 export function weightedSample<T>(arr: readonly T[], n: number, weight: (x: T) => number): T[] {
   const pool = arr.map((x) => ({ x, w: Math.max(0.01, weight(x)) }));
   const out: T[] = [];
@@ -33,7 +33,7 @@ export function weightedSample<T>(arr: readonly T[], n: number, weight: (x: T) =
   return out;
 }
 
-/** Deterministický pseudo-náhodný generátor (napr. pre denný plán). */
+/** Deterministic pseudo-random generator (e.g. for the daily plan). */
 export function seeded(seed: string) {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);

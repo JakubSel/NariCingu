@@ -1,4 +1,4 @@
-/* Príbehy (Ilgi, 읽기) – prevzaté z Korean Story Lab.
+/* Stories (Ilgi, 읽기) – taken over from Korean Story Lab.
    Celadon (청자) paleta: zelenkavý papier, bridlicový atrament, žltý zvýrazňovač pre „práve znie“.
    Premenné sú len pod .ilgi-reader, aby nekolidovali so zvyškom aplikácie. Hodnoty sú RGB kanály,
    aby fungovali Tailwind v3 farby s priehľadnosťou (bg-paper/95), pozri tailwind.config.js. */
@@ -23,7 +23,7 @@
   line-height: 1.55;
 }
 
-/* Tmavý režim sleduje triedu .dark na <html> (Layout.tsx). */
+/* Dark mode follows the .dark class on <html> (Layout.tsx). */
 .dark .ilgi-reader {
   --paper: 20 29 32; /* #141d20 */
   --surface: 27 38 42; /* #1b262a */
@@ -38,7 +38,7 @@
   --plum: 219 169 202; /* #dba9ca */
 }
 
-/* Kórejský text: knižný serif, riadky sa lámu medzi slovami (어절), nikdy vnútri. */
+/* Korean text: book serif, lines break between words (어절), never inside one. */
 .ilgi-reader .ko {
   font-family: var(--font-ilgi-ko);
   word-break: keep-all;
@@ -46,7 +46,7 @@
   line-break: strict;
 }
 
-/* Zvýrazňovač na vete (alebo slove), ktorá práve znie. */
+/* Highlighter on the sentence (or word) that is playing right now. */
 .ilgi-reader .marker {
   background-image: linear-gradient(rgb(var(--marker)), rgb(var(--marker)));
   background-repeat: no-repeat;

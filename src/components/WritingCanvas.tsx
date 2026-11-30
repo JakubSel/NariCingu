@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { cn } from '../lib/utils';
 
-/** Bod ťahu v relatívnych súradniciach 0–1, aby ťahy prežili zmenu veľkosti okna. */
+/** Stroke point in relative 0–1 coordinates, so strokes survive a window resize. */
 type Point = [number, number];
 
 export interface WritingCanvasHandle {
@@ -11,17 +11,17 @@ export interface WritingCanvasHandle {
 }
 
 interface Props {
-  /** Správne napísané slovo – zobrazí sa na pozadí po odhalení. */
+  /** The correctly written word – shown in the background once revealed. */
   answer: string;
   revealed: boolean;
-  /** Slabé vodítko počas písania (obťahovanie). */
+  /** Faint guide while writing (tracing). */
   guide?: boolean;
   onStrokesChange?: (count: number) => void;
 }
 
 const MAX_CELL = 220;
 
-/** Plocha na písanie rukou: jedno políčko na každú slabiku, správny tvar sa ukáže na pozadí. */
+/** Handwriting area: one box per syllable, the correct form appears in the background. */
 const WritingCanvas = forwardRef<WritingCanvasHandle, Props>(function WritingCanvas({ answer, revealed, guide, onStrokesChange }, ref) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -35,7 +35,7 @@ const WritingCanvas = forwardRef<WritingCanvasHandle, Props>(function WritingCan
   const height = cell;
   const lineWidth = Math.max(3, cell / 16);
 
-  // sledovanie šírky kontajnera
+  // track the container width
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
@@ -65,7 +65,7 @@ const WritingCanvas = forwardRef<WritingCanvasHandle, Props>(function WritingCan
     }
   }, [lineWidth]);
 
-  // veľkosť plátna podľa kontajnera (ostré aj na retina displejoch)
+  // canvas size follows the container (sharp on retina displays too)
   useEffect(() => {
     const c = canvasRef.current;
     if (!c || !width) return;
@@ -75,7 +75,7 @@ const WritingCanvas = forwardRef<WritingCanvasHandle, Props>(function WritingCan
     redraw();
   }, [width, height, redraw]);
 
-  // nové slovo = čisté plátno
+  // new word = clean canvas
   useEffect(() => {
     strokes.current = [];
     onStrokesChange?.(0);
@@ -83,7 +83,7 @@ const WritingCanvas = forwardRef<WritingCanvasHandle, Props>(function WritingCan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answer]);
 
-  // prekresli pri zmene témy (iná farba pera)
+  // redraw on theme change (different pen colour)
   useEffect(() => {
     const mo = new MutationObserver(redraw);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -137,7 +137,7 @@ const WritingCanvas = forwardRef<WritingCanvasHandle, Props>(function WritingCan
         className="relative mx-auto overflow-hidden rounded-2xl border-2 border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
         style={{ width: cell * n || '100%', height: height || 200 }}
       >
-        {/* políčka pre slabiky s pomocnými čiarami */}
+        {/* syllable boxes with guide lines */}
         <div className="absolute inset-0 flex">
           {syllables.map((s, i) => (
             <div key={i} className="relative h-full flex-1 border-slate-200 dark:border-slate-700 [&:not(:last-child)]:border-r-2">

@@ -14,7 +14,7 @@ interface Props {
   sessionKey: string;
   sessionTitle: string;
   intro?: string;
-  /** Vygeneruje nové kolo otázok. */
+  /** Generates a new round of questions. */
   onRestart?: () => void;
   onExit?: () => void;
   exitLabel?: string;
@@ -36,7 +36,7 @@ export default function Quiz({ questions: initial, area, sessionKey, sessionTitl
   const [retry, setRetry] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // nové kolo zvonka (onRestart) – rovno pokračuj, používateľ už klikol
+  // new round from outside (onRestart) – continue right away, the user has already clicked
   const firstRender = useRef(true);
   useEffect(() => {
     setQuestions(initial);
@@ -80,7 +80,7 @@ export default function Quiz({ questions: initial, area, sessionKey, sessionTitl
     });
     setResults((r) => [...r, { q, chosen: value, correct }]);
     if (!correct) {
-      // po chybe automaticky porovnaj: správna odpoveď vs. tvoja voľba
+      // after a mistake, compare automatically: correct answer vs. the learner's choice
       const right = q.options.find((o) => o.value === q.answer);
       const wrong = q.options.find((o) => o.value === value);
       if (right?.audioText && wrong?.audioText && settings.autoplay)
@@ -118,7 +118,7 @@ export default function Quiz({ questions: initial, area, sessionKey, sessionTitl
     setPhase('question');
   }
 
-  // klávesové skratky
+  // keyboard shortcuts
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -152,7 +152,7 @@ export default function Quiz({ questions: initial, area, sessionKey, sessionTitl
   if (!questions.length)
     return <div className="card p-8 text-center text-slate-500">Pre toto cvičenie zatiaľ nie je dosť obsahu.</div>;
 
-  /* ---------- úvod ---------- */
+  /* ---------- intro ---------- */
   if (phase === 'intro')
     return (
       <div ref={containerRef} className="card animate-fadein p-6 text-center sm:p-10">
@@ -174,7 +174,7 @@ export default function Quiz({ questions: initial, area, sessionKey, sessionTitl
       </div>
     );
 
-  /* ---------- výsledky ---------- */
+  /* ---------- results ---------- */
   if (phase === 'done') {
     const correct = results.filter((r) => r.correct).length;
     const pct = results.length ? Math.round((correct / results.length) * 100) : 0;
@@ -237,7 +237,7 @@ export default function Quiz({ questions: initial, area, sessionKey, sessionTitl
     );
   }
 
-  /* ---------- otázka ---------- */
+  /* ---------- question ---------- */
   const answered = chosen !== null;
   const isCorrect = chosen === q.answer;
   const rightOpt = q.options.find((o) => o.value === q.answer);

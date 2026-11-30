@@ -35,7 +35,7 @@ const defaults = (): AppState => ({
 export const storiesStore = createStore<AppState>(STORIES_STORAGE_KEY, defaults, (d, saved) => ({
   favorites: Array.isArray(saved.favorites) ? saved.favorites : d.favorites,
   progress: saved.progress && typeof saved.progress === 'object' ? saved.progress : d.progress,
-  // prefs sa spájajú do hĺbky, aby nová predvoľba dostala predvolenú hodnotu
+  // prefs are merged deeply, so a new preference gets its default value
   prefs: { ...d.prefs, ...(saved.prefs ?? {}) },
 }));
 

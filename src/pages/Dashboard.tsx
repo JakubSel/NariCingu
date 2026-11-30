@@ -115,7 +115,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Úvod */}
+      {/* Intro */}
       <section className="relative animate-fadein overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-lg shadow-indigo-600/20 sm:p-8">
         <div className="ko pointer-events-none absolute -right-4 -top-6 select-none text-[9rem] font-black leading-none text-white/10 sm:text-[12rem]">
           소리
@@ -143,7 +143,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Rýchle čísla */}
+      {/* Quick numbers */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="card flex items-center gap-3 p-4">
           <Ring value={overall} size={52} stroke={6}>
@@ -174,7 +174,7 @@ export default function Dashboard() {
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        {/* Denný plán */}
+        {/* Daily plan */}
         <section className="card p-5 lg:col-span-3">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-bold">
@@ -203,7 +203,7 @@ export default function Dashboard() {
           </ul>
         </section>
 
-        {/* Problematické zvuky */}
+        {/* Problem sounds */}
         <section className="card p-5 lg:col-span-2">
           <h2 className="mb-3 font-bold">Problematické zvuky</h2>
           {weak.length === 0 ? (
@@ -253,7 +253,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Pokrok */}
+        {/* Progress */}
         <section className="card p-5">
           <h2 className="mb-4 font-bold">Pokrok vo výučbe</h2>
           <ul className="space-y-4">
@@ -274,7 +274,7 @@ export default function Dashboard() {
           </ul>
         </section>
 
-        {/* Štatistiky podľa kategórií */}
+        {/* Statistics by area */}
         <section className="card p-5">
           <h2 className="mb-4 font-bold">Štatistiky podľa kategórií</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -293,7 +293,7 @@ export default function Dashboard() {
         </section>
       </div>
 
-      {/* Nedávno precvičované */}
+      {/* Recently practised */}
       <section className="card p-5">
         <h2 className="mb-3 font-bold">Nedávno precvičované</h2>
         {p.recent.length === 0 ? (

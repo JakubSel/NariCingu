@@ -1,11 +1,11 @@
-// Skopíruje príbehy z Korean Story Lab do public/stories a znova vytvorí index.json.
+// Copies stories from Korean Story Lab into public/stories and rebuilds index.json.
 //
-//   npm run sync-stories -- <priečinok alebo storyNNN.json> [ďalšie ...]
-//   npm run sync-stories                 # len prepočíta index.json
+//   npm run sync-stories -- <folder or storyNNN.json> [more ...]
+//   npm run sync-stories                 # only rebuild index.json
 //
-// Z priečinka sa berú všetky *.json okrem index.json a ukážok (demo.*, štítok "demo"),
-// ku každému aj jeho MP3 (pole "audio"). index.json sa skladá rovnako ako list_stories()
-// v korean-story-lab/backend/storylab/core/exporter.py: len príbehy, ktorých MP3 existuje.
+// From a folder, all *.json files are taken except index.json and demos (demo.*, tag "demo"),
+// each together with its MP3 (field "audio"). index.json is built like list_stories()
+// in korean-story-lab/backend/storylab/core/exporter.py: only stories whose MP3 exists.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

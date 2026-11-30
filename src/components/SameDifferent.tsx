@@ -55,7 +55,7 @@ export default function SameDifferent({ groups, rounds = 10, area, sessionKey, s
     recordAnswer({
       area,
       correct,
-      // pri rozdielnych zvukoch: ak ich používateľ nerozlíšil, zaznamenaj zámenu
+      // different sounds the learner did not tell apart: record a confusion
       expectedTag: round.same ? undefined : round.b.tag,
       chosenTag: !correct && !round.same ? round.a.tag : undefined,
     });

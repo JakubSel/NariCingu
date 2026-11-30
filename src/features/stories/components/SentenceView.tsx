@@ -12,7 +12,7 @@ interface Props {
   showPronunciation: boolean;
   translationLang: string;
   ruleNames: Record<string, string>;
-  /** rule → in-app path explaining it (e.g. /asimilacia/nasalization) */
+  /** rule → in-app path explaining it (e.g. /pravidla/nasalization) */
   ruleLinks: Record<string, string>;
   ruleLinkTitle: (name: string) => string;
   onSelect: (index: number) => void;

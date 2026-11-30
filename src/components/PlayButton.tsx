@@ -7,7 +7,7 @@ interface Props {
   text?: string;
   audio?: string;
   rate?: number;
-  /** Ak je zadané, prehrá sa celá sekvencia. */
+  /** When set, the whole sequence is played. */
   sequence?: PlayOptions[];
   size?: 'sm' | 'md' | 'lg' | 'xl';
   variant?: 'solid' | 'soft' | 'ghost';
@@ -41,7 +41,7 @@ export default function PlayButton({
   const [playing, setPlaying] = useState(false);
 
   async function handle(e: React.MouseEvent) {
-    // tlačidlo môže byť vnorené v odkaze alebo karte – neaktivuj ich
+    // the button may sit inside a link or a card – do not activate them
     e.preventDefault();
     e.stopPropagation();
     setPlaying(true);

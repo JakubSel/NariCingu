@@ -3,13 +3,13 @@ import { createStore } from './store';
 export type Area = 'pronunciation' | 'listening' | 'assimilation' | 'vocabulary' | 'hangul';
 
 export interface Counter {
-  c: number; // správne
+  c: number; // correct
   t: number; // spolu
 }
 
 export interface SessionStat {
   title: string;
-  best: number; // percentá
+  best: number; // percent
   last: number;
   attempts: number;
   lastAt: number;
@@ -25,18 +25,18 @@ export interface RecentItem {
 
 export interface Progress {
   v: 1;
-  /** Úspešnosť podľa zvuku (jamo), napr. "ㄱ". */
+  /** Accuracy per sound (jamo), e.g. "ㄱ". */
   sounds: Record<string, Counter>;
-  /** Zámeny "očakávané>zvolené", napr. "ㄱ>ㄲ". */
+  /** Confusions "expected>chosen", e.g. "ㄱ>ㄲ". */
   confusions: Record<string, number>;
   areas: Record<string, Counter>;
-  /** Úspešnosť jednotlivých položiek (slová, príklady asimilácie). */
+  /** Accuracy per item (words, sound-change examples). */
   items: Record<string, Counter>;
   sessions: Record<string, SessionStat>;
   recent: RecentItem[];
-  /** Počet odpovedí za deň (YYYY-MM-DD). */
+  /** Number of answers per day (YYYY-MM-DD). */
   days: Record<string, number>;
-  /** Pozreté položky (napr. znaky Hangul). */
+  /** Viewed items (e.g. Hangul letters, grammar topics, rules). */
   seen: Record<string, number>;
 }
 
@@ -121,7 +121,7 @@ export function visit(item: Omit<RecentItem, 'at'>) {
   }));
 }
 
-/** Aktivita bez hodnotenia (napr. písanie) – počíta sa do dnešnej aktivity a série dní. */
+/** Unscored activity (e.g. writing) – counts towards today's activity and the day streak. */
 export function recordPractice(key: string) {
   progressStore.set((s) => {
     const today = dayKey();
@@ -145,7 +145,7 @@ export function accuracy(c?: Counter): number | null {
 export function streak(p: Progress): number {
   let n = 0;
   const d = new Date();
-  // dnes sa ešte nemuselo cvičiť – séria sa tým nepreruší
+  // no practice yet today does not break the streak
   if (!p.days[dayKey(d)]) d.setDate(d.getDate() - 1);
   while (p.days[dayKey(d)]) {
     n++;
@@ -154,7 +154,7 @@ export function streak(p: Progress): number {
   return n;
 }
 
-/** Zvuky zoradené od najslabšieho (aspoň `min` pokusov, úspešnosť pod 90 %). */
+/** Sounds sorted from the weakest (at least `min` attempts, accuracy below 90 %). */
 export function weakSounds(p: Progress, min = 3) {
   return Object.entries(p.sounds)
     .filter(([, c]) => c.t >= min)
