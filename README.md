@@ -1,4 +1,4 @@
-# NariCingu – Korean Pronunciation Trainer
+# NariCingu – Korean for Slovak learners
 
 **[English](#english) · [Slovensky](#slovensky)**
 
@@ -7,8 +7,9 @@
 ## 🇬🇧 English
 
 A web application for Slovak learners of Korean, built around the beginner course *Nováčci 2.0*: its vocabulary,
-grammar and pronunciation rules, plus **listening** training – telling ㄱ / ㄲ / ㅋ apart, understanding sound
-changes (한국말 → [한궁말]) and understanding real speech.
+grammar and pronunciation rules, **sentence exercises** with typical traps and an explanation after every answer,
+plus **listening** training – telling ㄱ / ㄲ / ㅋ apart, understanding sound changes (한국말 → [한궁말]) and
+understanding real speech.
 
 **🌐 App: https://jakubsel.github.io/NariCingu/**
 
@@ -20,7 +21,7 @@ React + TypeScript + Vite + Tailwind CSS. No backend – content is stored in JS
 npm install
 npm run dev        # development server
 npm run validate   # validate content in public/data/*.json
-npm test           # unit tests (pronunciation engine, vocabulary import, storage migration, content)
+npm test           # unit tests (pronunciation engine, grammar forms, exercises, vocabulary import, storage migration, content)
 npm run build      # production build into dist/
 npm run preview    # preview the build
 npm run import-vocabulary   # rebuild src/data/vocabulary.json from the course word list (see below)
@@ -135,8 +136,8 @@ How to add …
   them, and optionally a picture (`PICTURES`, OpenMoji code). Slovak forms the generators need (gender, “v …”,
   “z …”) are in `src/data/exercises/slovak.ts`. Extra words never count towards vocabulary progress; at most one
   appears per sentence and never as the tested element, and only when the setting “Neznáme slová v cvičeniach” is on.
-- **names**: `src/data/exercises/names.ts`. The TWICE set carries facts (nationality, profession); generators only
-  state true facts about them, positive and negative.
+- **names**: `src/data/exercises/names.ts` (name sets selectable in Settings). A person can carry facts
+  (nationality, profession); generators then only state true facts about them, positive and negative.
 - **pictures**: OpenMoji black SVGs (CC BY-SA 4.0) in `src/assets/openmoji/`, see the README there. No remote images.
 
 ### Pronunciation engine
@@ -157,7 +158,8 @@ pronounce('은행'); // { pronunciation: 'ŭn-heŋ', alt: 'ŭ-neŋ', hangul: '�
 - Rule ids (`final-seven`, `liaison`, `nasalization`, `tensing`, `aspiration`, `h-drop`, `lateralization`,
   `r-to-n`, `palatalization`, `ui-vowel`, `voicing`, `double-final`, `n-insertion`) are stable. Their texts are in
   `src/data/pronunciation-rules.ts`; `#/pravidla/<id>` links to a rule.
-- **Overrides** for sounds that spelling does not predict (Sino-Korean tensing like 물가, ㄴ insertion like 꽃잎)
+- **Overrides** for sounds that spelling does not predict (Sino-Korean tensing like 물가, ㄴ insertion like 꽃잎,
+  거 after 누구 / 제 in 거예요 → 꺼예요)
   go to `src/data/pronunciation-overrides.json` and win over the engine. Prefer `respell` (the pronounced form in
   Hangul): it still works with particles (태권도 → 태꿘도 also gives 태권도를 → the-kkwŏn-do-rŭl).
   `pronunciation` / `alt` set an exact transcription for that exact word. Re-run `npm run import-vocabulary` afterwards.
@@ -193,11 +195,12 @@ licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) �
 
 ## 🇸🇰 Slovensky
 
-### NariCingu – tréner kórejskej výslovnosti
+### NariCingu – kórejčina pre Slovákov
 
 Webová aplikácia pre slovenských študentov kórejčiny postavená na kurze pre začiatočníkov *Nováčci 2.0*:
-jeho slovíčka, gramatika a pravidlá výslovnosti, k tomu tréning **sluchu** – rozlíšiť ㄱ / ㄲ / ㅋ, pochopiť
-zvukové zmeny (한국말 → [한궁말]) a rozumieť skutočnej reči.
+jeho slovíčka, gramatika a pravidlá výslovnosti, **cvičenia s vetami** s typickými pascami a vysvetlením po každej
+odpovedi, k tomu tréning **sluchu** – rozlíšiť ㄱ / ㄲ / ㅋ, pochopiť zvukové zmeny (한국말 → [한궁말]) a rozumieť
+skutočnej reči.
 
 **🌐 Aplikácia: https://jakubsel.github.io/NariCingu/**
 
@@ -209,7 +212,7 @@ React + TypeScript + Vite + Tailwind CSS. Bez backendu – obsah je v JSON súbo
 npm install
 npm run dev        # vývojový server
 npm run validate   # kontrola obsahu v public/data/*.json
-npm test           # testy (výslovnosť, import slovíčok, migrácia pokroku, obsah)
+npm test           # testy (výslovnosť, gramatické tvary, cvičenia, import slovíčok, migrácia pokroku, obsah)
 npm run build      # produkčný build do dist/
 npm run preview    # náhľad buildu
 npm run import-vocabulary   # znova vytvorí src/data/vocabulary.json zo zoznamu slovíčok kurzu
