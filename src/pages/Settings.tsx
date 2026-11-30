@@ -5,6 +5,7 @@ import { PageHeader } from '../components/ui';
 import { koreanVoices, onVoicesChanged, ttsSupported } from '../lib/audio';
 import { storiesStore } from '../features/stories/lib/store';
 import { progressStore, type Progress } from '../lib/progress';
+import { addLegacy, getLegacy, migrateImportedProgress } from '../lib/storage';
 import { updateSettings, useSettings, type Theme } from '../lib/settings';
 import { cn } from '../lib/utils';
 
@@ -22,8 +23,8 @@ export default function Settings() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   function exportProgress() {
-    // v2: pokrok aj príbehy v jednom súbore (v1 obsahoval len samotný pokrok)
-    const backup = { app: 'naricingu', backup: 2, progress: progressStore.get(), stories: storiesStore.get() };
+    // v3: progress, stories and legacy data (v2: progress + stories, v1: the progress object only)
+    const backup = { app: 'naricingu', backup: 3, progress: progressStore.get(), stories: storiesStore.get(), legacy: getLegacy() };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -35,11 +36,14 @@ export default function Settings() {
   async function importProgress(file: File) {
     try {
       const data = JSON.parse(await file.text());
-      // nová záloha { progress, stories } alebo stará, ktorá je priamo objekt pokroku
-      const progress = (data?.backup === 2 ? data.progress : data) as Progress;
+      // backup v2/v3 { progress, stories, legacy? } or v1, which is the progress object itself
+      const wrapped = data?.backup === 2 || data?.backup === 3;
+      const progress = (wrapped ? data.progress : data) as Progress;
       if (progress?.v !== 1 || typeof progress.sounds !== 'object') throw new Error();
-      progressStore.replace(progress);
-      if (data?.backup === 2 && data.stories && typeof data.stories === 'object') storiesStore.replace(data.stories);
+      if (data?.backup === 3 && data.legacy && typeof data.legacy === 'object') addLegacy(data.legacy);
+      // older backups use the old vocabulary keys and routes
+      progressStore.replace(migrateImportedProgress(progress));
+      if (wrapped && data.stories && typeof data.stories === 'object') storiesStore.replace(data.stories);
       setMsg('Pokrok bol úspešne načítaný.');
     } catch {
       setMsg('Súbor sa nepodarilo načítať – nie je to záloha z NariCingu.');

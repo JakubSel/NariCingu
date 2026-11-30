@@ -51,7 +51,13 @@ function ThemeToggle() {
 
 function VoiceBanner() {
   const [state, setState] = useState<'ok' | 'missing' | 'unsupported' | 'loading'>('loading');
-  const [dismissed, setDismissed] = useState(() => sessionStorage.getItem('voice-banner') === '1');
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem('voice-banner') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     if (!ttsSupported) return setState('unsupported');
@@ -86,7 +92,11 @@ function VoiceBanner() {
       <button
         className="rounded p-1 hover:bg-amber-100 dark:hover:bg-amber-500/20"
         onClick={() => {
-          sessionStorage.setItem('voice-banner', '1');
+          try {
+            sessionStorage.setItem('voice-banner', '1');
+          } catch {
+            /* storage blocked – the banner just stays dismissed for this page view */
+          }
           setDismissed(true);
         }}
         aria-label="Zavrieť"
