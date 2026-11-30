@@ -67,19 +67,7 @@ assim?.rules?.forEach((r) => {
   });
 });
 
-const vocab = load('vocabulary');
-if (vocab) unique(vocab.categories, 'id', 'vocabulary.categories');
-const allWords = new Map();
-vocab?.categories?.forEach((c) => {
-  req(c, ['id', 'title', 'icon', 'description', 'words'], `kategória "${c.id}"`);
-  if ((c.words?.length ?? 0) < 4) warn.push(`kategória "${c.id}" má menej ako 4 slová – kvíz si požičia možnosti z iných kategórií`);
-  c.words?.forEach((w) => {
-    req(w, ['ko', 'sk', 'pron', 'rom', 'example'], `slovo ${c.id}/${w.ko}`);
-    req(w.example, ['ko', 'sk'], `slovo ${c.id}/${w.ko} example`);
-    if (allWords.has(w.ko)) warn.push(`slovo "${w.ko}" je v kategóriách ${allWords.get(w.ko)} aj ${c.id}`);
-    allWords.set(w.ko, c.id);
-  });
-});
+// Course vocabulary is bundled from src/data/vocabulary.json and checked by unit tests (npm test).
 
 const listening = load('listening');
 if (listening) {

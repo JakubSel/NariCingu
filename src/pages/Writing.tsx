@@ -10,6 +10,7 @@ import { dayKey, recordPractice, useProgress, visit } from '../lib/progress';
 import { useSettings } from '../lib/settings';
 import { cn, shuffle } from '../lib/utils';
 import type { Word } from '../types';
+import { ROUTES } from '../lib/routes';
 
 type Mode = 'dictation' | 'phonetic';
 
@@ -53,7 +54,7 @@ export default function Writing() {
   }, [pool]);
 
   useEffect(() => {
-    visit({ key: 'writing', title: 'Písanie', subtitle: MODES.find((m) => m.id === mode)!.label, path: `/pisanie?mode=${mode}` });
+    visit({ key: 'writing', title: 'Písanie', subtitle: MODES.find((m) => m.id === mode)!.label, path: `${ROUTES.writing}?mode=${mode}` });
   }, [mode]);
 
   const word = queue[idx % Math.max(1, queue.length)];
@@ -110,9 +111,9 @@ export default function Writing() {
           value={catId}
           onChange={(e) => set({ cat: e.target.value })}
           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-          aria-label="Kategória slov"
+          aria-label="Lekcia"
         >
-          <option value="all">Všetky kategórie</option>
+          <option value="all">Všetky lekcie</option>
           {vocabulary.categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.icon} {c.title}

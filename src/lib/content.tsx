@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Content } from '../types';
+import { vocabularyCategories } from './vocabulary';
 
-const FILES = ['hangul', 'pronunciation', 'assimilation', 'vocabulary', 'listening'] as const;
+const FILES = ['hangul', 'pronunciation', 'assimilation', 'listening'] as const;
 
 async function loadJson(name: string) {
   // no-cache: úpravy JSON sa prejavia bez nového buildu
@@ -18,7 +19,13 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     Promise.all(FILES.map(loadJson))
-      .then((parts) => setContent(Object.fromEntries(FILES.map((f, i) => [f, parts[i]])) as unknown as Content))
+      .then((parts) =>
+        setContent({
+          ...(Object.fromEntries(FILES.map((f, i) => [f, parts[i]])) as Omit<Content, 'vocabulary'>),
+          // the course vocabulary is bundled (src/data/vocabulary.json), not fetched
+          vocabulary: { categories: vocabularyCategories() },
+        }),
+      )
       .catch((e: Error) => setError(e.message));
   }, []);
 

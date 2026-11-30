@@ -5,6 +5,7 @@ import { useContent } from '../lib/content';
 import { accuracy, useProgress } from '../lib/progress';
 import { updateSettings, useSettings } from '../lib/settings';
 import { cn } from '../lib/utils';
+import { listeningPath } from '../lib/routes';
 
 export default function Listening() {
   const { listening } = useContent();
@@ -48,7 +49,7 @@ export default function Listening() {
         {listening.exercises.map((ex) => {
           const s = p.sessions[`listen:${ex.id}:${level.id}`];
           return (
-            <Link key={ex.id} to={`/pocuvanie/${ex.id}?level=${level.id}`} className="card card-hover p-5">
+            <Link key={ex.id} to={listeningPath(ex.id, level.id)} className="card card-hover p-5">
               <div className="flex items-start gap-3">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-slate-100 text-2xl dark:bg-slate-800">{ex.icon}</span>
                 <div className="min-w-0 flex-1">

@@ -12,6 +12,7 @@ import type { Sentence, Story } from '../types';
 import { BackIcon, StarIcon } from './Icons';
 import { PlayerBar } from './PlayerBar';
 import { SentenceView } from './SentenceView';
+import { OLD_RULE_IDS, rulePath } from '../../../lib/routes';
 
 // Full-bleed on phones (cancels the px-4/pt-5 of <main> in Layout.tsx), a rounded panel from sm up.
 const panel = 'ilgi-reader -mx-4 -mt-5 min-h-[calc(100dvh-3.5rem)] bg-paper sm:mx-0 sm:mt-0 sm:rounded-2xl sm:border sm:border-line';
@@ -80,13 +81,13 @@ function StoryView({ story }: { story: Story }) {
   const titleTr = story.titleTranslations?.[lang];
   const { assimilation } = useContent();
 
-  // Pravidlá z poznámok → stránka s vysvetlením v sekcii Asimilácia (len tie, ktoré v obsahu existujú).
+  // Rules from the notes → their explanation in the Pronunciation rules tab (only rules that exist in the content).
   const ruleLinks = useMemo(() => {
     const ids = new Set(assimilation.rules.map((r) => r.id));
     return Object.fromEntries(
       Object.entries(RULE_TO_ASSIMILATION)
         .filter(([, id]) => ids.has(id))
-        .map(([rule, id]) => [rule, `/asimilacia/${id}`]),
+        .map(([rule, id]) => [rule, rulePath(OLD_RULE_IDS[id] ?? id)]),
     );
   }, [assimilation]);
 

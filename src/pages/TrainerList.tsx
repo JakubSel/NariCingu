@@ -4,6 +4,7 @@ import PlayButton from '../components/PlayButton';
 import { accColor, accText, PageHeader, ProgressBar } from '../components/ui';
 import { useContent } from '../lib/content';
 import { accuracy, useProgress } from '../lib/progress';
+import { lessonPath } from '../lib/routes';
 
 export default function TrainerList() {
   const { pronunciation } = useContent();
@@ -29,7 +30,7 @@ export default function TrainerList() {
           const tested = charAcc.filter((x) => x.acc !== null);
           const avg = tested.length ? Math.round(tested.reduce((a, x) => a + x.acc!, 0) / tested.length) : null;
           return (
-            <Link key={l.id} to={`/trener/${l.id}`} className="card card-hover block p-5">
+            <Link key={l.id} to={lessonPath(l.id)} className="card card-hover block p-5">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="ko text-3xl font-bold tracking-wider">{l.title}</div>

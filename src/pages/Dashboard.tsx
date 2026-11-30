@@ -5,6 +5,11 @@ import { useContent } from '../lib/content';
 import { accuracy, dayKey, streak, topConfusions, useProgress, weakSounds, type Progress } from '../lib/progress';
 import { useSettings } from '../lib/settings';
 import type { Content } from '../types';
+import { GRAMMAR_TOPICS } from '../data/grammar/topics';
+import { RULE_SECTIONS } from '../data/pronunciation-rules';
+import { grammarPath, lessonPath, listeningPath, ROUTES } from '../lib/routes';
+import { LESSONS, vocabSessionKey } from '../lib/vocabulary';
+import { sk } from '../strings/sk';
 
 interface Suggestion {
   title: string;
@@ -20,7 +25,7 @@ function buildPlan(content: Content, p: Progress, level: string): Suggestion[] {
   const weak = weakSounds(p).find((w) => lessons.some((l) => l.chars.includes(w.tag)));
   if (weak) {
     const l = lessons.find((x) => x.chars.includes(weak.tag))!;
-    out.push({ icon: '🎯', title: `Precvič ${weak.tag} v lekcii ${l.title}`, reason: `Tvoja úspešnosť pri ${weak.tag} je ${weak.acc} %.`, path: `/trener/${l.id}?tab=quiz` });
+    out.push({ icon: '🎯', title: `Precvič ${weak.tag} v lekcii ${l.title}`, reason: `Tvoja úspešnosť pri ${weak.tag} je ${weak.acc} %.`, path: `${lessonPath(l.id)}?tab=quiz` });
   } else {
     const l = lessons.find((x) => (p.sessions[`lesson:${x.id}`]?.best ?? 0) < 80) ?? lessons[0];
     if (l)
@@ -28,37 +33,37 @@ function buildPlan(content: Content, p: Progress, level: string): Suggestion[] {
         icon: '🎯',
         title: `Tréner: ${l.title}`,
         reason: p.sessions[`lesson:${l.id}`] ? `Najlepší výsledok ${p.sessions[`lesson:${l.id}`].best} % – cieľ je 80 %.` : l.subtitle,
-        path: `/trener/${l.id}`,
+        path: lessonPath(l.id),
       });
   }
 
-  const rules = content.assimilation.rules;
-  const rule =
-    rules.find((r) => !p.sessions[`assim:${r.id}`]) ??
-    [...rules].sort((a, b) => (p.sessions[`assim:${a.id}`]?.best ?? 0) - (p.sessions[`assim:${b.id}`]?.best ?? 0))[0];
-  if (rule)
+  const topic = GRAMMAR_TOPICS.find((t) => !p.seen[`grammar:${t.id}`]);
+  if (topic) out.push({ icon: '📐', title: `Gramatika: ${topic.title}`, reason: sk.lesson.full(topic.lesson), path: grammarPath(topic.id) });
+
+  const lesson = LESSONS.find((l) => (p.sessions[vocabSessionKey(l)]?.best ?? 0) < 70);
+  if (lesson)
     out.push({
-      icon: '🌊',
-      title: `Asimilácia: ${rule.title}`,
-      reason: p.sessions[`assim:${rule.id}`] ? `Najlepší výsledok ${p.sessions[`assim:${rule.id}`].best} %.` : rule.short,
-      path: `/asimilacia/${rule.id}`,
+      icon: '📘',
+      title: `Slovíčka: ${sk.lesson.title(lesson)}`,
+      reason: p.sessions[vocabSessionKey(lesson)] ? `Najlepší výsledok ${p.sessions[vocabSessionKey(lesson)].best} % – cieľ je 70 %.` : sk.lesson.week(lesson),
+      path: `${ROUTES.vocabulary}?lekcia=${lesson}&mode=cards-ko`,
     });
 
   const exs = content.listening.exercises;
   const ex =
     exs.find((e) => !p.sessions[`listen:${e.id}:${level}`]) ??
     [...exs].sort((a, b) => (p.sessions[`listen:${a.id}:${level}`]?.best ?? 0) - (p.sessions[`listen:${b.id}:${level}`]?.best ?? 0))[0];
-  if (ex) out.push({ icon: ex.icon, title: `Počúvanie: ${ex.title}`, reason: ex.description, path: `/pocuvanie/${ex.id}?level=${level}` });
+  if (ex) out.push({ icon: ex.icon, title: `Počúvanie: ${ex.title}`, reason: ex.description, path: listeningPath(ex.id, level) });
 
   return out;
 }
 
 const AREAS: { id: string; label: string; path: string }[] = [
-  { id: 'pronunciation', label: 'Výslovnosť', path: '/trener' },
-  { id: 'listening', label: 'Počúvanie', path: '/pocuvanie' },
-  { id: 'assimilation', label: 'Asimilácia', path: '/asimilacia' },
-  { id: 'vocabulary', label: 'Slovná zásoba', path: '/slovicka' },
-  { id: 'hangul', label: 'Hangul', path: '/hangul' },
+  { id: 'pronunciation', label: 'Výslovnosť', path: ROUTES.pronunciation },
+  { id: 'listening', label: 'Počúvanie', path: ROUTES.listening },
+  { id: 'assimilation', label: 'Zmeny výslovnosti', path: ROUTES.rules },
+  { id: 'vocabulary', label: 'Slovná zásoba', path: ROUTES.vocabulary },
+  { id: 'hangul', label: 'Hangul', path: ROUTES.hangul },
 ];
 
 function timeAgo(t: number) {
@@ -77,23 +82,23 @@ export default function Dashboard() {
   const { level } = useSettings();
 
   const lessons = content.pronunciation.lessons;
-  const rules = content.assimilation.rules;
   const hangulTotal = content.hangul.groups.reduce((s, g) => s + g.items.length, 0);
   const hangulSeen = content.hangul.groups.flatMap((g) => g.items).filter((i) => p.seen[`hangul:${i.char}`]).length;
-  const cats = content.vocabulary.categories;
   const exs = content.listening.exercises;
 
   const mastered = lessons.filter((l) => (p.sessions[`lesson:${l.id}`]?.best ?? 0) >= 80).length;
-  const rulesDone = rules.filter((r) => (p.sessions[`assim:${r.id}`]?.best ?? 0) >= 70).length;
-  const catsDone = cats.filter((c) => (p.sessions[`vocab:${c.id}`]?.best ?? 0) >= 70).length;
+  const vocabDone = LESSONS.filter((l) => (p.sessions[vocabSessionKey(l)]?.best ?? 0) >= 70).length;
+  const topicsSeen = GRAMMAR_TOPICS.filter((t) => p.seen[`grammar:${t.id}`]).length;
+  const rulesSeen = RULE_SECTIONS.filter((r) => p.seen[`rule:${r.id}`]).length;
   const exDone = exs.filter((e) => content.listening.levels.some((lv) => (p.sessions[`listen:${e.id}:${lv.id}`]?.best ?? 0) >= 70)).length;
 
   const parts = [
-    { label: 'Tréner výslovnosti', done: mastered, total: lessons.length, path: '/trener', hint: 'lekcií zvládnutých (≥ 80 %)' },
-    { label: 'Asimilácia', done: rulesDone, total: rules.length, path: '/asimilacia', hint: 'pravidiel precvičených' },
-    { label: 'Hangul', done: hangulSeen, total: hangulTotal, path: '/hangul', hint: 'znakov preskúmaných' },
-    { label: 'Tréning počúvania', done: exDone, total: exs.length, path: '/pocuvanie', hint: 'typov cvičení zvládnutých' },
-    { label: 'Slovná zásoba', done: catsDone, total: cats.length, path: '/slovicka', hint: 'kategórií precvičených' },
+    { label: 'Hangul', done: hangulSeen, total: hangulTotal, path: ROUTES.hangul, hint: 'znakov preskúmaných' },
+    { label: 'Slovná zásoba', done: vocabDone, total: LESSONS.length, path: ROUTES.vocabulary, hint: 'lekcií precvičených (≥ 70 %)' },
+    { label: 'Gramatika', done: topicsSeen, total: GRAMMAR_TOPICS.length, path: ROUTES.grammar, hint: 'tém prečítaných' },
+    { label: 'Pravidlá výslovnosti', done: rulesSeen, total: RULE_SECTIONS.length, path: ROUTES.rules, hint: 'pravidiel otvorených' },
+    { label: 'Tréner výslovnosti', done: mastered, total: lessons.length, path: ROUTES.pronunciation, hint: 'lekcií zvládnutých (≥ 80 %)' },
+    { label: 'Tréning počúvania', done: exDone, total: exs.length, path: ROUTES.listening, hint: 'typov cvičení zvládnutých' },
   ];
   const overall = Math.round((parts.reduce((s, x) => s + x.done / Math.max(1, x.total), 0) / parts.length) * 100);
 
@@ -130,7 +135,7 @@ export default function Dashboard() {
                 Pokračovať: {last.title} <ChevronRight width={16} height={16} />
               </Link>
             ) : (
-              <Link to="/trener/k" className="btn bg-white/15 text-white hover:bg-white/25">
+              <Link to={lessonPath('k')} className="btn bg-white/15 text-white hover:bg-white/25">
                 Začni s ㄱ ㄲ ㅋ <ChevronRight width={16} height={16} />
               </Link>
             )}
@@ -221,7 +226,7 @@ export default function Dashboard() {
                 return (
                   <li key={w.tag}>
                     {l ? (
-                      <Link to={`/trener/${l.id}?tab=quiz`} className="flex items-center gap-3 rounded-lg hover:opacity-80">
+                      <Link to={`${lessonPath(l.id)}?tab=quiz`} className="flex items-center gap-3 rounded-lg hover:opacity-80">
                         {row}
                       </Link>
                     ) : (
@@ -294,7 +299,7 @@ export default function Dashboard() {
         {p.recent.length === 0 ? (
           <p className="text-sm text-slate-500">
             Ešte si nič neprecvičoval. Odporúčame začať lekciou{' '}
-            <Link to="/trener/k" className="ko font-semibold text-indigo-600 dark:text-indigo-400">
+            <Link to={lessonPath('k')} className="ko font-semibold text-indigo-600 dark:text-indigo-400">
               ㄱ ㄲ ㅋ
             </Link>
             .

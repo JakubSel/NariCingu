@@ -118,7 +118,7 @@ export interface Word {
   rom: string;
   audio?: string;
   note?: string;
-  example: { ko: string; sk: string; audio?: string };
+  example?: { ko: string; sk: string; audio?: string };
 }
 
 export interface VocabCategory {

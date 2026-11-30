@@ -4,17 +4,19 @@ import { koreanVoices, onVoicesChanged, ttsSupported, voicesReady } from '../lib
 import { streak, useProgress } from '../lib/progress';
 import { updateSettings, useSettings } from '../lib/settings';
 import { cn } from '../lib/utils';
-import { BookIcon, FlameIcon, HanIcon, HeadphonesIcon, HomeIcon, MoonIcon, PenIcon, SlidersIcon, StoryIcon, SunIcon, TargetIcon, WavesIcon, XIcon } from './Icons';
+import { ROUTES } from '../lib/routes';
+import { sk } from '../strings/sk';
+import { BookIcon, FlameIcon, GrammarIcon, HanIcon, HomeIcon, MoonIcon, SlidersIcon, StoryIcon, SunIcon, TargetIcon, WavesIcon, XIcon } from './Icons';
 
+const n = sk.nav;
 const NAV: { to: string; label: string; short: string; icon: ComponentType<{ className?: string }>; end?: boolean }[] = [
-  { to: '/', label: 'Prehľad', short: 'Domov', icon: HomeIcon, end: true },
-  { to: '/hangul', label: 'Hangul', short: 'Hangul', icon: HanIcon },
-  { to: '/trener', label: 'Tréner výslovnosti', short: 'Tréner', icon: TargetIcon },
-  { to: '/asimilacia', label: 'Asimilácia', short: 'Zmeny', icon: WavesIcon },
-  { to: '/pocuvanie', label: 'Tréning počúvania', short: 'Počúvanie', icon: HeadphonesIcon },
-  { to: '/pisanie', label: 'Písanie', short: 'Písanie', icon: PenIcon },
-  { to: '/slovicka', label: 'Slovná zásoba', short: 'Slová', icon: BookIcon },
-  { to: '/pribehy', label: 'Príbehy', short: 'Príbehy', icon: StoryIcon },
+  { to: ROUTES.overview, ...n.overview, icon: HomeIcon, end: true },
+  { to: ROUTES.hangul, ...n.hangul, icon: HanIcon },
+  { to: ROUTES.vocabulary, ...n.vocabulary, icon: BookIcon },
+  { to: ROUTES.grammar, ...n.grammar, icon: GrammarIcon },
+  { to: ROUTES.rules, ...n.rules, icon: WavesIcon },
+  { to: ROUTES.practice, ...n.practice, icon: TargetIcon },
+  { to: ROUTES.stories, ...n.stories, icon: StoryIcon },
 ];
 
 const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)');
@@ -195,7 +197,7 @@ export default function Layout() {
         {/* Spodná navigácia – mobil */}
         {!inStory && (
           <nav className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95 md:hidden">
-            <div className="grid grid-cols-8">
+            <div className="grid grid-cols-7">
               {NAV.map(({ to, short, icon: Icon, end }) => (
                 <NavLink
                   key={to}

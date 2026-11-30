@@ -9,6 +9,7 @@ import { lessonQuiz } from '../lib/generators';
 import { accuracy, progressStore, topConfusions, useProgress, visit } from '../lib/progress';
 import type { Lesson } from '../types';
 import NotFound from './NotFound';
+import { lessonPath, ROUTES } from '../lib/routes';
 
 type Tab = 'theory' | 'compare' | 'quiz' | 'pairs' | 'progress';
 
@@ -259,7 +260,7 @@ export default function TrainerLesson() {
   const questions = useMemo(() => (lesson ? lessonQuiz(lesson, 12, progressStore.get()) : []), [lesson, round]);
 
   useEffect(() => {
-    if (lesson) visit({ key: `lesson:${lesson.id}`, title: lesson.title, subtitle: `Tréner – ${lesson.subtitle}`, path: `/trener/${lesson.id}` });
+    if (lesson) visit({ key: `lesson:${lesson.id}`, title: lesson.title, subtitle: `Tréner – ${lesson.subtitle}`, path: lessonPath(lesson.id) });
   }, [lesson]);
 
   if (!lesson) return <NotFound />;
@@ -269,7 +270,7 @@ export default function TrainerLesson() {
 
   return (
     <div>
-      <PageHeader back="/trener" eyebrow="Tréner výslovnosti" title={<span className="ko tracking-wider">{lesson.title}</span>} subtitle={lesson.summary} />
+      <PageHeader back={ROUTES.pronunciation} eyebrow="Tréner výslovnosti" title={<span className="ko tracking-wider">{lesson.title}</span>} subtitle={lesson.summary} />
       <Tabs tabs={TABS} value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} />
 
       {tab === 'theory' && <Theory lesson={lesson} />}
@@ -293,7 +294,7 @@ export default function TrainerLesson() {
             {tab === 'theory' ? 'Ďalej: porovnanie zvukov →' : 'Ďalej: kvíz →'}
           </button>
           {nextLesson && (
-            <Link to={`/trener/${nextLesson.id}`} className="btn-ghost">
+            <Link to={lessonPath(nextLesson.id)} className="btn-ghost">
               Ďalšia lekcia: <span className="ko">{nextLesson.title}</span>
             </Link>
           )}

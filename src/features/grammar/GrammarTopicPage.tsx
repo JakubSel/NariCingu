@@ -1,0 +1,146 @@
+import { useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import PlayButton from '../../components/PlayButton';
+import { PronunciationText, RuleChips } from '../../components/Pronunciation';
+import { PageHeader } from '../../components/ui';
+import { grammarTopic, GRAMMAR_TOPICS } from '../../data/grammar/topics';
+import type { FormTable } from '../../data/grammar/types';
+import { pronounce } from '../../lib/pronunciation';
+import { markSeen, visit } from '../../lib/progress';
+import { grammarPath, ROUTES } from '../../lib/routes';
+import { vocabEntry } from '../../lib/vocabulary';
+import NotFound from '../../pages/NotFound';
+import { sk } from '../../strings/sk';
+
+function Table({ table }: { table: FormTable }) {
+  return (
+    <div className="min-w-0">
+      {table.caption && <div className="label mb-1.5">{table.caption}</div>}
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-800/60">
+            <tr>
+              {table.headers.map((h, i) => (
+                <th key={i} className="px-3 py-2 font-semibold">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {table.rows.map((row, i) => (
+              <tr key={i}>
+                {row.map((cell, j) => (
+                  <td key={j} className={`ko px-3 py-2 ${j === 1 ? 'font-semibold text-indigo-700 dark:text-indigo-300' : ''}`}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export default function GrammarTopicPage() {
+  const { id = '' } = useParams();
+  const topic = grammarTopic(id);
+
+  useEffect(() => {
+    if (!topic) return;
+    markSeen(`grammar:${topic.id}`);
+    visit({ key: `grammar:${topic.id}`, title: topic.title, subtitle: sk.grammar.title, path: grammarPath(topic.id) });
+  }, [topic]);
+
+  if (!topic) return <NotFound />;
+  const next = GRAMMAR_TOPICS[GRAMMAR_TOPICS.indexOf(topic) + 1];
+  const words = topic.relatedVocabularyIds.map(vocabEntry).filter((e) => !!e);
+
+  return (
+    <div className="max-w-3xl">
+      <PageHeader back={ROUTES.grammar} eyebrow={sk.lesson.full(topic.lesson)} title={topic.title} />
+
+      <div className="card mb-4 p-5">
+        <div className="label mb-1">{sk.grammar.pattern}</div>
+        <div className="ko text-xl font-bold text-indigo-700 dark:text-indigo-300">{topic.pattern}</div>
+        <div className="mt-4 space-y-2 leading-relaxed text-slate-700 dark:text-slate-300">
+          {topic.explanation.map((t, i) => (
+            <p key={i} className="ko">
+              {t}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <section className="card mb-4 space-y-4 p-5">
+        <h2 className="font-bold">{sk.grammar.forms}</h2>
+        {topic.formRules.map((t, i) => (
+          <Table key={i} table={t} />
+        ))}
+      </section>
+
+      <section className="card mb-4 p-5">
+        <h2 className="mb-1 font-bold">{sk.grammar.examples}</h2>
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+          {topic.examples.map((ex) => {
+            const p = pronounce(ex.korean);
+            return (
+              <li key={ex.id} className="flex items-start gap-3 py-3">
+                <PlayButton text={ex.korean} size="sm" title={sk.common.play} />
+                <div className="min-w-0 flex-1">
+                  <div className="ko text-lg font-semibold">{ex.korean}</div>
+                  <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />
+                  <div className="text-sm text-slate-600 dark:text-slate-400">{ex.translation}</div>
+                  {ex.note && <div className="ko mt-0.5 text-xs text-amber-700 dark:text-amber-300">{ex.note}</div>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="card mb-4 p-5">
+        <h2 className="mb-2 font-bold">{sk.grammar.mistakes}</h2>
+        <ul className="ko list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          {topic.commonMistakes.map((m, i) => (
+            <li key={i}>{m}</li>
+          ))}
+        </ul>
+      </section>
+
+      {(topic.relatedRuleIds.length > 0 || words.length > 0) && (
+        <section className="card mb-4 space-y-4 p-5">
+          {topic.relatedRuleIds.length > 0 && (
+            <div>
+              <h2 className="mb-2 font-bold">{sk.grammar.relatedRules}</h2>
+              <RuleChips rules={topic.relatedRuleIds} />
+            </div>
+          )}
+          {words.length > 0 && (
+            <div>
+              <h2 className="mb-2 font-bold">{sk.grammar.relatedWords}</h2>
+              <div className="flex flex-wrap gap-2">
+                {words.map((w) => (
+                  <span key={w!.id} className="chip">
+                    <span className="ko font-semibold">{w!.korean}</span>
+                    <span className="text-slate-500">{w!.meaning}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {next && (
+        <div className="flex justify-end">
+          <Link to={grammarPath(next.id)} className="btn-primary">
+            {sk.grammar.next}: {next.title} →
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

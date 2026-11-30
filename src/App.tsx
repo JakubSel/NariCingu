@@ -1,9 +1,14 @@
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
+import LegacyRedirect from './components/LegacyRedirect';
+import GrammarIndex from './features/grammar/GrammarIndex';
+import GrammarTopicPage from './features/grammar/GrammarTopicPage';
+import PracticeLayout from './features/practice/PracticeLayout';
+import RulesPage from './features/rules/RulesPage';
 import { StoriesLibrary, StoryReader } from './features/stories';
+import VocabularyPage from './features/vocabulary/VocabularyPage';
 import { ContentProvider } from './lib/content';
-import AssimilationList from './pages/AssimilationList';
-import AssimilationRule from './pages/AssimilationRule';
+import { ROUTES } from './lib/routes';
 import DailyPractice from './pages/DailyPractice';
 import Dashboard from './pages/Dashboard';
 import Hangul from './pages/Hangul';
@@ -13,11 +18,11 @@ import NotFound from './pages/NotFound';
 import Settings from './pages/Settings';
 import TrainerLesson from './pages/TrainerLesson';
 import TrainerList from './pages/TrainerList';
-import Vocabulary from './pages/Vocabulary';
 import Writing from './pages/Writing';
-import VocabularyCategory from './pages/VocabularyCategory';
 
-// HashRouter: na GitHub Pages funguje bez presmerovaní (žiadne 404 pri obnovení stránky).
+const rel = (path: string) => path.replace(/^\//, '');
+
+// HashRouter works on GitHub Pages without server-side redirects (no 404 on reload).
 export default function App() {
   return (
     <ContentProvider>
@@ -25,20 +30,28 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
-            <Route path="denny-trening" element={<DailyPractice />} />
-            <Route path="hangul" element={<Hangul />} />
-            <Route path="trener" element={<TrainerList />} />
-            <Route path="trener/:id" element={<TrainerLesson />} />
-            <Route path="asimilacia" element={<AssimilationList />} />
-            <Route path="asimilacia/:id" element={<AssimilationRule />} />
-            <Route path="pocuvanie" element={<Listening />} />
-            <Route path="pocuvanie/:id" element={<ListeningSession />} />
-            <Route path="pisanie" element={<Writing />} />
-            <Route path="slovicka" element={<Vocabulary />} />
-            <Route path="slovicka/:id" element={<VocabularyCategory />} />
-            <Route path="pribehy" element={<StoriesLibrary />} />
-            <Route path="pribehy/:id" element={<StoryReader />} />
-            <Route path="nastavenia" element={<Settings />} />
+            <Route path={rel(ROUTES.daily)} element={<DailyPractice />} />
+            <Route path={rel(ROUTES.hangul)} element={<Hangul />} />
+            <Route path={rel(ROUTES.vocabulary)} element={<VocabularyPage />} />
+            <Route path={rel(ROUTES.grammar)} element={<GrammarIndex />} />
+            <Route path={`${rel(ROUTES.grammar)}/:id`} element={<GrammarTopicPage />} />
+            <Route path={rel(ROUTES.rules)} element={<RulesPage />} />
+            <Route path={`${rel(ROUTES.rules)}/:ruleId`} element={<RulesPage />} />
+            <Route path={rel(ROUTES.practice)} element={<PracticeLayout />}>
+              <Route index element={<Navigate to={ROUTES.pronunciation} replace />} />
+              <Route path="vyslovnost" element={<TrainerList />} />
+              <Route path="vyslovnost/:id" element={<TrainerLesson />} />
+              <Route path="pocuvanie" element={<Listening />} />
+              <Route path="pocuvanie/:id" element={<ListeningSession />} />
+              <Route path="pisanie" element={<Writing />} />
+            </Route>
+            <Route path={rel(ROUTES.stories)} element={<StoriesLibrary />} />
+            <Route path={`${rel(ROUTES.stories)}/:id`} element={<StoryReader />} />
+            <Route path={rel(ROUTES.settings)} element={<Settings />} />
+            {/* old routes -> new locations */}
+            {['trener', 'pocuvanie', 'pisanie', 'slovicka', 'asimilacia'].map((p) => (
+              <Route key={p} path={`${p}/*`} element={<LegacyRedirect />} />
+            ))}
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

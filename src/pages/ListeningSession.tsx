@@ -7,6 +7,7 @@ import { listeningQuiz } from '../lib/generators';
 import { progressStore, visit } from '../lib/progress';
 import { useSettings } from '../lib/settings';
 import NotFound from './NotFound';
+import { listeningPath, ROUTES } from '../lib/routes';
 
 export default function ListeningSession() {
   const { id } = useParams();
@@ -22,14 +23,14 @@ export default function ListeningSession() {
 
   useEffect(() => {
     if (ex && level)
-      visit({ key: `listen:${ex.id}`, title: ex.title, subtitle: `Počúvanie – ${level.title}`, path: `/pocuvanie/${ex.id}?level=${level.id}` });
+      visit({ key: `listen:${ex.id}`, title: ex.title, subtitle: `Počúvanie – ${level.title}`, path: listeningPath(ex.id, level.id) });
   }, [ex, level]);
 
   if (!ex || !level) return <NotFound />;
 
   return (
     <div>
-      <PageHeader back="/pocuvanie" eyebrow={`Tréning počúvania · ${level.title}`} title={ex.title} subtitle={ex.description} />
+      <PageHeader back={ROUTES.listening} eyebrow={`Tréning počúvania · ${level.title}`} title={ex.title} subtitle={ex.description} />
       <Quiz
         key={`${ex.id}-${level.id}`}
         questions={questions}
@@ -38,7 +39,7 @@ export default function ListeningSession() {
         sessionTitle={`${ex.title} (${level.title})`}
         intro={`${level.description} Zvuk sa prehrá automaticky – môžeš ho opakovať.`}
         onRestart={() => setRound((r) => r + 1)}
-        onExit={() => navigate('/pocuvanie')}
+        onExit={() => navigate(ROUTES.listening)}
         exitLabel="Iné cvičenie"
       />
     </div>
