@@ -4,7 +4,8 @@ import PlayButton from '../../components/PlayButton';
 import { PronunciationText, RuleChips } from '../../components/Pronunciation';
 import { PageHeader } from '../../components/ui';
 import { grammarTopic, GRAMMAR_TOPICS } from '../../data/grammar/topics';
-import type { FormTable } from '../../data/grammar/types';
+import { notesForTopic } from '../../data/grammar/notes';
+import type { ClassNote, FormTable } from '../../data/grammar/types';
 import { pronounce } from '../../lib/pronunciation';
 import { markSeen, visit } from '../../lib/progress';
 import { grammarPath, ROUTES } from '../../lib/routes';
@@ -44,6 +45,29 @@ function Table({ table }: { table: FormTable }) {
   );
 }
 
+/** "Doplnok z hodiny" – a class note, visually distinct from the textbook-based explanation. */
+export function ClassNoteBox({ note, compact = false }: { note: ClassNote; compact?: boolean }) {
+  return (
+    <aside
+      id={`note-${note.id}`}
+      className={`scroll-mt-20 rounded-2xl border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 ${compact ? 'p-3' : 'p-4'}`}
+    >
+      <div className="label mb-1 text-amber-700 dark:text-amber-300">📝 {sk.grammar.classNote}</div>
+      <div className="mb-1.5 font-bold">{note.title}</div>
+      <div className="ko space-y-1 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        {note.body.map((t, i) => (
+          <p key={i}>{t}</p>
+        ))}
+      </div>
+      {note.table && (
+        <div className="mt-3">
+          <Table table={note.table} />
+        </div>
+      )}
+    </aside>
+  );
+}
+
 export default function GrammarTopicPage() {
   const { id = '' } = useParams();
   const topic = grammarTopic(id);
@@ -57,10 +81,11 @@ export default function GrammarTopicPage() {
   if (!topic) return <NotFound />;
   const next = GRAMMAR_TOPICS[GRAMMAR_TOPICS.indexOf(topic) + 1];
   const words = topic.relatedVocabularyIds.map(vocabEntry).filter((e) => !!e);
+  const notes = notesForTopic(topic.id);
 
   return (
     <div className="max-w-3xl">
-      <PageHeader back={ROUTES.grammar} eyebrow={sk.lesson.full(topic.lesson)} title={topic.title} />
+      <PageHeader back={ROUTES.grammar} eyebrow={sk.lesson.group(topic.lesson)} title={topic.title} />
 
       <div className="card mb-4 p-5">
         <div className="label mb-1">{sk.grammar.pattern}</div>
@@ -73,6 +98,14 @@ export default function GrammarTopicPage() {
           ))}
         </div>
       </div>
+
+      {notes.length > 0 && (
+        <div className="mb-4 space-y-3">
+          {notes.map((n) => (
+            <ClassNoteBox key={n.id} note={n} />
+          ))}
+        </div>
+      )}
 
       <section className="card mb-4 space-y-4 p-5">
         <h2 className="font-bold">{sk.grammar.forms}</h2>

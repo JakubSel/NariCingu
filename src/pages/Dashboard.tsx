@@ -38,7 +38,7 @@ function buildPlan(content: Content, p: Progress, level: string): Suggestion[] {
   }
 
   const topic = GRAMMAR_TOPICS.find((t) => !p.seen[`grammar:${t.id}`]);
-  if (topic) out.push({ icon: '📐', title: `Gramatika: ${topic.title}`, reason: sk.lesson.full(topic.lesson), path: grammarPath(topic.id) });
+  if (topic) out.push({ icon: '📐', title: `Gramatika: ${topic.title}`, reason: sk.lesson.group(topic.lesson), path: grammarPath(topic.id) });
 
   const lesson = LESSONS.find((l) => (p.sessions[vocabSessionKey(l)]?.best ?? 0) < 70);
   if (lesson)

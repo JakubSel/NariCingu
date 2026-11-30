@@ -10,7 +10,8 @@ import ParticleHelper from './ParticleHelper';
 
 export default function GrammarIndex() {
   const p = useProgress();
-  const lessons = [...new Set(GRAMMAR_TOPICS.map((t) => t.lesson))];
+  // lessons in course order, "Doplnky z hodín" (lesson null) last
+  const lessons = [...new Set(GRAMMAR_TOPICS.map((t) => t.lesson))].sort((a, b) => (a ?? Infinity) - (b ?? Infinity));
   useEffect(() => visit({ key: 'grammar', title: sk.grammar.title, path: ROUTES.grammar }), []);
 
   return (
@@ -22,7 +23,8 @@ export default function GrammarIndex() {
             const topics = GRAMMAR_TOPICS.filter((t) => t.lesson === l);
             return (
               <section key={l}>
-                <h2 className="label mb-2">{sk.lesson.full(l)}</h2>
+                <h2 className="label mb-2">{sk.lesson.group(l)}</h2>
+                {l === null && <p className="mb-2 text-sm text-slate-500">{sk.grammar.supplementIntro}</p>}
                 <div className="space-y-2">
                   {topics.map((t) => (
                     <Link key={t.id} to={grammarPath(t.id)} className="card card-hover flex items-center gap-3 p-4">

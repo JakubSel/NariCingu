@@ -200,13 +200,15 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     id: 'itda-eopda',
     lesson: 5,
     title: 'Je / nie je, mám / nemám: 있어요 / 없어요',
-    pattern: 'N이/가 있어요 / 없어요',
+    pattern: 'N은/는 N이/가 있어요 / 없어요',
     explanation: [
       '있어요 znamená „je (niekde), existuje“ alebo „mám“. 없어요 je opak: „nie je, nemám“.',
       'Vec, ktorá je alebo ktorú mám, dostane časticu podmetu 이 / 가 (이 po spoluhláske, 가 po samohláske).',
       'Ak chceš povedať, kto niečo má, majiteľ dostane časticu témy 은 / 는: 저는 우산이 있어요 = Mám dáždnik.',
       'Miesto, kde sa niečo nachádza, dostane časticu 에: 방에 = v izbe.',
       'Formálne tvary sú 있습니다 a 없습니다.',
+      'Otázku tvoríš intonáciou (있어요?), formálne 있습니까? / 없습니까?',
+      'Odpoveď: 네 + 있어요 (áno, mám), 아니요 + 없어요 (nie, nemám). Odpovedaj v rovnakom registri ako otázka: na 있어요? odpovieš 있어요 / 없어요, na 있습니까? odpovieš 있습니다 / 없습니다.',
     ],
     formRules: [
       {
@@ -234,14 +236,56 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
       { id: 'e5', korean: '냉장고에 우유가 없습니다.', translation: 'V chladničke nie je mlieko.' },
       { id: 'e6', korean: '지갑에 교통카드가 있습니다.', translation: 'V peňaženke je karta na MHD.' },
       { id: 'e7', korean: '룸메이트가 있어요?', translation: 'Máš spolubývajúceho?' },
+      { id: 'e8', korean: '미나 씨는 우산이 있어요?', translation: 'Má Mina dáždnik?' },
+      { id: 'e9', korean: '아니요, 미나 씨는 우산이 없어요.', translation: 'Nie, Mina nemá dáždnik.' },
+      { id: 'e10', korean: '카메라가 있습니까? – 네, 있습니다.', translation: 'Máte fotoaparát? – Áno, mám.', note: 'Formálna otázka → formálna odpoveď.' },
     ],
     commonMistakes: [
       'Vec, ktorú máš, dostane 이 / 가: ✓ 저는 우산이 있어요. (저는 우산은 있어요 znamená „dáždnik aspoň mám“.)',
       'Miesto bez 에: ✗ 방 침대가 있어요 → ✓ 방에 침대가 있어요.',
       'Výslovnosť: 있어요 → i-ssŏ-jo, 없어요 → ŏp-ssŏ-jo, 있습니다 → it-ssŭm-ni-da.',
+      'Zápor nie je ✗ 안 있어요 – opakom 있어요 je samostatné sloveso 없어요.',
+      '네 a 아니요 musia sedieť so slovesom: ✗ 네, 없어요 (keď nemáš) → ✓ 아니요, 없어요.',
+      'Odpoveď v inom registri: ✗ 있습니까? – 네, 있어요 → ✓ 네, 있습니다.',
     ],
     relatedVocabularyIds: v(5, '방', '침대', '텔레비전', '냉장고', '우유', '지갑', '교통카드', '룸메이트', '집'),
     relatedRuleIds: ['liaison', 'tensing', 'nasalization', 'double-final'],
+  },
+  {
+    id: 'location-eodi-e',
+    lesson: 5,
+    title: 'Kde to je? 어디에 있어요?',
+    pattern: 'N이/가 어디에 있어요? → N은/는 N에 있어요.',
+    explanation: [
+      'Na miesto sa pýtaš 어디에 있어요? (formálne 어디에 있습니까?). To, čo hľadáš, dostane v otázke časticu podmetu 이 / 가.',
+      'V odpovedi už o hľadanej veci alebo osobe hovoríme, preto zvyčajne dostane časticu témy 은 / 는. Miesto dostane časticu 에: 도서관에 = v knižnici.',
+      'Pri 있어요 stojí vždy 에, nie 에서. 에서 poznáš z vety …에서 왔어요 (odkiaľ pochádzam).',
+      'Odpoveď zachová zdvorilosť otázky: na 있어요? odpovieš 있어요, na 있습니까? odpovieš 있습니다.',
+    ],
+    formRules: [
+      {
+        headers: ['', 'Otázka', 'Odpoveď'],
+        rows: [
+          ['neformálne', '요리사가 어디에 있어요?', '요리사는 도서관에 있어요.'],
+          ['formálne', '요리사가 어디에 있습니까?', '요리사는 도서관에 있습니다.'],
+        ],
+      },
+    ],
+    examples: [
+      { id: 'e1', korean: '요리사가 도서관에 있어요.', translation: 'Kuchár je v knižnici.' },
+      { id: 'e2', korean: '화장실이 어디에 있어요?', translation: 'Kde je toaleta?' },
+      { id: 'e3', korean: '은행이 어디에 있습니까?', translation: 'Kde je banka?' },
+      { id: 'e4', korean: '우체국은 공항에 있어요.', translation: 'Pošta je na letisku.' },
+      { id: 'e5', korean: '선생님은 지금 회사에 있습니다.', translation: 'Pán učiteľ je teraz vo firme.' },
+      { id: 'e6', korean: '제 친구는 커피숍에 있어요.', translation: 'Môj kamarát je v kaviarni.' },
+    ],
+    commonMistakes: [
+      'Pri 있어요 stojí 에: ✗ 도서관에서 있어요 → ✓ 도서관에 있어요.',
+      'Odpoveď v inom registri: na 어디에 있습니까? neodpovedaj 있어요, ale 있습니다.',
+      'Výslovnosť: 어디에 있어요 → ŏ-di-e i-ssŏ-jo, 도서관에 → to-sŏ-gwa-ne.',
+    ],
+    relatedVocabularyIds: [...v(5, '도서관'), ...v(7, '은행', '우체국', '공항', '커피숍', '회사', '식당'), ...v(1, '요리사')],
+    relatedRuleIds: ['liaison', 'tensing', 'nasalization'],
   },
   {
     id: 'juseyo',
@@ -285,7 +329,8 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     explanation: [
       'Obe častice spájajú dve podstatné mená, podobne ako slovenské „a“. Slovesá ani celé vety nimi nespájaš.',
       'Častica sa pripája k prvému slovu: 커피하고 우유 = káva a mlieko.',
-      '하고 je hovorové a nemení sa. 와 / 과 je skôr písané a formálne: 와 po samohláske, 과 po spoluhláske.',
+      '하고 je hovorové a nemení sa – rovnaký tvar po samohláske aj po spoluhláske (책하고 공책, 의자하고 책상). 와 / 과 je skôr písané a formálne: 와 po samohláske, 과 po spoluhláske.',
+      'Pozor na podobné -고 bez 하: to spája slovesá (사진을 찍고 … = odfotím a …). Medzi podstatnými menami stojí vždy 하고.',
     ],
     formRules: [
       {
@@ -303,10 +348,14 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
       { id: 'e4', korean: '공책과 볼펜이 있습니다.', translation: 'Je tu zošit a pero.' },
       { id: 'e5', korean: '한국 사람하고 일본 사람이 있어요.', translation: 'Je tu Kórejec a Japonec.' },
       { id: 'e6', korean: '책하고 잡지가 없어요.', translation: 'Nemám knihu ani časopis.', note: 'ㄱ + ㅎ → kh: čhe-kha-go' },
+      { id: 'e7', korean: '의자하고 책상이 있어요.', translation: 'Je tu stolička a stôl.' },
+      { id: 'e8', korean: '의자와 책이 있어요.', translation: 'Je tu stolička a kniha.', note: '의자 končí na samohlásku → 와' },
     ],
     commonMistakes: [
       '와 / 과 podľa prvého slova: ✗ 물와 → ✓ 물과, ✗ 커피과 → ✓ 커피와.',
       'Nespájaj nimi slovesá ani vety – na to slúžia iné tvary.',
+      '하고 nemá variant podľa 받침: ✗ 책이하고 → ✓ 책하고.',
+      'Samotné -고 patrí k slovesám: ✗ 책고 공책 → ✓ 책하고 공책.',
       'Výslovnosť: po k / t / p dáva 하고 výdych – 책하고 → čhe-kha-go.',
     ],
     relatedVocabularyIds: [...v(5, '커피', '우유', '사과', '딸기', '침대', '잡지'), ...v(6, '옷장'), ...v(3, '공책', '볼펜')],
@@ -399,6 +448,87 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     ],
     relatedVocabularyIds: [...v(7, '드라마', '고기', '피자'), ...v(6, '옷', '옷을 사다', '밥을 먹다', '숙제를 하다', '영화를 보다'), ...v(5, '주스')],
     relatedRuleIds: ['liaison'],
+  },
+  // ---- Doplnky z hodín (lesson: null) – class additions used across lessons
+  {
+    id: 'demonstratives',
+    lesson: null,
+    title: 'Toto, to, tamto: 이것 / 그것 / 저것',
+    pattern: '이 / 그 / 저 (+ 것) · 이게 · 이건',
+    explanation: [
+      '이, 그 a 저 ukazujú, kde je vec: 이 = blízko mňa (toho, kto hovorí), 그 = blízko teba (toho, kto počúva) alebo vec, o ktorej už bola reč, 저 = ďaleko od nás oboch.',
+      'Pred podstatným menom stoja samostatne: 이 사람 = tento človek, 저 우산 = tamten dáždnik.',
+      'So slovom 것 („vec“) vzniknú zámená 이것 (toto), 그것 (to), 저것 (tamto). V reči sa skracujú: 이거, a s časticou 이게 (podmet) a 이건 (téma).',
+      'Skrátený tvar už časticu obsahuje: 이게 = 이거 + 이, 이건 = 이거 + 는. Ďalšiu časticu už nepridávaš.',
+    ],
+    formRules: [
+      {
+        caption: 'Kde je vec?',
+        headers: ['Vec je', 'Slovo', 'Príklad'],
+        rows: [
+          ['blízko mňa', '이 · 이것 · 이게', '이게 뭐예요?'],
+          ['blízko teba / už spomenutá', '그 · 그것 · 그게', '그게 뭐예요?'],
+          ['ďaleko od nás oboch', '저 · 저것 · 저게', '저게 뭐예요?'],
+        ],
+      },
+    ],
+    examples: [
+      { id: 'e1', korean: '이게 뭐예요?', translation: 'Čo je toto?' },
+      { id: 'e2', korean: '그건 제 우산이에요.', translation: 'To je môj dáždnik.' },
+      { id: 'e3', korean: '저게 도서관이에요.', translation: 'Tamto je knižnica.' },
+      { id: 'e4', korean: '이건 지도예요.', translation: 'Toto je mapa.' },
+      { id: 'e5', korean: '이것은 사전입니다.', translation: 'Toto je slovník.', note: 'Plný tvar – v písanom a formálnom jazyku.' },
+      { id: 'e6', korean: '이 사람은 선생님이에요.', translation: 'Tento človek je učiteľ.' },
+    ],
+    commonMistakes: [
+      'Dvojitá častica: ✗ 이게는 → ✓ 이건 alebo 이거는.',
+      '저 = „ja“ aj „tamten“: 저는 우산이에요 by znamenalo „Ja som dáždnik“. Správne je 저건 우산이에요 (Tamto je dáždnik).',
+      'Vzdialenosť sa počíta od toho, kto hovorí: vec v rukách kamaráta je 그거, nie 이거.',
+    ],
+    relatedVocabularyIds: v(3, '우산', '시계', '지도', '사전', '의자', '모자'),
+    relatedRuleIds: ['liaison'],
+  },
+  {
+    id: 'question-words',
+    lesson: null,
+    title: 'Opytovacie slová: 누구, 뭐, 어디, 어느',
+    pattern: '누구 · 뭐 / 무엇 · 어디 · 어느 + N · 누구 거',
+    explanation: [
+      'Opytovacie slovo stojí tam, kde by v odpovedi stála hľadaná informácia. Slovosled sa nemení a sloveso zostáva na konci.',
+      '누구 = kto, 뭐 = čo (hovorovo, spisovne 무엇), 어디 = kde, 어느 = ktorý – stojí vždy pred podstatným menom (어느 나라).',
+      'Keď sa pýtaš, čo niekde je alebo čo niekto má, opytovacie slovo dostane časticu podmetu: 뭐가 있어요? (spisovne 무엇이 있습니까?).',
+      '누구 거예요? = Čie je to? Odpovieš 제 거예요 (moje) alebo menom: 미나 씨 거예요.',
+    ],
+    formRules: [
+      {
+        headers: ['Pýtaš sa na', 'Opytovacie slovo', 'Príklad'],
+        rows: [
+          ['osobu', '누구', '저 사람은 누구예요?'],
+          ['vec', '뭐 / 무엇', '이게 뭐예요?'],
+          ['miesto', '어디', '은행이 어디에 있어요?'],
+          ['výber (ktorý)', '어느 + N', '어느 나라 사람이에요?'],
+          ['majiteľa', '누구 거', '이건 누구 거예요?'],
+          ['čo je / čo máš', '뭐가', '가방에 뭐가 있어요?'],
+        ],
+      },
+    ],
+    examples: [
+      { id: 'e1', korean: '저 사람은 누구예요?', translation: 'Kto je tamten človek?' },
+      { id: 'e2', korean: '이게 뭐예요?', translation: 'Čo je toto?' },
+      { id: 'e3', korean: '무엇이 있습니까?', translation: 'Čo tam je? / Čo máte?' },
+      { id: 'e4', korean: '도서관이 어디에 있어요?', translation: 'Kde je knižnica?' },
+      { id: 'e5', korean: '어느 나라 사람이에요?', translation: 'Z ktorej krajiny si?' },
+      { id: 'e6', korean: '이 우산은 누구 거예요?', translation: 'Čí je tento dáždnik?' },
+      { id: 'e7', korean: '제 거예요.', translation: 'Je môj.' },
+    ],
+    commonMistakes: [
+      '누구 vs 뭐: na osobu sa pýtaš 누구, na vec 뭐.',
+      '어디 vs 어느: 어디 = kde (samostatne), 어느 = ktorý (s podstatným menom). ✗ 어디 나라 사람이에요? → ✓ 어느 나라 사람이에요?',
+      '뭐가 vs 뭐를: pri 있어요 / 없어요 stojí 뭐가. ✗ 뭐를 있어요? → ✓ 뭐가 있어요?',
+      'Formálna otázka končí na 까: ✗ 누구입니다? → ✓ 누구입니까?',
+    ],
+    relatedVocabularyIds: [...v(2, '어느', '나라', '사람'), ...v(3, '우산')],
+    relatedRuleIds: ['liaison', 'nasalization', 'tensing'],
   },
 ];
 

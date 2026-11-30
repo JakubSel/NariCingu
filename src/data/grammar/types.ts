@@ -17,10 +17,13 @@ export interface GrammarExample {
 }
 
 export interface GrammarTopic {
-  /** Stable id, used in the URL (/gramatika/<id>) and for future exercises. */
+  /** Stable id, used in the URL (/gramatika/<id>) and by exercise items. */
   id: string;
-  /** Course vocabulary lesson ("Slovná zásoba N") the topic belongs to. */
-  lesson: number;
+  /**
+   * Course vocabulary lesson ("Slovná zásoba N") the topic belongs to.
+   * null = "Doplnky z hodín": class additions used across many lessons (not tied to one handout).
+   */
+  lesson: number | null;
   title: string;
   pattern: string;
   explanation: string[];
@@ -29,4 +32,16 @@ export interface GrammarTopic {
   commonMistakes: string[];
   relatedVocabularyIds: string[];
   relatedRuleIds: RuleId[];
+}
+
+/** A teacher / class note ("Doplnok z hodiny") attached to a grammar topic. Also shown as exercise feedback. */
+export interface ClassNote {
+  /** Stable id, used as the anchor `note-<id>` and referenced by exercise items. */
+  id: string;
+  topicId: string;
+  /** Lesson in which it was discussed; null = general class addition. */
+  lesson: number | null;
+  title: string;
+  body: string[];
+  table?: FormTable;
 }

@@ -22,6 +22,9 @@ export const sk = {
     week: (n: number) => `týždeň ${n + LESSON_WEEK_OFFSET}`,
     full: (n: number) => `Slovná zásoba ${n}, týždeň ${n + LESSON_WEEK_OFFSET}`,
     all: 'Všetky lekcie',
+    supplement: 'Doplnky z hodín',
+    /** Heading of a grammar topic / class note group: lesson label or "Doplnky z hodín". */
+    group: (n: number | null) => (n === null ? 'Doplnky z hodín' : `Slovná zásoba ${n}, týždeň ${n + LESSON_WEEK_OFFSET}`),
   },
 
   common: {
@@ -102,6 +105,8 @@ export const sk = {
     relatedRules: 'Pravidlá výslovnosti v príkladoch',
     relatedWords: 'Slová z kurzu na precvičenie',
     next: 'Ďalšia téma',
+    classNote: 'Doplnok z hodiny',
+    supplementIntro: 'Veci, ktoré sme prebrali na hodinách a používajú sa v mnohých lekciách.',
     topics: (n: number) => `${n} ${plural(n, 'téma', 'témy', 'tém')}`,
     helper: {
       title: 'Ktorá koncovka?',

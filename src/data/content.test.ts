@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pronounce, RULE_ORDER } from '../lib/pronunciation';
+import { CLASS_NOTES } from './grammar/notes';
 import { GRAMMAR_TOPICS } from './grammar/topics';
 import { RULE_SECTIONS } from './pronunciation-rules';
 import vocabulary from './vocabulary.json';
@@ -24,6 +25,17 @@ describe('grammar topics', () => {
     for (const r of t.relatedRuleIds) expect(RULE_ORDER).toContain(r);
     expect(t.examples.length).toBeGreaterThanOrEqual(5);
     for (const tbl of t.formRules) for (const row of tbl.rows) expect(row.length, t.id).toBe(tbl.headers.length);
+  });
+});
+
+describe('class notes', () => {
+  it('have unique ids and belong to an existing topic', () => {
+    expect(new Set(CLASS_NOTES.map((n) => n.id)).size).toBe(CLASS_NOTES.length);
+    for (const n of CLASS_NOTES) {
+      expect(GRAMMAR_TOPICS.some((t) => t.id === n.topicId), n.id).toBe(true);
+      expect(n.body.length, n.id).toBeGreaterThan(0);
+      if (n.table) for (const row of n.table.rows) expect(row.length, n.id).toBe(n.table.headers.length);
+    }
   });
 });
 
