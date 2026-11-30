@@ -1,3 +1,4 @@
+import type { NameSet } from '../data/exercises/names';
 import { createStore } from './store';
 
 export type Theme = 'system' | 'light' | 'dark';
@@ -10,6 +11,10 @@ export interface Settings {
   level: string;
   /** Show the pronunciation (romanization) under quiz options before answering. */
   showHints: boolean;
+  /** Names used in exercise sentences. */
+  exerciseNames: NameSet;
+  /** Allow (at most one) word outside the course vocabulary in exercise sentences. */
+  unknownWords: boolean;
 }
 
 export const settingsStore = createStore<Settings>('naricingu:settings', () => ({
@@ -19,6 +24,8 @@ export const settingsStore = createStore<Settings>('naricingu:settings', () => (
   autoplay: true,
   level: 'beginner',
   showHints: false,
+  exerciseNames: 'textbook',
+  unknownWords: true,
 }));
 
 export const useSettings = settingsStore.use;

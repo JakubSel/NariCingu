@@ -3,16 +3,25 @@
 // Schema 1 (implicit, no version key): progress / settings / stories as before the restructure.
 // Schema 2: old routes in "recent" rewritten, vocabulary progress mapped to stable course ids
 //           (`vocab:lesson-<n>:<korean>`), data that cannot be mapped moved to LEGACY_KEY.
-// Nothing is ever deleted: a snapshot of all old keys is stored in SNAPSHOT_KEY first.
+// Schema 3: settings gain the exercise options (names, unknown words); the exercise store
+//           (EXERCISES_KEY) is new and starts empty. Existing data is kept as it is.
+// Migrations run step by step (1→2→3); the version is written after each successful step.
+// Nothing is ever deleted: snapshots of the touched keys are stored first.
 
 import { redirectPath } from '../routes.ts';
 
 export const SCHEMA_KEY = 'naricingu:schemaVersion';
-export const CURRENT_SCHEMA = 2;
+export const CURRENT_SCHEMA = 3;
 export const PROGRESS_KEY = 'naricingu:progress:v1';
+export const SETTINGS_KEY = 'naricingu:settings';
+export const EXERCISES_KEY = 'naricingu:exercises:v1';
 export const LEGACY_KEY = 'naricingu:legacy';
 export const SNAPSHOT_KEY = 'naricingu:backup:pre-v2';
-const SNAPSHOT_KEYS = [PROGRESS_KEY, 'naricingu:settings', 'naricingu:stories:v1'];
+export const SNAPSHOT_V3_KEY = 'naricingu:backup:pre-v3';
+const SNAPSHOT_KEYS = [PROGRESS_KEY, SETTINGS_KEY, 'naricingu:stories:v1'];
+
+/** Settings fields added in schema 3, with their defaults. */
+export const SETTINGS_V3_DEFAULTS = { exerciseNames: 'textbook', unknownWords: true } as const;
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -124,46 +133,69 @@ export function readLegacy(storage: StorageLike): Legacy {
 
 export type MigrationResult = 'current' | 'migrated' | 'failed';
 
+function snapshot(storage: StorageLike, key: string, keys: string[], version: number) {
+  // best effort: may fail when storage is full
+  try {
+    if (storage.getItem(key) !== null) return;
+    const data: Record<string, string | null> = {};
+    for (const k of keys) data[k] = storage.getItem(k);
+    storage.setItem(key, JSON.stringify({ at: Date.now(), schema: version, data }));
+  } catch {
+    /* continue without snapshot */
+  }
+}
+
+/** 1 → 2: course-based progress (see migrateProgress). */
+function toV2(storage: StorageLike, vocab: readonly VocabRef[], version: number) {
+  snapshot(storage, SNAPSHOT_KEY, SNAPSHOT_KEYS, version);
+  // legacy is written before the progress that no longer contains it
+  let legacy = readLegacy(storage);
+  let migrated: Json | null = null;
+  const progress = readJson(storage, PROGRESS_KEY);
+  if (!progress.ok && progress.raw !== null) {
+    // malformed JSON: keep the raw text, the app starts with empty progress
+    legacy = mergeLegacy(legacy, { raw: { [PROGRESS_KEY]: progress.raw } });
+  } else if (isObj(progress.value)) {
+    const r = migrateProgress(progress.value, vocab);
+    migrated = r.progress;
+    legacy = mergeLegacy(legacy, r.legacy);
+  }
+  if (Object.keys(legacy).length) storage.setItem(LEGACY_KEY, JSON.stringify(legacy));
+  if (migrated) storage.setItem(PROGRESS_KEY, JSON.stringify(migrated));
+}
+
+/** 2 → 3: exercise settings get their defaults (only missing fields are added). */
+function toV3(storage: StorageLike, version: number) {
+  snapshot(storage, SNAPSHOT_V3_KEY, [SETTINGS_KEY], version);
+  const settings = readJson(storage, SETTINGS_KEY);
+  if (!settings.ok && settings.raw !== null) {
+    // malformed settings: keep the raw text in legacy, the app uses default settings
+    storage.setItem(LEGACY_KEY, JSON.stringify(mergeLegacy(readLegacy(storage), { raw: { [SETTINGS_KEY]: settings.raw } })));
+  } else if (isObj(settings.value)) {
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ ...SETTINGS_V3_DEFAULTS, ...settings.value }));
+  }
+}
+
 /**
- * Bring browser storage to CURRENT_SCHEMA. Runs once (the version key is written last, only on success),
+ * Bring browser storage to CURRENT_SCHEMA. Each step runs once (its version is written only on success),
  * never throws, never deletes user data.
  */
 export function migrateStorage(storage: StorageLike, vocab: readonly VocabRef[]): MigrationResult {
   try {
-    const version = Number(storage.getItem(SCHEMA_KEY) ?? 1);
+    const stored = Number(storage.getItem(SCHEMA_KEY) ?? 1);
+    const version = Number.isFinite(stored) ? stored : 1;
     if (version >= CURRENT_SCHEMA) return 'current';
-
-    // 1. snapshot of everything we might touch (best effort: may fail when storage is full)
-    try {
-      if (storage.getItem(SNAPSHOT_KEY) === null) {
-        const snapshot: Record<string, string | null> = {};
-        for (const k of SNAPSHOT_KEYS) snapshot[k] = storage.getItem(k);
-        storage.setItem(SNAPSHOT_KEY, JSON.stringify({ at: Date.now(), schema: version, data: snapshot }));
-      }
-    } catch {
-      /* continue without snapshot */
+    if (version < 2) {
+      toV2(storage, vocab, version);
+      storage.setItem(SCHEMA_KEY, '2');
     }
-
-    // 2. progress – legacy is written before the progress that no longer contains it
-    let legacy = readLegacy(storage);
-    let migrated: Json | null = null;
-    const progress = readJson(storage, PROGRESS_KEY);
-    if (!progress.ok && progress.raw !== null) {
-      // malformed JSON: keep the raw text, the app starts with empty progress
-      legacy = mergeLegacy(legacy, { raw: { [PROGRESS_KEY]: progress.raw } });
-    } else if (isObj(progress.value)) {
-      const r = migrateProgress(progress.value, vocab);
-      migrated = r.progress;
-      legacy = mergeLegacy(legacy, r.legacy);
+    if (version < 3) {
+      toV3(storage, version);
+      storage.setItem(SCHEMA_KEY, '3');
     }
-    if (Object.keys(legacy).length) storage.setItem(LEGACY_KEY, JSON.stringify(legacy));
-    if (migrated) storage.setItem(PROGRESS_KEY, JSON.stringify(migrated));
-
-    // 3. done
-    storage.setItem(SCHEMA_KEY, String(CURRENT_SCHEMA));
     return 'migrated';
   } catch {
-    // storage blocked or full: the app still works, the migration is retried next time
+    // storage blocked or full: the app still works, the remaining steps are retried next time
     return 'failed';
   }
 }

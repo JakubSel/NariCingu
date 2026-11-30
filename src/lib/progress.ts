@@ -1,6 +1,6 @@
 import { createStore } from './store';
 
-export type Area = 'pronunciation' | 'listening' | 'assimilation' | 'vocabulary' | 'hangul';
+export type Area = 'pronunciation' | 'listening' | 'assimilation' | 'vocabulary' | 'hangul' | 'exercises';
 
 export interface Counter {
   c: number; // correct

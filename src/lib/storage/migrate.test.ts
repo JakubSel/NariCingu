@@ -7,7 +7,10 @@ import {
   migrateStorage,
   PROGRESS_KEY,
   SCHEMA_KEY,
+  SETTINGS_KEY,
+  SETTINGS_V3_DEFAULTS,
   SNAPSHOT_KEY,
+  SNAPSHOT_V3_KEY,
   type StorageLike,
 } from './migrate.ts';
 
@@ -120,8 +123,8 @@ describe('migrateStorage with the old storage format', () => {
     ]);
   });
 
-  it('leaves settings and stories as they were and keeps a snapshot', () => {
-    expect(s.json('naricingu:settings')).toEqual(OLD_SETTINGS);
+  it('keeps settings (adding only the new exercise options) and stories, and keeps a snapshot', () => {
+    expect(s.json('naricingu:settings')).toEqual({ ...OLD_SETTINGS, ...SETTINGS_V3_DEFAULTS });
     expect(s.json('naricingu:stories:v1')).toEqual(OLD_STORIES);
     const snap = s.json(SNAPSHOT_KEY);
     expect(JSON.parse(snap.data[PROGRESS_KEY])).toEqual(OLD_PROGRESS);
@@ -131,6 +134,70 @@ describe('migrateStorage with the old storage format', () => {
     const before = s.getItem(PROGRESS_KEY);
     expect(migrateStorage(s, VOCAB)).toBe('current');
     expect(s.getItem(PROGRESS_KEY)).toBe(before);
+  });
+});
+
+describe('migrateStorage from schema 2 (course restructure) to 3 (exercises)', () => {
+  const V2_PROGRESS = { ...OLD_PROGRESS, items: { 'vocab:lesson-5:사과': { c: 2, t: 3 } }, sessions: {}, recent: [] };
+  const v2Settings = { ...OLD_SETTINGS, rate: 0.8 };
+  const v2 = () =>
+    new MemoryStorage({
+      [SCHEMA_KEY]: '2',
+      [PROGRESS_KEY]: JSON.stringify(V2_PROGRESS),
+      [SETTINGS_KEY]: JSON.stringify(v2Settings),
+      [LEGACY_KEY]: JSON.stringify({ items: { 'word:김치': { c: 0, t: 2 } } }),
+      'naricingu:stories:v1': JSON.stringify(OLD_STORIES),
+    });
+
+  it('adds the exercise settings and keeps everything else unchanged', () => {
+    const s = v2();
+    expect(migrateStorage(s, VOCAB)).toBe('migrated');
+    expect(s.getItem(SCHEMA_KEY)).toBe('3');
+    expect(s.json(SETTINGS_KEY)).toEqual({ ...v2Settings, exerciseNames: 'textbook', unknownWords: true });
+    expect(s.json(PROGRESS_KEY)).toEqual(V2_PROGRESS);
+    expect(s.json(LEGACY_KEY)).toEqual({ items: { 'word:김치': { c: 0, t: 2 } } });
+    expect(s.json('naricingu:stories:v1')).toEqual(OLD_STORIES);
+    expect(JSON.parse(s.json(SNAPSHOT_V3_KEY).data[SETTINGS_KEY])).toEqual(v2Settings);
+    expect(s.getItem(SNAPSHOT_KEY)).toBeNull(); // the 1 → 2 step did not run again
+  });
+
+  it('never overwrites options the user already has', () => {
+    const s = new MemoryStorage({ [SCHEMA_KEY]: '2', [SETTINGS_KEY]: JSON.stringify({ ...v2Settings, exerciseNames: 'twice', unknownWords: false }) });
+    migrateStorage(s, VOCAB);
+    expect(s.json(SETTINGS_KEY)).toMatchObject({ exerciseNames: 'twice', unknownWords: false, rate: 0.8 });
+  });
+
+  it('keeps malformed settings in legacy', () => {
+    const s = new MemoryStorage({ [SCHEMA_KEY]: '2', [SETTINGS_KEY]: '{bad' });
+    expect(migrateStorage(s, VOCAB)).toBe('migrated');
+    expect(s.getItem(SETTINGS_KEY)).toBe('{bad');
+    expect(s.json(LEGACY_KEY).raw[SETTINGS_KEY]).toBe('{bad');
+  });
+
+  it('runs only once and is current afterwards', () => {
+    const s = v2();
+    migrateStorage(s, VOCAB);
+    const before = s.getItem(SETTINGS_KEY);
+    expect(migrateStorage(s, VOCAB)).toBe('current');
+    expect(s.getItem(SETTINGS_KEY)).toBe(before);
+  });
+
+  it('a schema-1 store goes through both steps in one run', () => {
+    const s = oldStorage();
+    expect(migrateStorage(s, VOCAB)).toBe('migrated');
+    expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
+    expect(s.json(PROGRESS_KEY).items['vocab:lesson-5:사과']).toEqual({ c: 2, t: 3 });
+    expect(s.json(SETTINGS_KEY).unknownWords).toBe(true);
+  });
+
+  it('retries only the failed step', () => {
+    const s = v2();
+    s.failWrites = true;
+    expect(migrateStorage(s, VOCAB)).toBe('failed');
+    expect(s.getItem(SCHEMA_KEY)).toBe('2');
+    s.failWrites = false;
+    expect(migrateStorage(s, VOCAB)).toBe('migrated');
+    expect(s.json(PROGRESS_KEY)).toEqual(V2_PROGRESS);
   });
 });
 
