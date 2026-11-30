@@ -33,7 +33,8 @@ npm run import-vocabulary   # rebuild src/data/vocabulary.json from the course w
 | **Prehľad** (Overview) | continue learning, daily plan, problem sounds and confusions, progress, statistics, day streak |
 | **Hangul** | consonants, vowels, diphthongs – pronunciation, Slovak equivalent, examples, quiz |
 | **Slovná zásoba** (Vocabulary) | the course word list by lesson: search, pronunciation (+ colloquial form), audio, rule chips, flashcards KR→SK / SK→KR, listening quizzes |
-| **Gramatika** (Grammar) | grammar of the course lessons: pattern, explanation, form tables, examples with pronunciation, common mistakes; particle helper (은/는, 이/가, 이에요/예요 …) |
+| **Gramatika** (Grammar) | grammar of the course lessons: pattern, explanation, form tables, examples with pronunciation, common mistakes, class notes (“Doplnok z hodiny”); topics used across lessons are grouped as “Doplnky z hodín”; particle helper (은/는, 이/가, 이에요/예요 …) |
+| **Cvičenia** (Exercises) | sentence exercises with traps: 8 types (is it correct?, fill the gap, pick the translation, near or far, build the sentence from tiles, find the mistake, read and answer with a picture, transform), chosen by lesson, vocabulary scope and type; feedback after every answer (why, pronunciation with rule chips, audio, grammar link), mistake statistics per trap |
 | **Pravidlá výslovnosti** (Pronunciation rules) | every sound-change rule with examples from the course, a “Vyskúšaj” input that transcribes any word |
 | **Precvičovanie** (Practice) | three sub-sections: pronunciation trainer (ㄱㄲㅋ, ㄷㄸㅌ …), listening training (5 types × 3 levels), handwriting |
 | **Príbehy** (Stories) | short Korean stories with a real voice: the current sentence is highlighted, click a sentence to jump, repeat a sentence, speed 0.75–1.25×, Slovak translation and pronunciation notes |
@@ -88,7 +89,55 @@ Lesson *n* is the handout “Slovná zásoba *n*”, taught in week *n* + 3 (`LE
 `pattern`, `explanation`, `formRules` (tables), `examples` (each with a stable `id`), `commonMistakes`,
 `relatedVocabularyIds`, `relatedRuleIds`. Pronunciation of examples is generated, not stored. Write original
 explanations and examples – do not copy textbook text. `npm test` checks that every referenced word and rule exists.
-Topic and example ids are stable (future exercises will reference them): never rename or renumber them.
+Topic and example ids are stable (exercise items reference them): never rename or renumber them.
+`lesson: null` puts a topic into the “Doplnky z hodín” group (class additions used across many lessons).
+
+**Class notes** (“Doplnok z hodiny”) are in `src/data/grammar/notes.ts`: `id`, `topicId`, `lesson` (or `null`),
+`title`, `body` (paragraphs), optional `table`. They are shown as a separate box in the topic and as feedback in
+exercises (items and traps can point to a note via `noteId`). Ids are anchors (`note-<id>`) – don't rename them.
+
+### Exercises (Cvičenia)
+
+Pure logic lives in `src/lib/exercises/`, data in `src/data/exercises/`, UI in `src/features/exercises/`.
+
+- **Model** (`types.ts`): an item holds a correct sentence split into segments (`Seg`: word / particle written
+  together with the previous one, optional word reference) plus *slots* – positions where a plausible wrong form
+  can go. Every wrong form carries a **trap id**. One item can be asked as several exercise types
+  (`questions.ts` derives judge / fill / translate / build / error questions from a sentence item; scene items add
+  “Blízko alebo ďaleko”; answer and transform items have their own types). Every item lists all accepted variants
+  (word orders, 이건 / 이것은, 뭐 / 무엇 …), and tests make sure no wrong option equals an accepted one.
+- **Forms** are never hardcoded: particles, copula, demonstrative contractions and verb endings come from
+  `src/lib/grammar/forms.ts` (also used by the particle helper in Gramatika).
+- **Generators** (`generators.ts`) build sentences per topic from templates, the vocabulary in the chosen scope and
+  the selected names, in both registers (해요체 / 합쇼체) where the topic has them. `TOPIC_TEMPLATES` maps topic ids
+  to templates.
+- **Sessions** (`session.ts`): topics come from the selected lessons (+ “Doplnky z hodín”); exercise types rotate;
+  items are weighted by the learner's mistakes per trap and per item (`naricingu:exercises:v1`).
+
+How to add …
+
+- **a grammar topic for exercises**: add the topic to `topics.ts` (see above), then a template in `generators.ts`
+  (use `SB.withParticle` and the helpers in `forms.ts`; set slots with trap ids) and register it in
+  `TOPIC_TEMPLATES`. Hand-written items alone are enough for a start.
+- **hand-written items**: `src/data/exercises/items.ts`. Compact notation: tokens separated by spaces, `+` = written
+  together with the previous token, `_` = a space inside one tile:
+  ```ts
+  { topicId: 'itda-eopda', n: 4, register: 'polite', sk: 'Mina má dáždnik.',
+    ko: '미나_씨 +는 우산 +이 있어요', end: '.',
+    slots: [[3, '+가', 'ending-subject'], [3, '+이에요', 'copula-vs-itda', 2]],  // [index, wrong form, trap, replaced segments?, note?]
+    variants: [], why: 'Majiteľ dostane 는, vec 이: 우산이 있어요.' }
+  ```
+  Ids are `h:<topic>:<n>` – add new numbers, never renumber. Write original sentences, not textbook ones.
+- **a trap**: add the id to `TRAP_IDS` and an entry (short title, Slovak explanation, topic, optional note) in
+  `src/data/exercises/traps.ts`. Trap ids are stored in users' statistics – never rename them.
+- **extra words** (words outside the course for exercise sentences): `src/data/extra-words.json` (`korean`, Slovak
+  `meaning`), then give them semantic tags in `src/data/exercises/lexicon.ts` (`WORD_TAGS`) so generators can use
+  them, and optionally a picture (`PICTURES`, OpenMoji code). Slovak forms the generators need (gender, “v …”,
+  “z …”) are in `src/data/exercises/slovak.ts`. Extra words never count towards vocabulary progress; at most one
+  appears per sentence and never as the tested element, and only when the setting “Neznáme slová v cvičeniach” is on.
+- **names**: `src/data/exercises/names.ts`. The TWICE set carries facts (nationality, profession); generators only
+  state true facts about them, positive and negative.
+- **pictures**: OpenMoji black SVGs (CC BY-SA 4.0) in `src/assets/openmoji/`, see the README there. No remote images.
 
 ### Pronunciation engine
 
@@ -116,20 +165,27 @@ pronounce('은행'); // { pronunciation: 'ŭn-heŋ', alt: 'ŭ-neŋ', hangul: '�
 
 ### Progress
 
-Stored in `localStorage` (`naricingu:progress:v1`, `naricingu:settings`, `naricingu:stories:v1` for stories). In Settings you can download
+Stored in `localStorage` (`naricingu:progress:v1`, `naricingu:settings`, `naricingu:stories:v1` for stories,
+`naricingu:exercises:v1` for the exercise setup and mistake statistics). In Settings you can download
 a backup, load it on another device, or reset your progress.
 
 Storage is versioned (`naricingu:schemaVersion`). `src/lib/storage/migrate.ts` runs once before any store loads
 (first import in `main.tsx`): it saves a snapshot of the old keys (`naricingu:backup:pre-v2`), rewrites saved links
 to the new routes, maps old vocabulary progress to course word ids by Korean word, and moves anything that cannot
-be mapped to `naricingu:legacy` – nothing is deleted. Backups (format 3) include the legacy data; older backup files
-are migrated on import. Old routes (`#/trener`, `#/asimilacia/…`, `#/slovicka`, …) redirect to the new tabs.
+be mapped to `naricingu:legacy` – nothing is deleted. Migrations run step by step and each step writes its version
+only on success: schema 2 is the course restructure above, schema 3 adds the exercise settings (name set, unknown
+words) to existing settings without overwriting anything (snapshot `naricingu:backup:pre-v3`). Backups (format 4)
+include the legacy data and the exercise statistics; older backup files are migrated on import. Old routes
+(`#/trener`, `#/asimilacia/…`, `#/slovicka`, …) redirect to the new tabs.
 
 ### License
 
 © 2026 JakubSel. All rights reserved. The source code is public for viewing only – it may not be used,
 copied, modified or distributed without the author’s written permission. Using the
 [app](https://jakubsel.github.io/NariCingu/) for personal learning is permitted. See [LICENSE](LICENSE) for details.
+
+Third-party assets: the exercise pictures in `src/assets/openmoji/` are [OpenMoji](https://openmoji.org/) emojis,
+licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) – that license applies to those files.
 
 ---
 
@@ -159,8 +215,8 @@ npm run preview    # náhľad buildu
 npm run import-vocabulary   # znova vytvorí src/data/vocabulary.json zo zoznamu slovíčok kurzu
 ```
 
-Ako pridať lekciu (slovíčka, gramatiku) a ako funguje prepis výslovnosti, popisuje anglická časť
-(*Adding a course lesson*, *Pronunciation engine*).
+Ako pridať lekciu (slovíčka, gramatiku, doplnky z hodín), cvičenia a ako funguje prepis výslovnosti, popisuje
+anglická časť (*Adding a course lesson*, *Exercises*, *Pronunciation engine*).
 
 ### Sekcie
 
@@ -169,7 +225,8 @@ Ako pridať lekciu (slovíčka, gramatiku) a ako funguje prepis výslovnosti, po
 | **Prehľad** | pokračovanie, denný plán, problematické zvuky a zámeny, pokrok, štatistiky, séria dní |
 | **Hangul** | spoluhlásky, samohlásky, dvojhlásky – výslovnosť, slovenský ekvivalent, príklady, kvíz |
 | **Slovná zásoba** | slovíčka kurzu podľa lekcií: vyhľadávanie, výslovnosť (aj hovorová), zvuk, pravidlá výslovnosti, kartičky KR→SK / SK→KR, kvízy počúvania |
-| **Gramatika** | gramatika z lekcií kurzu: vzor, vysvetlenie, tabuľky tvarov, príklady s výslovnosťou, časté chyby; pomocník pre častice (은/는, 이/가, 이에요/예요 …) |
+| **Gramatika** | gramatika z lekcií kurzu: vzor, vysvetlenie, tabuľky tvarov, príklady s výslovnosťou, časté chyby, doplnky z hodín; pomocník pre častice (은/는, 이/가, 이에요/예요 …) |
+| **Cvičenia** | vety s pascami: 8 typov cvičení (je veta správna?, doplň, vyber preklad, blízko alebo ďaleko, poskladaj vetu, nájdi chybu, prečítaj a odpovedz, premeň vetu) podľa lekcií, slovnej zásoby a typu; po každej odpovedi vysvetlenie, výslovnosť, zvuk a odkaz na gramatiku; štatistika najčastejších chýb |
 | **Pravidlá výslovnosti** | všetky zvukové zmeny s príkladmi zo slovíčok kurzu, pole „Vyskúšaj“ pre ľubovoľné slovo |
 | **Precvičovanie** | tri časti: tréner výslovnosti (ㄱㄲㅋ, ㄷㄸㅌ …), tréning počúvania (5 typov × 3 úrovne), písanie rukou |
 | **Príbehy** | krátke kórejské príbehy s ozajstným hlasom: zvýraznená aktuálna veta, skok na vetu kliknutím, opakovanie vety, rýchlosť 0,75–1,25×, slovenský preklad a poznámky k výslovnosti |
@@ -205,8 +262,11 @@ Skript skopíruje každý JSON aj s MP3 (vynechá `demo.*` a príbehy so štítk
 
 ### Pokrok
 
-Ukladá sa v `localStorage` (`naricingu:progress:v1`, `naricingu:settings`, pri príbehoch `naricingu:stories:v1`). V Nastaveniach sa dá
-stiahnuť záloha, načítať ju na inom zariadení alebo pokrok vymazať.
+Ukladá sa v `localStorage` (`naricingu:progress:v1`, `naricingu:settings`, pri príbehoch `naricingu:stories:v1`,
+pri cvičeniach `naricingu:exercises:v1`). V Nastaveniach sa dá stiahnuť záloha, načítať ju na inom zariadení alebo
+pokrok vymazať.
+
+Obrázky v cvičeniach sú z projektu [OpenMoji](https://openmoji.org/) (licencia CC BY-SA 4.0).
 
 ### Licencia
 
