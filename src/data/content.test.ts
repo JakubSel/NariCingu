@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { pronounce, RULE_ORDER } from '../lib/pronunciation';
+import { GRAMMAR_TOPICS } from './grammar/topics';
+import { RULE_SECTIONS } from './pronunciation-rules';
+import vocabulary from './vocabulary.json';
+
+const vocabIds = new Set(vocabulary.entries.map((e) => e.id));
+
+describe('vocabulary data', () => {
+  it('has unique ids and a Slovak meaning for every word', () => {
+    expect(vocabIds.size).toBe(vocabulary.entries.length);
+    for (const e of vocabulary.entries) expect(e.meaning, e.id).not.toBe('');
+  });
+});
+
+describe('grammar topics', () => {
+  it('have unique topic ids and unique example ids per topic', () => {
+    expect(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size).toBe(GRAMMAR_TOPICS.length);
+    for (const t of GRAMMAR_TOPICS) expect(new Set(t.examples.map((e) => e.id)).size, t.id).toBe(t.examples.length);
+  });
+
+  it.each(GRAMMAR_TOPICS.map((t) => [t.id, t] as const))('%s references existing words and rules', (_, t) => {
+    for (const id of t.relatedVocabularyIds) expect(vocabIds.has(id), id).toBe(true);
+    for (const r of t.relatedRuleIds) expect(RULE_ORDER).toContain(r);
+    expect(t.examples.length).toBeGreaterThanOrEqual(5);
+    for (const tbl of t.formRules) for (const row of tbl.rows) expect(row.length, t.id).toBe(tbl.headers.length);
+  });
+});
+
+describe('pronunciation rule sections', () => {
+  it('have unique anchors and cover every engine rule', () => {
+    expect(new Set(RULE_SECTIONS.map((s) => s.id)).size).toBe(RULE_SECTIONS.length);
+    for (const r of RULE_ORDER) expect(RULE_SECTIONS.some((s) => s.ruleId === r), r).toBe(true);
+  });
+
+  const cases = RULE_SECTIONS.flatMap((s) =>
+    s.ruleId ? s.examples.filter((e) => !e.contrast).map((e) => [s.ruleId!, e.korean] as const) : [],
+  );
+  it.each(cases)('%s: example %s triggers the rule', (rule, korean) => {
+    expect(pronounce(korean).rules).toContain(rule);
+  });
+});
