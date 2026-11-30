@@ -44,7 +44,8 @@ export default function WordCard({ e, hide }: { e: VocabEntry; hide: boolean }) 
         </div>
         {acc !== null && <span className={`chip shrink-0 ${accText(acc)}`}>{acc} %</span>}
       </div>
-      <RuleChips rules={e.rules} className="mt-3" />
+      {/* voicing applies to almost every word, so it is left out here (still shown in the Rules tab) */}
+      <RuleChips rules={e.rules.filter((r) => r !== 'voicing')} className="mt-3" />
       {sentence && (
         <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
           <PlayButton text={sentence.korean} size="sm" variant="ghost" title={sk.common.play} />

@@ -64,9 +64,9 @@ const GOLDEN: [string, string, string?][] = [
   ['가르쳐요', 'ka-rŭ-čhŏ-jo'],
   ['회사원', 'hwe-sa-wŏn'],
   ['우산이에요', 'u-sa-ni-e-jo'],
-  ['의자예요', 'ŭi-dža-je-jo'],
+  ['의자예요', 'ŭi-dža-je-jo', 'ŭi-dža-e-jo'],
   ['책을 읽다', 'čhe-gŭl ik-tta'],
-  ['뭐예요?', 'mwŏ-je-jo?'],
+  ['뭐예요?', 'mwŏ-je-jo?', 'mwŏ-e-jo?'],
   ['쉬다', 'swi-da'],
   ['커피숍', 'khŏ-phi-šop'],
   // overrides

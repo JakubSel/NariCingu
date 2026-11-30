@@ -229,7 +229,8 @@ export const RULE_SECTIONS: RuleSection[] = [
     name: 'ㅖ po spoluhláske je e',
     chip: 'ㅖ → e',
     when: 'Keď ㅖ stojí po spoluhláske (nie po nemom ㅇ).',
-    what: 'Vyslovuje sa ako obyčajné e: 시계 → ši-ge. Samostatné 예 (napr. v 예요) sa číta je.',
+    what:
+      'Vyslovuje sa ako obyčajné e: 시계 → ši-ge. Samostatné 예 sa spisovne číta je (예요 → je-jo); vnútri slova, napríklad v 의자예요, ho ľudia v bežnej reči často vyslovujú len ako e.',
     examples: [
       { korean: '시계', meaning: 'hodiny' },
       { korean: '계산', meaning: 'účet, počítanie' },

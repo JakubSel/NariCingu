@@ -241,7 +241,7 @@ function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>): Work
 
 /* ---------- Latin transcription ---------- */
 
-function toLatin(s: Work[], rules: Set<RuleId>): string {
+function toLatin(s: Work[], rules: Set<RuleId>, colloquial = false): string {
   return s
     .map((syl, i) => {
       const prev = i > 0 ? s[i - 1] : undefined;
@@ -264,6 +264,8 @@ function toLatin(s: Work[], rules: Set<RuleId>): string {
       if (/[šč]/.test(ini) && Y_VOWELS.has(syl.vow)) vow = vow.replace(/^j/, '');
       // ㅖ after a consonant is a plain e: 시계 -> ši-ge
       if (syl.vow === 'ㅖ' && syl.ini !== 'ㅇ') vow = 'e';
+      // 예 inside a word (의자예요) is je in careful speech, but usually e in everyday speech
+      if (colloquial && syl.vow === 'ㅖ' && syl.ini === 'ㅇ' && i > 0) vow = 'e';
       // ㅢ: ŭi only at the start of a word without a consonant; otherwise i
       if (syl.vow === 'ㅢ' && (i > 0 || syl.ini !== 'ㅇ')) {
         vow = 'i';
@@ -301,7 +303,7 @@ function transcribeRun(run: string, rules: Set<RuleId>): Piece {
   if (colloquialRules.has('h-drop')) rules.add('h-drop');
   return {
     latin: toLatin(careful, rules),
-    alt: toLatin(colloquial, new Set()),
+    alt: toLatin(colloquial, new Set(), true),
     hangul: careful.map(compose).join(''),
   };
 }

@@ -40,7 +40,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
       'Medzera pred koncovkou: ✗ 학생 이에요 → ✓ 학생이에요.',
       'Zlá voľba podľa 받침: ✗ 의사이에요 → ✓ 의사예요, ✗ 학생예요 → ✓ 학생이에요.',
       'Hľadanie zvláštneho tvaru pre „ja / ty / on“ – v kórejčine je tvar pre všetky osoby rovnaký.',
-      'V bežnej reči znie 예요 často ako e-jo – píše sa však vždy 예요.',
+      'Spisovne sa 예요 vyslovuje je-jo. V bežnej reči však ľudia väčšinou povedia e-jo (의자예요 → ŭi-dža-e-jo) – v príkladoch to vidíš ako „hovorovo“. Píše sa vždy 예요.',
     ],
     relatedVocabularyIds: v(1, '학생', '의사', '선생님', '가수', '군인', '요리사', '기자', '회사원'),
     relatedRuleIds: ['liaison'],
