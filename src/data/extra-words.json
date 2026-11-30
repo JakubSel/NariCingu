@@ -1,0 +1,19 @@
+{
+  "_comment": "Words outside the course vocabulary, used only in exercise sentences. Never counted in vocabulary progress. Pronunciation comes from the engine.",
+  "entries": [
+    { "korean": "공원", "meaning": "park" },
+    { "korean": "병원", "meaning": "nemocnica" },
+    { "korean": "학교", "meaning": "škola" },
+    { "korean": "교실", "meaning": "trieda (miestnosť)" },
+    { "korean": "화장실", "meaning": "toaleta" },
+    { "korean": "친구", "meaning": "kamarát, kamarátka" },
+    { "korean": "가방", "meaning": "taška, batoh" },
+    { "korean": "책상", "meaning": "písací stôl" },
+    { "korean": "책", "meaning": "kniha" },
+    { "korean": "연필", "meaning": "ceruzka" },
+    { "korean": "대만", "meaning": "Taiwan" },
+    { "korean": "슬로바키아", "meaning": "Slovensko" },
+    { "korean": "서울", "meaning": "Soul" },
+    { "korean": "브라티슬라바", "meaning": "Bratislava" }
+  ]
+}
