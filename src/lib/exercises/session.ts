@@ -6,6 +6,7 @@ import type { ExerciseSetup, GenContext } from './context.ts';
 import { generateItems } from './generators.ts';
 import { itemTraps, makeQuestion, supportedTypes } from './questions.ts';
 import type { ExerciseType, Item, Question } from './types.ts';
+import { shuffle } from '../utils.ts';
 
 export interface ExerciseStats {
   /** Mistakes per trap id. */
@@ -69,7 +70,7 @@ export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stat
   while (out.length < setup.length && guard++ < setup.length * 20) {
     const available = [...byType.keys()].filter((t) => byType.get(t)!.some((i) => !usedItems.has(i.id)));
     if (!available.length) break;
-    if (!order.length) order = available.sort(() => rnd() - 0.5);
+    if (!order.length) order = shuffle(available, rnd);
     const type = order.shift()!;
     if (!available.includes(type)) continue;
     const candidates = byType.get(type)!.filter((i) => !usedItems.has(i.id));

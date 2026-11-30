@@ -165,6 +165,13 @@ export const HanIcon = ({ className }: { className?: string }) => (
   </span>
 );
 
+export const ExercisesIcon = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M7 20h4M13 20h4M7 8h4M14 8h3M7 12h2M11 12h6" />
+  </svg>
+);
+
 export const GrammarIcon = (p: P) => (
   <svg {...base(p)}>
     <rect x="3" y="4" width="7" height="7" rx="1.5" />

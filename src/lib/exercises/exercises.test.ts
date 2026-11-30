@@ -247,11 +247,15 @@ describe('session', () => {
   const setup: ExerciseSetup = { lessons: ALL_LESSONS, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], length: 20 };
 
   it('mixes the selected types and never repeats an item', () => {
-    const ctx = makeContext({ setup, names: 'textbook', unknownWords: true, rnd: seeded('s1') });
-    const qs = buildSession({ setup, ctx, stats: { traps: {}, items: {} } });
-    expect(qs).toHaveLength(20);
-    expect(new Set(qs.map((q) => q.item.id)).size).toBe(20);
-    expect(new Set(qs.map((q) => q.type)).size).toBe(EXERCISE_TYPES.length);
+    for (let k = 0; k < 15; k++) {
+      const short: ExerciseSetup = { ...setup, length: 10 };
+      const ctx = makeContext({ setup: short, names: k % 2 ? 'twice' : 'textbook', unknownWords: true, rnd: seeded(`s${k}`) });
+      const qs = buildSession({ setup: short, ctx, stats: { traps: {}, items: {} } });
+      expect(qs).toHaveLength(10);
+      expect(new Set(qs.map((q) => q.item.id)).size).toBe(10);
+      // 8 types in 10 questions: every type appears
+      expect(new Set(qs.map((q) => q.type)).size, `seed ${k}`).toBe(EXERCISE_TYPES.length);
+    }
   });
 
   it('uses only the selected lessons, types and the supplement switch', () => {

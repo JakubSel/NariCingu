@@ -72,7 +72,8 @@ export const VERB_SK: Record<string, string> = {
   일하다: 'pracuje',
   '옷을 사다': 'kupuje si oblečenie',
   '영화를 보다': 'pozerá film',
-  '밥을 먹다': 'je',
+  // not "je": "Mina je." reads as "Mina is."
+  '밥을 먹다': 'jedáva',
   '책을 읽다': 'číta knihu',
   공부하다: 'študuje',
   운동하다: 'cvičí',

@@ -843,7 +843,8 @@ const objectParticle: TemplateDef = {
     const obj = buy ? pk.word('thing') : pk.word('food');
     if (!obj) return null;
     const dict = buy ? '사다' : DRINKS.has(obj.korean) ? '마시다' : '먹다';
-    const verbSk = buy ? 'kupuje' : DRINKS.has(obj.korean) ? 'pije' : 'je';
+    // "jedáva", not "je": "Mina je banán" would read as "Mina is a banana"
+    const verbSk = buy ? 'kupuje' : DRINKS.has(obj.korean) ? 'pije' : 'jedáva';
     const b = new SB();
     b.push(s.seg, j(particle(s.seg.t, 'topic')));
     b.withParticle(lexSeg(obj), 'object');
@@ -877,7 +878,7 @@ const demonstrativeScene: TemplateDef = {
       const segs = [w(dem.short), ...tail];
       const variants = [[w(dem.full), ...tail], ...(reg === 'polite' ? [[w(dem.short), w('무엇'), j('이에요')]] : [])];
       return sentenceItem(
-        { topicId: 'demonstratives', template: 'what', register: reg, why: `${DEM_SK[d]} → ${dem.short} (${dem.full}): ${distanceWhy(d)}`, noteId: 'distance' },
+        { topicId: 'demonstratives', template: 'what', register: reg, why: `${capitalize(DEM_SK[d])} → ${dem.short} (${dem.full}): ${distanceWhy(d)}`, noteId: 'distance' },
         `Čo je ${DEM_SK[d]}?`,
         { segs, end: '?', variants, slots: [{ at: 0, alts: others.map((o) => ({ segs: [w(demonstrative(o, 'subject').short)], trap: 'distance' as const })) }] },
         { scene: { distance: d, object: obj.korean }, sceneSlot: 0 },

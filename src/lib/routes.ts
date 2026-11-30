@@ -7,6 +7,7 @@ export const ROUTES = {
   hangul: '/hangul',
   vocabulary: '/slovna-zasoba',
   grammar: '/gramatika',
+  exercises: '/cvicenia',
   rules: '/pravidla',
   practice: '/precvicovanie',
   pronunciation: '/precvicovanie/vyslovnost',

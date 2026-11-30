@@ -4,6 +4,9 @@ import PlayButton from '../components/PlayButton';
 import { PageHeader } from '../components/ui';
 import { koreanVoices, onVoicesChanged, ttsSupported } from '../lib/audio';
 import { storiesStore } from '../features/stories/lib/store';
+import type { NameSet } from '../data/exercises/names';
+import { exerciseStore } from '../lib/exercises/store';
+import { sk } from '../strings/sk';
 import { progressStore, type Progress } from '../lib/progress';
 import { addLegacy, getLegacy, migrateImportedProgress } from '../lib/storage';
 import { updateSettings, useSettings, type Theme } from '../lib/settings';
@@ -21,10 +24,18 @@ export default function Settings() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const t = sk.settings;
 
   function exportProgress() {
-    // v3: progress, stories and legacy data (v2: progress + stories, v1: the progress object only)
-    const backup = { app: 'naricingu', backup: 3, progress: progressStore.get(), stories: storiesStore.get(), legacy: getLegacy() };
+    // v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
+    const backup = {
+      app: 'naricingu',
+      backup: 4,
+      progress: progressStore.get(),
+      stories: storiesStore.get(),
+      legacy: getLegacy(),
+      exercises: exerciseStore.get(),
+    };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -36,11 +47,12 @@ export default function Settings() {
   async function importProgress(file: File) {
     try {
       const data = JSON.parse(await file.text());
-      // backup v2/v3 { progress, stories, legacy? } or v1, which is the progress object itself
-      const wrapped = data?.backup === 2 || data?.backup === 3;
+      // backup v2–v4 { progress, stories, legacy?, exercises? } or v1, which is the progress object itself
+      const wrapped = data?.backup === 2 || data?.backup === 3 || data?.backup === 4;
       const progress = (wrapped ? data.progress : data) as Progress;
       if (progress?.v !== 1 || typeof progress.sounds !== 'object') throw new Error();
-      if (data?.backup === 3 && data.legacy && typeof data.legacy === 'object') addLegacy(data.legacy);
+      if ((data?.backup === 3 || data?.backup === 4) && data.legacy && typeof data.legacy === 'object') addLegacy(data.legacy);
+      if (data?.backup === 4 && data.exercises && typeof data.exercises === 'object') exerciseStore.replace(data.exercises);
       // older backups use the old vocabulary keys and routes
       progressStore.replace(migrateImportedProgress(progress));
       if (wrapped && data.stories && typeof data.stories === 'object') storiesStore.replace(data.stories);
@@ -142,6 +154,41 @@ export default function Settings() {
         </label>
       </section>
 
+      <section className="card mb-4 space-y-5 p-5">
+        <h2 className="font-bold">{t.exercises}</h2>
+        <div>
+          <div className="mb-2 text-sm font-medium" id="names-label">
+            {t.names}
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-labelledby="names-label">
+            {(['textbook', 'twice'] as NameSet[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={s.exerciseNames === id}
+                onClick={() => updateSettings({ exerciseNames: id })}
+                className={cn(
+                  'rounded-xl border-2 p-3 text-left transition',
+                  s.exerciseNames === id ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10' : 'border-slate-200 dark:border-slate-700',
+                )}
+              >
+                <span className="block text-sm font-semibold">{t.nameSets[id].label}</span>
+                <span className="block text-xs text-slate-500">{t.nameSets[id].hint}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-slate-500">{t.namesHint}</p>
+        </div>
+        <label className="flex cursor-pointer items-center justify-between gap-3">
+          <span>
+            <span className="block text-sm font-medium">{t.unknownWords}</span>
+            <span className="block text-xs text-slate-500">{t.unknownWordsHint}</span>
+          </span>
+          <input type="checkbox" checked={s.unknownWords} onChange={(e) => updateSettings({ unknownWords: e.target.checked })} className="h-5 w-5 shrink-0 accent-indigo-600" />
+        </label>
+      </section>
+
       <section className="card p-5">
         <h2 className="mb-1 font-bold">Pokrok</h2>
         <p className="mb-4 text-sm text-slate-500">Pokrok (vrátane príbehov – obľúbené a rozčítané pozície) sa ukladá v localStorage tohto prehliadača. Zálohu si môžeš stiahnuť a preniesť do iného zariadenia.</p>
@@ -175,6 +222,7 @@ export default function Settings() {
                 onClick={() => {
                   progressStore.reset();
                   storiesStore.reset();
+                  exerciseStore.reset();
                   setConfirmReset(false);
                   setMsg('Pokrok bol vymazaný.');
                 }}
@@ -188,6 +236,20 @@ export default function Settings() {
           )}
         </div>
         {msg && <p className="mt-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
+      </section>
+
+      <section className="card mt-4 p-5">
+        <h2 className="mb-1 font-bold">{t.about}</h2>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          {t.credits}{' '}
+          <a href="https://openmoji.org/" target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline dark:text-indigo-400">
+            openmoji.org
+          </a>{' '}
+          ·{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline dark:text-indigo-400">
+            CC BY-SA 4.0
+          </a>
+        </p>
       </section>
 
       <p className="mt-6 text-center text-xs text-slate-400">

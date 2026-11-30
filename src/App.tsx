@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import LegacyRedirect from './components/LegacyRedirect';
@@ -22,6 +23,9 @@ import Writing from './pages/Writing';
 
 const rel = (path: string) => path.replace(/^\//, '');
 
+// The exercises (generators, items, pictures) are loaded only when the tab is opened.
+const ExercisesPage = lazy(() => import('./features/exercises/ExercisesPage'));
+
 // HashRouter works on GitHub Pages without server-side redirects (no 404 on reload).
 export default function App() {
   return (
@@ -35,6 +39,11 @@ export default function App() {
             <Route path={rel(ROUTES.vocabulary)} element={<VocabularyPage />} />
             <Route path={rel(ROUTES.grammar)} element={<GrammarIndex />} />
             <Route path={`${rel(ROUTES.grammar)}/:id`} element={<GrammarTopicPage />} />
+            <Route path={rel(ROUTES.exercises)} element={
+                <Suspense fallback={null}>
+                  <ExercisesPage />
+                </Suspense>
+              } />
             <Route path={rel(ROUTES.rules)} element={<RulesPage />} />
             <Route path={`${rel(ROUTES.rules)}/:ruleId`} element={<RulesPage />} />
             <Route path={rel(ROUTES.practice)} element={<PracticeLayout />}>
