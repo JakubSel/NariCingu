@@ -32,6 +32,12 @@ export const TRAP_IDS = [
   'jom-order',
   'cue-mismatch',
   'word-order',
+  'particle-role-object',
+  'slovak-accusative-with-iss',
+  'question-word-topic',
+  'contraction-nuga',
+  'topic-vs-subject-answer',
+  'contrast-nuance',
 ] as const;
 
 export type TrapId = (typeof TRAP_IDS)[number];
@@ -54,13 +60,13 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
   [
     T('ending-copula', '이에요 / 예요 podľa 받침', 'copula-ieyo', 'Po spoluhláske (slovo má 받침) píšeš 이에요, po samohláske 예요. Pozri sa na poslednú slabiku – pozor aj na mená: 마이클 končí na ㄹ, preto 마이클이에요.'),
     T('ending-topic', '은 / 는 podľa 받침', 'topic-eun-neun', 'Po spoluhláske (받침) píšeš 은, po samohláske 는: 선생님은, 저는. Aj pri menách rozhoduje posledná slabika: 마이클은, 미나는.'),
-    T('ending-subject', '이 / 가 podľa 받침', 'negation-anida', 'Po spoluhláske (받침) píšeš 이, po samohláske 가: 우산이, 의자가.'),
+    T('ending-subject', '이 / 가 podľa 받침', 'subject-i-ga', 'Po spoluhláske (받침) píšeš 이, po samohláske 가: 우산이, 의자가.'),
     T('ending-object', '을 / 를 podľa 받침', 'object-eul-reul', 'Po spoluhláske (받침) píšeš 을, po samohláske 를: 밥을, 커피를.'),
     T('ending-and', '와 / 과 podľa 받침', 'hago-wa-gwa', '와 patrí za samohlásku, 과 za spoluhlásku: 의자와 책, 책과 의자.'),
     T('hago-variant', '하고 sa nemení', 'hago-wa-gwa', '하고 má len jeden tvar. Nemá variant podľa 받침 – po samohláske aj po spoluhláske píšeš 하고.', 'hago-vs-go'),
     T('verb-go', '하고 vs. -고', 'hago-wa-gwa', 'Samotné -고 spája slovesá (사진을 찍고 …). Medzi dve podstatné mená patrí 하고 (alebo 와 / 과).', 'hago-vs-go'),
-    T('topic-vs-subject', '은/는 vs. 이/가', 'itda-eopda', '은 / 는 označuje tému – o kom alebo o čom hovoríme. 이 / 가 dostane vec, ktorá je alebo ktorú mám, a to, čím niekto nie je (… 이 / 가 아니에요).'),
-    T('je-subject', '저가 → 제가', 'topic-eun-neun', '저 sa s časticou podmetu spája na 제가. Tvar ✗ 저가 neexistuje. Ako tému píšeš 저는.'),
+    T('topic-vs-subject', '은/는 vs. 이/가', 'topic-or-subject', '은 / 는 označuje tému – o kom alebo o čom hovoríme (predstavenie, už známa vec). 이 / 가 ukazuje na nového alebo presne určeného človeka či vec.'),
+    T('je-subject', '저가 → 제가', 'particle-contractions', '저 sa s časticou podmetu spája na 제가. Tvar ✗ 저가 neexistuje. Ako tému píšeš 저는.'),
     T('double-particle', 'dvojitá častica (이게는)', 'demonstratives', '이게 už obsahuje časticu podmetu 이, preto k nemu nepridávaš 는 – správne je 이건 alebo 이거는.', 'double-particle'),
     T('distance', '이 / 그 / 저', 'demonstratives', '이 = pri mne (pri tom, kto hovorí), 그 = pri tebe (pri tom, kto počúva) alebo už spomenutá vec, 저 = ďaleko od nás oboch.', 'distance'),
     T('jeo-that', '저 = ja vs. 저게 = tamto', 'demonstratives', '저는 znamená „ja“. „Tamto“ je 저건 / 저게 – so skráteným 것 (거).', 'contractions'),
@@ -80,6 +86,12 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
     T('ayo-eoyo', '아요 / 어요 / 해요', 'present-ayo-eoyo', 'Pozri sa na poslednú slabiku kmeňa: ㅏ alebo ㅗ → 아요, 하 → 해요, inak 어요.'),
     T('jom-order', '좀 pred 주세요', 'juseyo', '좀 stojí pred 주세요, nie za ním: 커피 좀 주세요.'),
     T('cue-mismatch', 'odpoveď nesedí s obrázkom', 'itda-eopda', 'Pozri sa na obrázok: odpoveď musí opisovať to, čo na ňom je (✓ má / ✗ nemá, kde sa nachádza).'),
+    T('particle-role-object', 'predmet vs. podmet / téma', 'object-eul-reul', '을 / 를 označuje predmet – koho? čo? (to, čo pijem, čítam, pozerám). Kto niečo robí, je podmet (이 / 가) alebo téma (은 / 는).'),
+    T('slovak-accusative-with-iss', 'mám + 4. pád (✗ 우산을 있어요)', 'particle-contractions', 'V slovenčine je pri „mám“ 4. pád (mám kávu). V kórejčine je vec pri 있어요 / 없어요 podmet, preto dostane 이 / 가: 커피가 있어요.'),
+    T('question-word-topic', '누가, 뭐가 – nie 누구는, 뭐는', 'topic-or-subject', 'Opytovacie slovo ako podmet dostane 이 / 가: 누가, 뭐가. 은 / 는 k nemu v bežnej otázke nepatrí.'),
+    T('contraction-nuga', '누구가 → 누가', 'particle-contractions', '누구 sa s časticou podmetu spája na 누가. Tvar ✗ 누구가 sa nepoužíva.'),
+    T('topic-vs-subject-answer', 'odpoveď na „kto?“ / „čo?“', 'topic-or-subject', 'Na otázku 누가…? alebo 뭐가…? odpovieš s 이 / 가, lebo práve to slovo je nová informácia. 은 / 는 len povie, o kom je reč.'),
+    T('contrast-nuance', 'neutrálne 이/가 vs. protiklad 은/는', 'topic-or-subject', '책이 있어요 je neutrálne „mám knihu“. 책은 있어요 pridáva protiklad: „knihu mám – ale niečo iné nie“.'),
     T('word-order', 'slovosled', 'copula-ieyo', 'Sloveso stojí vždy na konci vety a každá častica hneď za slovom, ku ktorému patrí.'),
   ].map((t) => [t.id, t]),
 ) as Record<TrapId, Trap>;

@@ -27,10 +27,10 @@ export default function Settings() {
   const t = sk.settings;
 
   function exportProgress() {
-    // v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
+    // v5: + particle options in the exercise setup; v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
     const backup = {
       app: 'naricingu',
-      backup: 4,
+      backup: 5,
       progress: progressStore.get(),
       stories: storiesStore.get(),
       legacy: getLegacy(),
@@ -47,12 +47,13 @@ export default function Settings() {
   async function importProgress(file: File) {
     try {
       const data = JSON.parse(await file.text());
-      // backup v2–v4 { progress, stories, legacy?, exercises? } or v1, which is the progress object itself
-      const wrapped = data?.backup === 2 || data?.backup === 3 || data?.backup === 4;
+      // backup v2–v5 { progress, stories, legacy?, exercises? } or v1, which is the progress object itself
+      const version = [2, 3, 4, 5].includes(data?.backup) ? (data.backup as number) : 1;
+      const wrapped = version >= 2;
       const progress = (wrapped ? data.progress : data) as Progress;
       if (progress?.v !== 1 || typeof progress.sounds !== 'object') throw new Error();
-      if ((data?.backup === 3 || data?.backup === 4) && data.legacy && typeof data.legacy === 'object') addLegacy(data.legacy);
-      if (data?.backup === 4 && data.exercises && typeof data.exercises === 'object') exerciseStore.replace(data.exercises);
+      if (version >= 3 && data.legacy && typeof data.legacy === 'object') addLegacy(data.legacy);
+      if (version >= 4 && data.exercises && typeof data.exercises === 'object') exerciseStore.replace(data.exercises);
       // older backups use the old vocabulary keys and routes
       progressStore.replace(migrateImportedProgress(progress));
       if (wrapped && data.stories && typeof data.stories === 'object') storiesStore.replace(data.stories);

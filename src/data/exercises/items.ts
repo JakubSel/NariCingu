@@ -122,7 +122,6 @@ const SPECS: HandSpec[] = [
     end: '.',
     slots: [
       [3, '+이', 'ending-subject'],
-      [3, '+는', 'topic-vs-subject'],
       [4, '아니예요', 'negation-form'],
     ],
     why: 'To, čím nie som, dostane 이 / 가: 의사 končí na samohlásku → 의사가 아니에요.',
@@ -136,7 +135,6 @@ const SPECS: HandSpec[] = [
     end: '.',
     slots: [
       [3, '+가', 'ending-subject'],
-      [3, '+은', 'topic-vs-subject'],
     ],
     why: '선생님 končí na spoluhlásku → 선생님이 아닙니다.',
   },

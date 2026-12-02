@@ -411,10 +411,8 @@ function negativeSentence(head: Seg, headKind: 'topic', noun: Seg[], last: strin
   b.withParticle(head, headKind, { swap: false });
   b.push(...noun);
   const p = b.push(j(particle(last, 'subject')));
-  b.slot(p, [
-    { segs: [j(swappedParticle(last, 'subject'))], trap: 'ending-subject' },
-    { segs: [j(particle(last, 'topic'))], trap: 'topic-vs-subject' },
-  ]);
+  // 은/는 here is grammatical (contrast) – never a wrong form, see nuance.ts
+  b.slot(p, [{ segs: [j(swappedParticle(last, 'subject'))], trap: 'ending-subject' }]);
   const v = b.push(w(reg === 'polite' ? '아니에요' : '아닙니다'));
   if (reg === 'polite') b.slot(v, [{ segs: [w('아니예요')], trap: 'negation-form' }]);
   return b.done('.');

@@ -18,8 +18,14 @@ describe('exercise store', () => {
       supplement: false,
       scope: 'only',
       types: DEFAULT_SETUP.types,
+      particles: false,
+      particleTypes: DEFAULT_SETUP.particleTypes,
       length: 20,
     });
+  });
+
+  it('keeps valid particle options', () => {
+    expect(sanitizeSetup({ particles: true, particleTypes: ['p-fill', 'nope'] })).toMatchObject({ particles: true, particleTypes: ['p-fill'] });
   });
 
   it('keeps saved statistics', () => {

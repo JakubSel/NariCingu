@@ -5,12 +5,31 @@
 // each wrong form tagged with a trap id. The same item can be asked as several exercise types.
 
 import type { TrapId } from '../../data/exercises/traps.ts';
+import type { NameSet } from '../../data/exercises/names.ts';
+import type { Chunk } from '../grammar/breakdown.ts';
 import type { Distance } from '../grammar/forms.ts';
 
 export type { TrapId };
 
 export const EXERCISE_TYPES = ['judge', 'fill', 'translate', 'distance', 'build', 'error', 'answer', 'transform'] as const;
 export type ExerciseType = (typeof EXERCISE_TYPES)[number];
+
+/** Particle exercises ("Častice") – same item model, separate type list. */
+export const PARTICLE_TYPES = ['p-fill', 'p-situation', 'p-contrast', 'p-roles', 'p-judge', 'p-build'] as const;
+export type ParticleType = (typeof PARTICLE_TYPES)[number];
+export type AnyExerciseType = ExerciseType | ParticleType;
+
+export type ParticleRole = 'topic' | 'subject' | 'object';
+
+/** Present on particle items only. */
+export interface ParticleData {
+  roles: ParticleRole[];
+  /** Traps the item can test (derived from its slots). */
+  trapIds: TrapId[];
+  minLesson: number;
+  /** Only with this name set (facts about real people). */
+  names?: NameSet;
+}
 
 /** 해요체 (polite, -어요) or 합쇼체 (formal, -ㅂ니다). */
 export type Register = 'polite' | 'formal';
@@ -60,6 +79,7 @@ interface ItemBase {
   why: string;
   noteId?: string;
   source: 'hand' | 'gen';
+  particle?: ParticleData;
 }
 
 /** Distance scene: who stands where and where the object is. */
@@ -79,6 +99,20 @@ export interface SentenceItem extends ItemBase {
   /** Present for "Blízko alebo ďaleko" items; the slot at `sceneSlot` holds the demonstrative. */
   scene?: Scene;
   sceneSlot?: number;
+  /** "Podľa situácie": Slovak context that makes exactly one form at segment `gap` fit. */
+  situation?: string;
+  gap?: number;
+}
+
+/** "Čo sa zmení?" – two sentences that differ only in the particle, each with its meaning. */
+export interface ContrastItem extends ItemBase {
+  kind: 'contrast';
+  pair: [ContrastSide, ContrastSide];
+}
+export interface ContrastSide {
+  segs: Seg[];
+  end: End;
+  sk: string;
 }
 
 /** Picture cue for "Prečítaj a odpovedz". */
@@ -127,13 +161,29 @@ export interface Tile {
   trap?: TrapId;
 }
 
+export interface JudgeQuestion {
+  type: 'judge' | 'p-judge';
+  item: SentenceItem;
+  shown: Seg[];
+  isCorrect: boolean;
+  trap?: TrapId;
+  note?: string;
+}
+export interface BuildQuestion {
+  type: 'build' | 'p-build';
+  item: SentenceItem;
+  tiles: Tile[];
+}
+
 export type Question =
-  | { type: 'judge'; item: SentenceItem; shown: Seg[]; isCorrect: boolean; trap?: TrapId; note?: string; wrongAt?: number }
-  | { type: 'fill' | 'distance'; item: SentenceItem; gapAt: number; options: Choice[] }
+  | JudgeQuestion
+  | BuildQuestion
+  | { type: 'p-roles'; item: SentenceItem; chunks: Chunk[] }
+  | { type: 'p-contrast'; item: ContrastItem; /** Order of the sentences and of the meanings (indexes into `pair`). */ shown: number[]; meanings: number[] }
+  | { type: 'fill' | 'distance' | 'p-fill' | 'p-situation'; item: SentenceItem; gapAt: number; options: Choice[] }
   | { type: 'translate'; item: SentenceItem; options: Choice[] }
   | { type: 'answer'; item: AnswerItem; options: Choice[] }
   | { type: 'transform'; item: TransformItem; options: Choice[] }
-  | { type: 'build'; item: SentenceItem; tiles: Tile[] }
   | { type: 'error'; item: SentenceItem; shown: Seg[]; wrongAt: number; trap: TrapId; note?: string };
 
 /** Result of one answered question. */

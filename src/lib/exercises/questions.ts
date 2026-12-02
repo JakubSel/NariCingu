@@ -1,8 +1,9 @@
 // Deriving concrete exercises (questions) from items, and checking answers.
 
 import { shuffle } from '../utils.ts';
+import { nuanceNote } from './nuance.ts';
 import { acceptedTexts, applyAlt, isAccepted, isSingleSegment, normalize, render } from './segments.ts';
-import type { Alternative, AnswerResult, Choice, ExerciseType, Item, Question, Seg, Sentence, SentenceItem, Slot, Tile, TrapId } from './types.ts';
+import type { Alternative, AnswerResult, BuildQuestion, Choice, ContrastItem, ExerciseType, Item, JudgeQuestion, Question, Seg, Sentence, SentenceItem, Slot, Tile, TrapId } from './types.ts';
 
 interface WrongVariant {
   segs: Seg[];
@@ -32,7 +33,7 @@ export function wrongVariants(s: Sentence): WrongVariant[] {
 const singleSegmentWrongs = (s: Sentence) => wrongVariants(s).filter((v) => isSingleSegment(v.slot, v.alt));
 
 /** Slots usable as a gap: single segment with at least one single-segment wrong form. */
-function gapSlots(s: Sentence): Slot[] {
+export function gapSlots(s: Sentence): Slot[] {
   return s.slots.filter((sl) => (sl.len ?? 1) === 1 && sl.alts.some((a) => a.segs.length === 1 && a.segs[0].t !== ''));
 }
 
@@ -66,7 +67,7 @@ function sentenceChoices(s: Sentence, rnd: () => number, max = 4): Choice[] {
 }
 
 /** Gap options for one slot: the correct segment + its single-segment wrong forms (max 4 in total). */
-function gapChoices(s: Sentence, slot: Slot, rnd: () => number): Choice[] {
+export function gapChoices(s: Sentence, slot: Slot, rnd: () => number): Choice[] {
   const correct = s.segs[slot.at];
   const seen = new Set([correct.t]);
   const wrong: Choice[] = [];
@@ -81,8 +82,32 @@ function gapChoices(s: Sentence, slot: Slot, rnd: () => number): Choice[] {
 }
 
 /** Merge all alternatives of slots at the same position (several slots may target one segment). */
-function mergedSlot(s: Sentence, at: number): Slot {
+export function mergedSlot(s: Sentence, at: number): Slot {
   return { at, alts: s.slots.filter((sl) => sl.at === at && (sl.len ?? 1) === 1).flatMap((sl) => sl.alts) };
+}
+
+export function judgeQuestion(item: SentenceItem, type: JudgeQuestion['type'], rnd: () => number): JudgeQuestion | null {
+  const s = item.sentence;
+  const wrongs = wrongVariants(s);
+  if (!wrongs.length) return null;
+  if (rnd() < 0.5) return { type, item, shown: s.segs, isCorrect: true };
+  const v = pick(wrongs, rnd);
+  return { type, item, shown: v.segs, isCorrect: false, trap: v.trap, note: v.note };
+}
+
+export function buildQuestion(item: SentenceItem, type: BuildQuestion['type'], rnd: () => number): BuildQuestion {
+  const s = item.sentence;
+  const tiles: Tile[] = s.segs.filter((x) => x.t).map((seg, i) => ({ key: `c${i}`, seg }));
+  const used = new Set(tiles.map((t) => t.seg.t));
+  const groups: Tile[][] = [];
+  for (const slot of shuffle(s.slots, rnd))
+    for (const a of shuffle(slot.alts, rnd)) {
+      // particle items also offer wrong forms made of two tiles (누구 + 가 next to 누가)
+      if ((type === 'build' && a.segs.length !== 1) || a.segs.some((x) => !x.t || used.has(x.t))) continue;
+      a.segs.forEach((x) => used.add(x.t));
+      groups.push(a.segs.map((seg) => ({ key: `d${used.size}-${seg.t}`, seg, trap: a.trap })));
+    }
+  return { type, item, tiles: shuffle([...tiles, ...shuffle(groups, rnd).slice(0, 3).flat()], rnd) };
 }
 
 export function makeQuestion(item: Item, type: ExerciseType, rnd: () => number = Math.random): Question | null {
@@ -97,13 +122,8 @@ export function makeQuestion(item: Item, type: ExerciseType, rnd: () => number =
   if (item.kind !== 'sentence') return null;
   const s = item.sentence;
   switch (type) {
-    case 'judge': {
-      const wrongs = wrongVariants(s);
-      if (!wrongs.length) return null;
-      if (rnd() < 0.5) return { type, item, shown: s.segs, isCorrect: true };
-      const v = pick(wrongs, rnd);
-      return { type, item, shown: v.segs, isCorrect: false, trap: v.trap, note: v.note };
-    }
+    case 'judge':
+      return judgeQuestion(item, 'judge', rnd);
     case 'fill': {
       const slots = gapSlots(s);
       const slot = slots.length ? pick(slots, rnd) : undefined;
@@ -126,18 +146,8 @@ export function makeQuestion(item: Item, type: ExerciseType, rnd: () => number =
       const v = pick(wrongs, rnd);
       return { type, item, shown: v.segs, wrongAt: v.slot.at, trap: v.trap, note: v.note };
     }
-    case 'build': {
-      const tiles: Tile[] = s.segs.filter((x) => x.t).map((seg, i) => ({ key: `c${i}`, seg }));
-      const used = new Set(tiles.map((t) => t.seg.t));
-      const distractors: Tile[] = [];
-      for (const slot of shuffle(s.slots, rnd))
-        for (const a of slot.alts) {
-          if (a.segs.length !== 1 || !a.segs[0].t || used.has(a.segs[0].t)) continue;
-          used.add(a.segs[0].t);
-          distractors.push({ key: `d${distractors.length}`, seg: a.segs[0], trap: a.trap });
-        }
-      return { type, item, tiles: shuffle([...tiles, ...shuffle(distractors, rnd).slice(0, 3)], rnd) };
-    }
+    case 'build':
+      return buildQuestion(item, 'build', rnd);
     default:
       return null;
   }
@@ -146,7 +156,7 @@ export function makeQuestion(item: Item, type: ExerciseType, rnd: () => number =
 // ---------------------------------------------------------------------------
 // checking
 
-export function checkJudge(q: Extract<Question, { type: 'judge' }>, saysCorrect: boolean): AnswerResult {
+export function checkJudge(q: JudgeQuestion, saysCorrect: boolean): AnswerResult {
   const correct = saysCorrect === q.isCorrect;
   return correct ? { correct } : { correct, trap: q.trap, note: q.note };
 }
@@ -155,10 +165,12 @@ export function checkChoice(choice: Choice): AnswerResult {
   return choice.correct ? { correct: true } : { correct: false, trap: choice.trap, note: choice.note };
 }
 
-/** Built sentence: accepted if it matches the item or any accepted variant (word orders etc.). */
-export function checkBuild(q: Extract<Question, { type: 'build' }>, order: Tile[]): AnswerResult {
+/** Built sentence: accepted if it matches the item or any accepted variant (word orders etc.), or when only the nuance differs. */
+export function checkBuild(q: BuildQuestion, order: Tile[]): AnswerResult {
   const text = render(order.map((t) => t.seg));
   if (isAccepted(q.item.sentence, text)) return { correct: true };
+  const note = nuanceNote(q.item.sentence, order.map((t) => t.seg));
+  if (note) return { correct: true, note };
   const trapTile = order.find((t) => t.trap);
   return { correct: false, trap: trapTile?.trap ?? 'word-order' };
 }
@@ -171,11 +183,13 @@ export function checkError(q: Extract<Question, { type: 'error' }>, tapped: numb
 export function correctSentence(q: Question): { segs: Seg[]; end: Sentence['end'] } {
   if (q.type === 'answer') return { segs: q.item.answer.segs, end: q.item.answer.end };
   if (q.type === 'transform') return { segs: q.item.target.segs, end: q.item.target.end };
+  if (q.type === 'p-contrast') return q.item.pair[0];
   return { segs: q.item.sentence.segs, end: q.item.sentence.end };
 }
 
 /** Traps an item can test (for weighting by the learner's weak spots). */
-export function itemTraps(item: Item): TrapId[] {
+export function itemTraps(item: Item | ContrastItem): TrapId[] {
+  if (item.kind === 'contrast') return item.particle?.trapIds ?? [];
   const s = item.kind === 'answer' ? item.answer : item.kind === 'transform' ? item.target : item.sentence;
   return [...new Set(s.slots.flatMap((sl) => sl.alts.map((a) => a.trap)))];
 }

@@ -4,7 +4,7 @@ import extraWords from '../../data/extra-words.json';
 import { WORD_TAGS, type WordTag } from '../../data/exercises/lexicon.ts';
 import { NAME_SETS, type NameSet, type Person } from '../../data/exercises/names.ts';
 import vocabulary from '../../data/vocabulary.json';
-import type { ExerciseType, Seg } from './types.ts';
+import type { ExerciseType, ParticleType, Seg } from './types.ts';
 
 export type VocabScope = 'all' | 'upTo' | 'only';
 export const SESSION_LENGTHS = [10, 15, 20] as const;
@@ -17,6 +17,10 @@ export interface ExerciseSetup {
   supplement: boolean;
   scope: VocabScope;
   types: ExerciseType[];
+  /** "Častice": a session made only of particle items. */
+  particles: boolean;
+  /** Particle exercise types (drill, and the particle part of lesson sessions). */
+  particleTypes: ParticleType[];
   length: SessionLength;
 }
 

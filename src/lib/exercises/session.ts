@@ -5,7 +5,8 @@ import { GRAMMAR_TOPICS } from '../../data/grammar/topics.ts';
 import type { ExerciseSetup, GenContext } from './context.ts';
 import { generateItems } from './generators.ts';
 import { itemTraps, makeQuestion, supportedTypes } from './questions.ts';
-import type { ExerciseType, Item, Question } from './types.ts';
+import { makeParticleQuestion, particlePool, particleTypes } from './particles.ts';
+import type { AnyExerciseType, ContrastItem, Item, Question } from './types.ts';
 import { shuffle } from '../utils.ts';
 
 export interface ExerciseStats {
@@ -34,7 +35,7 @@ export function itemPool(setup: ExerciseSetup, ctx: GenContext, perTopic = 14): 
 }
 
 /** Weight: weak traps (recent mistakes) and items answered wrongly come more often. */
-export function itemWeight(item: Item, stats: ExerciseStats): number {
+export function itemWeight(item: Item | ContrastItem, stats: ExerciseStats): number {
   const trapWeight = itemTraps(item).reduce((sum, t) => sum + Math.min(stats.traps[t]?.n ?? 0, 5), 0);
   const it = stats.items[item.id];
   const misses = it ? it.t - it.c : 0;
@@ -51,23 +52,30 @@ function weightedPick<T>(arr: readonly T[], weight: (x: T) => number, rnd: () =>
   return arr[arr.length - 1];
 }
 
-/**
- * Mixed-type session: types rotate (shuffled) so every chosen type appears, items never repeat,
- * items are drawn with weights from `itemWeight`.
- */
-export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stats: ExerciseStats; pool?: Item[] }): Question[] {
-  const { setup, ctx, stats } = opts;
-  const rnd = ctx.rnd;
-  const pool = opts.pool ?? itemPool(setup, ctx);
-  const byType = new Map<ExerciseType, Item[]>();
-  for (const item of pool)
-    for (const t of supportedTypes(item)) if (setup.types.includes(t)) byType.set(t, [...(byType.get(t) ?? []), item]);
+/** Share of particle items in a lesson session. */
+export const PARTICLE_SHARE = 0.3;
+
+type DrawItem = Item | ContrastItem;
+
+/** Draws up to `count` questions: types rotate (shuffled), items never repeat and are weighted. */
+function draw<T extends AnyExerciseType, I extends DrawItem>(opts: {
+  pool: I[];
+  types: readonly T[];
+  count: number;
+  typesOf: (i: I) => T[];
+  make: (i: I, t: T) => Question | null;
+  stats: ExerciseStats;
+  rnd: () => number;
+}): Question[] {
+  const { pool, types, count, stats, rnd } = opts;
+  const byType = new Map<T, I[]>();
+  for (const item of pool) for (const t of opts.typesOf(item)) if (types.includes(t)) byType.set(t, [...(byType.get(t) ?? []), item]);
 
   const usedItems = new Set<string>();
   const out: Question[] = [];
-  let order: ExerciseType[] = [];
+  let order: T[] = [];
   let guard = 0;
-  while (out.length < setup.length && guard++ < setup.length * 20) {
+  while (out.length < count && guard++ < count * 20) {
     const available = [...byType.keys()].filter((t) => byType.get(t)!.some((i) => !usedItems.has(i.id)));
     if (!available.length) break;
     if (!order.length) order = shuffle(available, rnd);
@@ -76,7 +84,7 @@ export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stat
     const candidates = byType.get(type)!.filter((i) => !usedItems.has(i.id));
     const item = weightedPick(candidates, (i) => itemWeight(i, stats), rnd);
     if (!item) continue;
-    const q = makeQuestion(item, type, rnd);
+    const q = opts.make(item, type);
     if (!q) {
       byType.set(type, byType.get(type)!.filter((i) => i !== item));
       continue;
@@ -85,4 +93,32 @@ export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stat
     out.push(q);
   }
   return out;
+}
+
+/**
+ * Mixed-type session. With "Častice" on, only particle items. Otherwise items of the selected topics, plus up to
+ * PARTICLE_SHARE particle items (limited to the particles introduced by the selected lessons).
+ */
+export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stats: ExerciseStats; pool?: Item[] }): Question[] {
+  const { setup, ctx, stats } = opts;
+  const rnd = ctx.rnd;
+  const particles = (count: number) =>
+    count === 0
+      ? []
+      : draw({ pool: particlePool(ctx), types: setup.particleTypes, count, typesOf: particleTypes, make: (i, t) => makeParticleQuestion(i, t, rnd), stats, rnd });
+  if (setup.particles) return particles(setup.length);
+
+  const extra = setup.lessons.length ? particles(Math.floor(setup.length * PARTICLE_SHARE)) : [];
+  const main = draw({
+    pool: opts.pool ?? itemPool(setup, ctx),
+    types: setup.types,
+    count: setup.length - extra.length,
+    typesOf: supportedTypes,
+    make: (i, t) => makeQuestion(i, t, rnd),
+    stats,
+    rnd,
+  });
+  // keep the share also when there are too few lesson items
+  const max = Math.floor((main.length * PARTICLE_SHARE) / (1 - PARTICLE_SHARE) + 1e-9);
+  return extra.length ? shuffle([...main, ...extra.slice(0, max)], rnd) : main;
 }

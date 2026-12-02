@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { checkBuild, checkChoice, checkError, checkJudge } from '../../lib/exercises/questions';
-import type { AnswerResult, Choice, Question, Tile } from '../../lib/exercises/types';
+import type { AnswerResult, BuildQuestion, Choice, Question, Tile } from '../../lib/exercises/types';
 import { cn } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import { NAME_SETS } from '../../data/exercises/names';
 import KoreanText from './KoreanText';
+import { ContrastQuestion, RolesQuestion } from './ParticleQuestions';
 import { PictureCue, Scene } from './Scene';
 
 const e = sk.exercises;
@@ -75,7 +76,7 @@ const Gap = ({ text }: { text?: string }) => (
   </span>
 );
 
-function Build({ q, result, onAnswer }: Props & { q: Extract<Question, { type: 'build' }> }) {
+function Build({ q, result, onAnswer }: Props & { q: BuildQuestion }) {
   const [picked, setPicked] = useState<Tile[]>([]);
   const answered = !!result;
   const bank = q.tiles.filter((t) => !picked.includes(t));
@@ -162,6 +163,7 @@ export default function QuestionView(props: Props) {
   let body: ReactNode;
   switch (q.type) {
     case 'judge':
+    case 'p-judge':
       body = (
         <>
           <Context q={q} scope={scope} />
@@ -180,6 +182,8 @@ export default function QuestionView(props: Props) {
       break;
     case 'fill':
     case 'distance':
+    case 'p-fill':
+    case 'p-situation':
       body = (
         <>
           {q.type === 'distance' && q.item.scene && (
@@ -187,6 +191,7 @@ export default function QuestionView(props: Props) {
               <Scene scene={q.item.scene} />
             </div>
           )}
+          {q.type === 'p-situation' && <p className="mb-3 text-base font-medium">{q.item.situation}</p>}
           <Context q={q} scope={scope} />
           <KoreanText
             segs={q.item.sentence.segs}
@@ -196,7 +201,7 @@ export default function QuestionView(props: Props) {
             gap={<Gap text={answered ? q.item.sentence.segs[q.gapAt].t : undefined} />}
             className="block text-2xl font-semibold"
           />
-          {q.type === 'fill' && <Meaning text={q.item.sk} />}
+          {q.type !== 'distance' && <Meaning text={q.item.sk} />}
           <Options options={q.options} answered={answered} grid onChoose={(c) => onAnswer(checkChoice(c))} label={(c) => <span className="ko text-xl font-semibold">{c.segs[0].t}</span>} />
         </>
       );
@@ -211,6 +216,7 @@ export default function QuestionView(props: Props) {
       );
       break;
     case 'build':
+    case 'p-build':
       body = (
         <>
           <Context q={q} scope={scope} />
@@ -243,6 +249,12 @@ export default function QuestionView(props: Props) {
       );
       break;
     }
+    case 'p-roles':
+      body = <RolesQuestion q={q} scope={scope} result={result} onAnswer={onAnswer} />;
+      break;
+    case 'p-contrast':
+      body = <ContrastQuestion q={q} scope={scope} result={result} onAnswer={onAnswer} />;
+      break;
     case 'transform':
       body = (
         <>

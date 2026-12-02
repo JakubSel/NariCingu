@@ -2,7 +2,7 @@
 
 import { COURSE_LESSONS, SESSION_LENGTHS, type ExerciseSetup } from './context.ts';
 import type { ExerciseStats } from './session.ts';
-import { EXERCISE_TYPES, type ExerciseType, type TrapId } from './types.ts';
+import { EXERCISE_TYPES, PARTICLE_TYPES, type ExerciseType, type ParticleType, type TrapId } from './types.ts';
 import { EXERCISES_KEY } from '../storage/migrate.ts';
 import { createStore } from '../store';
 
@@ -18,6 +18,8 @@ export const DEFAULT_SETUP: ExerciseSetup = {
   supplement: true,
   scope: 'all',
   types: [...EXERCISE_TYPES],
+  particles: false,
+  particleTypes: [...PARTICLE_TYPES],
   length: 10,
 };
 
@@ -30,11 +32,16 @@ export function sanitizeSetup(saved: unknown): ExerciseSetup {
   const s = isObj(saved) ? saved : {};
   const lessons = Array.isArray(s.lessons) ? s.lessons.filter((l): l is number => COURSE_LESSONS.includes(l as number)) : DEFAULT_SETUP.lessons;
   const types = Array.isArray(s.types) ? s.types.filter((t): t is ExerciseType => EXERCISE_TYPES.includes(t as ExerciseType)) : DEFAULT_SETUP.types;
+  const particleTypes = Array.isArray(s.particleTypes)
+    ? s.particleTypes.filter((t): t is ParticleType => PARTICLE_TYPES.includes(t as ParticleType))
+    : DEFAULT_SETUP.particleTypes;
   return {
     lessons,
     supplement: typeof s.supplement === 'boolean' ? s.supplement : DEFAULT_SETUP.supplement,
     scope: s.scope === 'all' || s.scope === 'upTo' || s.scope === 'only' ? s.scope : DEFAULT_SETUP.scope,
     types: types.length ? types : DEFAULT_SETUP.types,
+    particles: typeof s.particles === 'boolean' ? s.particles : DEFAULT_SETUP.particles,
+    particleTypes,
     length: SESSION_LENGTHS.includes(s.length as never) ? (s.length as ExerciseSetup['length']) : DEFAULT_SETUP.length,
   };
 }

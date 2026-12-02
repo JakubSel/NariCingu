@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { PARTICLE_TYPES } from '../exercises/types.ts';
 import { redirectPath } from '../routes.ts';
 import {
   CURRENT_SCHEMA,
+  EXERCISES_KEY,
   LEGACY_KEY,
   migrateProgress,
   migrateStorage,
@@ -9,8 +11,10 @@ import {
   SCHEMA_KEY,
   SETTINGS_KEY,
   SETTINGS_V3_DEFAULTS,
+  SETUP_V4_DEFAULTS,
   SNAPSHOT_KEY,
   SNAPSHOT_V3_KEY,
+  SNAPSHOT_V4_KEY,
   type StorageLike,
 } from './migrate.ts';
 
@@ -152,7 +156,7 @@ describe('migrateStorage from schema 2 (course restructure) to 3 (exercises)', (
   it('adds the exercise settings and keeps everything else unchanged', () => {
     const s = v2();
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
-    expect(s.getItem(SCHEMA_KEY)).toBe('3');
+    expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
     expect(s.json(SETTINGS_KEY)).toEqual({ ...v2Settings, exerciseNames: 'textbook', unknownWords: true });
     expect(s.json(PROGRESS_KEY)).toEqual(V2_PROGRESS);
     expect(s.json(LEGACY_KEY)).toEqual({ items: { 'word:김치': { c: 0, t: 2 } } });
@@ -198,6 +202,44 @@ describe('migrateStorage from schema 2 (course restructure) to 3 (exercises)', (
     s.failWrites = false;
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
     expect(s.json(PROGRESS_KEY)).toEqual(V2_PROGRESS);
+  });
+});
+
+describe('migrateStorage from schema 3 to 4 (particles)', () => {
+  const V3 = {
+    v: 1,
+    setup: { lessons: [5], supplement: false, scope: 'only', types: ['judge'], length: 20 },
+    traps: { 'je-subject': { n: 3, at: 1 }, 'topic-vs-subject': { n: 2, at: 2 } },
+    items: { 'h:itda-eopda:1': { c: 1, t: 2 } },
+    sessions: 4,
+  };
+  const v3 = (raw = JSON.stringify(V3)) => new MemoryStorage({ [SCHEMA_KEY]: '3', [PROGRESS_KEY]: JSON.stringify(OLD_PROGRESS), [EXERCISES_KEY]: raw });
+
+  it('adds the particle options and keeps choices, statistics and progress', () => {
+    const s = v3();
+    expect(migrateStorage(s, VOCAB)).toBe('migrated');
+    expect(s.getItem(SCHEMA_KEY)).toBe('4');
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V3, setup: { ...V3.setup, ...SETUP_V4_DEFAULTS } });
+    expect(s.json(PROGRESS_KEY)).toEqual(OLD_PROGRESS);
+    expect(JSON.parse(s.json(SNAPSHOT_V4_KEY).data[EXERCISES_KEY])).toEqual(V3);
+    expect(SETUP_V4_DEFAULTS.particleTypes).toEqual(PARTICLE_TYPES);
+  });
+
+  it('runs only once', () => {
+    const s = v3();
+    migrateStorage(s, VOCAB);
+    const before = s.getItem(EXERCISES_KEY);
+    expect(migrateStorage(s, VOCAB)).toBe('current');
+    expect(s.getItem(EXERCISES_KEY)).toBe(before);
+  });
+
+  it('keeps malformed data in legacy and works without exercise data', () => {
+    const s = v3('{bad');
+    expect(migrateStorage(s, VOCAB)).toBe('migrated');
+    expect(s.json(LEGACY_KEY).raw[EXERCISES_KEY]).toBe('{bad');
+    const empty = new MemoryStorage({ [SCHEMA_KEY]: '3' });
+    expect(migrateStorage(empty, VOCAB)).toBe('migrated');
+    expect(empty.getItem(EXERCISES_KEY)).toBeNull();
   });
 });
 

@@ -26,7 +26,7 @@ const PARTICLE_ROLE: Record<string, SentenceRole> = {
 };
 
 /** Words that already contain their particle. */
-const MERGED: Record<string, SentenceRole> = { 제가: 'subject', 내가: 'subject', 누가: 'subject' };
+const MERGED: Record<string, SentenceRole> = { 제가: 'subject', 내가: 'subject', 누가: 'subject', 저는: 'topic', 저를: 'object' };
 for (const d of ['이', '그', '저']) {
   MERGED[`${d}게`] = 'subject';
   MERGED[`${d}건`] = 'topic';

@@ -13,17 +13,17 @@ import { grammarPath } from '../../lib/routes';
 import { cn } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import { ClassNoteBox } from '../grammar/GrammarTopicPage';
+import SentenceBreakdown from '../grammar/SentenceBreakdown';
 import KoreanText from './KoreanText';
 
 const f = sk.exercises.feedback;
 
 /** Explanation of one answer: why (trap or rule), pronunciation with rule chips, audio, links. */
 export default function Feedback({ q, result, scope }: { q: Question; result: AnswerResult; scope: Set<number> }) {
-  const sentence = correctSentence(q);
-  const text = render(sentence.segs, sentence.end);
-  const p = pronounce(text);
+  // "Čo sa zmení?" has two correct sentences
+  const sentences = q.type === 'p-contrast' ? q.item.pair : [correctSentence(q)];
   const trap = !result.correct && result.trap ? TRAPS[result.trap] : undefined;
-  const topic = grammarTopic(q.item.topicId);
+  const topic = grammarTopic(trap && q.item.particle ? trap.topicId : q.item.topicId);
   const note = classNote(trap?.noteId ?? q.item.noteId ?? '');
 
   return (
@@ -40,13 +40,23 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
       </div>
 
       <div className="label mb-1">{f.correctSentence}</div>
-      <div className="flex items-start gap-3">
-        <PlayButton text={text} size="sm" />
-        <div className="min-w-0 flex-1">
-          <KoreanText segs={sentence.segs} end={sentence.end} scope={scope} className="block text-lg font-semibold" />
-          <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />
-          <RuleChips rules={p.rules.filter((r) => r !== 'voicing')} className="mt-1.5" />
-        </div>
+      <div className="space-y-4">
+        {sentences.map((sentence, i) => {
+          const text = render(sentence.segs, sentence.end);
+          const p = pronounce(text);
+          return (
+            <div key={i} className="flex items-start gap-3">
+              <PlayButton text={text} size="sm" />
+              <div className="min-w-0 flex-1">
+                <KoreanText segs={sentence.segs} end={sentence.end} scope={scope} className="block text-lg font-semibold" />
+                <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />
+                {'sk' in sentence && <div className="text-sm text-slate-600 dark:text-slate-400">{sentence.sk as string}</div>}
+                <RuleChips rules={p.rules.filter((r) => r !== 'voicing')} className="mt-1.5" />
+                {q.item.particle && <SentenceBreakdown segs={sentence.segs} className="mt-3" />}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="mt-4">
@@ -60,6 +70,7 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
             {result.note && <> {result.note}</>}
           </p>
         )}
+        {result.correct && result.note && <p className="ko mb-1.5 text-sm leading-relaxed">{result.note}</p>}
         <p className="ko text-sm leading-relaxed text-slate-700 dark:text-slate-300">{q.item.why}</p>
       </div>
 

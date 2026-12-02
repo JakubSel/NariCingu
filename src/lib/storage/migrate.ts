@@ -5,23 +5,31 @@
 //           (`vocab:lesson-<n>:<korean>`), data that cannot be mapped moved to LEGACY_KEY.
 // Schema 3: settings gain the exercise options (names, unknown words); the exercise store
 //           (EXERCISES_KEY) is new and starts empty. Existing data is kept as it is.
-// Migrations run step by step (1→2→3); the version is written after each successful step.
+// Schema 4: the exercise setup gains the particle options; statistics and choices are kept.
+// Migrations run step by step (1→2→3→4); the version is written after each successful step.
 // Nothing is ever deleted: snapshots of the touched keys are stored first.
 
 import { redirectPath } from '../routes.ts';
 
 export const SCHEMA_KEY = 'naricingu:schemaVersion';
-export const CURRENT_SCHEMA = 3;
+export const CURRENT_SCHEMA = 4;
 export const PROGRESS_KEY = 'naricingu:progress:v1';
 export const SETTINGS_KEY = 'naricingu:settings';
 export const EXERCISES_KEY = 'naricingu:exercises:v1';
 export const LEGACY_KEY = 'naricingu:legacy';
 export const SNAPSHOT_KEY = 'naricingu:backup:pre-v2';
+export const SNAPSHOT_V4_KEY = 'naricingu:backup:pre-v4';
 export const SNAPSHOT_V3_KEY = 'naricingu:backup:pre-v3';
 const SNAPSHOT_KEYS = [PROGRESS_KEY, SETTINGS_KEY, 'naricingu:stories:v1'];
 
 /** Settings fields added in schema 3, with their defaults. */
 export const SETTINGS_V3_DEFAULTS = { exerciseNames: 'textbook', unknownWords: true } as const;
+
+/** Exercise setup fields added in schema 4, with their defaults. */
+export const SETUP_V4_DEFAULTS = {
+  particles: false,
+  particleTypes: ['p-fill', 'p-situation', 'p-contrast', 'p-roles', 'p-judge', 'p-build'],
+} as const;
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -176,6 +184,17 @@ function toV3(storage: StorageLike, version: number) {
   }
 }
 
+/** 3 → 4: particle options in the exercise setup (only missing fields are added). */
+function toV4(storage: StorageLike, version: number) {
+  snapshot(storage, SNAPSHOT_V4_KEY, [EXERCISES_KEY], version);
+  const ex = readJson(storage, EXERCISES_KEY);
+  if (!ex.ok && ex.raw !== null) {
+    storage.setItem(LEGACY_KEY, JSON.stringify(mergeLegacy(readLegacy(storage), { raw: { [EXERCISES_KEY]: ex.raw } })));
+  } else if (isObj(ex.value) && isObj(ex.value.setup)) {
+    storage.setItem(EXERCISES_KEY, JSON.stringify({ ...ex.value, setup: { ...SETUP_V4_DEFAULTS, ...ex.value.setup } }));
+  }
+}
+
 /**
  * Bring browser storage to CURRENT_SCHEMA. Each step runs once (its version is written only on success),
  * never throws, never deletes user data.
@@ -192,6 +211,10 @@ export function migrateStorage(storage: StorageLike, vocab: readonly VocabRef[])
     if (version < 3) {
       toV3(storage, version);
       storage.setItem(SCHEMA_KEY, '3');
+    }
+    if (version < 4) {
+      toV4(storage, version);
+      storage.setItem(SCHEMA_KEY, '4');
     }
     return 'migrated';
   } catch {

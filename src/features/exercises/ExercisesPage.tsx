@@ -4,7 +4,7 @@ import { TRAPS } from '../../data/exercises/traps';
 import { COURSE_LESSONS, makeContext, SESSION_LENGTHS, type ExerciseSetup, type VocabScope } from '../../lib/exercises/context';
 import { buildSession, sessionTopics } from '../../lib/exercises/session';
 import { exerciseStore, resetExerciseStats, saveSetup, topTraps, useExerciseData } from '../../lib/exercises/store';
-import { EXERCISE_TYPES, type ExerciseType, type Question } from '../../lib/exercises/types';
+import { EXERCISE_TYPES, PARTICLE_TYPES, type ExerciseType, type ParticleType, type Question } from '../../lib/exercises/types';
 import { visit } from '../../lib/progress';
 import { ROUTES } from '../../lib/routes';
 import { useSettings } from '../../lib/settings';
@@ -32,13 +32,35 @@ function Chip({ on, onClick, children, className }: { on: boolean; onClick: () =
   );
 }
 
+function TypeList<T extends ExerciseType | ParticleType>({ title, hint, all, selected, onToggle }: { title: string; hint?: string; all: readonly T[]; selected: T[]; onToggle: (t: T) => void }) {
+  return (
+    <section className="card p-5">
+      <h2 className="mb-1 font-bold">{title}</h2>
+      {hint && <p className="text-sm text-slate-500">{hint}</p>}
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {all.map((t) => (
+          <label key={t} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-700">
+            <input type="checkbox" checked={selected.includes(t)} onChange={() => onToggle(t)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold">{e.types[t].title}</span>
+              <span className="block text-xs text-slate-500">{e.types[t].hint}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function SetupForm({ setup, onChange, onStart, error }: { setup: ExerciseSetup; onChange: (s: ExerciseSetup) => void; onStart: () => void; error: string | null }) {
   const topics = sessionTopics(setup);
   const toggleLesson = (n: number) =>
     onChange({ ...setup, lessons: setup.lessons.includes(n) ? setup.lessons.filter((l) => l !== n) : [...setup.lessons, n].sort((a, b) => a - b) });
   const toggleType = (t: ExerciseType) => onChange({ ...setup, types: setup.types.includes(t) ? setup.types.filter((x) => x !== t) : [...setup.types, t] });
+  const toggleParticleType = (t: ParticleType) =>
+    onChange({ ...setup, particleTypes: setup.particleTypes.includes(t) ? setup.particleTypes.filter((x) => x !== t) : [...setup.particleTypes, t] });
   const allLessons = setup.lessons.length === COURSE_LESSONS.length;
-  const blocked = !topics.length ? e.setup.noTopics : !setup.types.length ? e.setup.noTypes : null;
+  const blocked = setup.particles ? (setup.particleTypes.length ? null : e.setup.noTypes) : !topics.length ? e.setup.noTopics : !setup.types.length ? e.setup.noTypes : null;
 
   return (
     <div className="space-y-4">
@@ -62,7 +84,13 @@ function SetupForm({ setup, onChange, onStart, error }: { setup: ExerciseSetup; 
             <span className="block text-xs font-normal opacity-75">이게 · 누구 · 어디</span>
           </Chip>
         </div>
-        <p className="mt-3 text-xs text-slate-500">{e.setup.topics(topics.length)}</p>
+        <Chip on={setup.particles} onClick={() => onChange({ ...setup, particles: !setup.particles })} className="mt-2 w-full text-left">
+          <span className="block">
+            🏷️ {e.setup.particles} <span className="ko">은/는 · 이/가 · 을/를</span>
+          </span>
+          <span className="block text-xs font-normal opacity-75">{e.setup.particlesHint}</span>
+        </Chip>
+        {!setup.particles && <p className="mt-3 text-xs text-slate-500">{e.setup.topics(topics.length)}</p>}
       </section>
 
       <section className="card p-5">
@@ -78,20 +106,10 @@ function SetupForm({ setup, onChange, onStart, error }: { setup: ExerciseSetup; 
         </div>
       </section>
 
-      <section className="card p-5">
-        <h2 className="mb-3 font-bold">{e.setup.types}</h2>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {EXERCISE_TYPES.map((t) => (
-            <label key={t} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-700">
-              <input type="checkbox" checked={setup.types.includes(t)} onChange={() => toggleType(t)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{e.types[t].title}</span>
-                <span className="block text-xs text-slate-500">{e.types[t].hint}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </section>
+      {!setup.particles && <TypeList title={e.setup.types} all={EXERCISE_TYPES} selected={setup.types} onToggle={toggleType} />}
+      {(setup.particles || setup.lessons.length > 0) && (
+        <TypeList title={e.setup.particleTypes} hint={setup.particles ? undefined : e.setup.particleShare} all={PARTICLE_TYPES} selected={setup.particleTypes} onToggle={toggleParticleType} />
+      )}
 
       <section className="card p-5">
         <h2 className="mb-3 font-bold">{e.setup.length}</h2>

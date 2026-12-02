@@ -244,7 +244,7 @@ describe('items and questions', () => {
 });
 
 describe('session', () => {
-  const setup: ExerciseSetup = { lessons: ALL_LESSONS, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], length: 20 };
+  const setup: ExerciseSetup = { lessons: ALL_LESSONS, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], particles: false, particleTypes: [], length: 20 };
 
   it('mixes the selected types and never repeats an item', () => {
     for (let k = 0; k < 15; k++) {
