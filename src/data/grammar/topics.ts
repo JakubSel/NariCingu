@@ -2,6 +2,7 @@
 // Explanations and examples are original texts written for this app – do not paste textbook text here.
 // Example ids are stable: add new examples with new ids, never renumber.
 
+import { PARTICLE_TOPICS } from './particles';
 import type { GrammarTopic } from './types';
 
 const v = (lesson: number, ...words: string[]) => words.map((w) => `lesson-${lesson}:${w}`);
@@ -47,12 +48,15 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   },
   {
     id: 'topic-eun-neun',
+    chapter: 'castice',
     lesson: 2,
     title: 'Častica témy 은 / 는',
     pattern: 'N + 은 / 는',
     explanation: [
       'Častica 은/는 sa pripája hneď za podstatné meno alebo zámeno a ukazuje, o kom alebo o čom hovoríme – tému vety. Často je to zároveň podmet.',
       'Do slovenčiny sa neprekladá. Približne zodpovedá výrazu „čo sa týka …“ alebo dôrazu „a ja …“.',
+      'Používa sa pri predstavovaní a všeobecných tvrdeniach: 저는 학생이에요.',
+      'Keď stoja vedľa seba dve témy, stoja v protiklade: 저는 학생이에요. 미나 씨는 의사예요. („Ja som študentka, ale Mina je lekárka.“)',
       'Po spoluhláske (받침) pripoj 은, po samohláske 는.',
     ],
     formRules: [
@@ -65,12 +69,13 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
       },
     ],
     examples: [
-      { id: 'e1', korean: '저는 학생이에요.', translation: 'Ja som študentka.' },
-      { id: 'e2', korean: '저는 슬로바키아 사람이에요.', translation: 'Som Slovák / Slovenka.' },
-      { id: 'e3', korean: '선생님은 한국 사람이에요.', translation: 'Učiteľ je Kórejec.' },
-      { id: 'e4', korean: '이 사람은 의사예요.', translation: 'Tento človek je lekár.' },
-      { id: 'e5', korean: '마이클은 기자예요.', translation: 'Michael je novinár.' },
-      { id: 'e6', korean: '제 친구는 가수예요.', translation: 'Môj kamarát je spevák.' },
+      { id: 'e1', korean: '저는 학생이에요.', parts: '저 +는 학생 +이에요.', translation: 'Ja som študentka.' },
+      { id: 'e2', korean: '저는 슬로바키아 사람이에요.', parts: '저 +는 슬로바키아 사람 +이에요.', translation: 'Som Slovák / Slovenka.' },
+      { id: 'e3', korean: '선생님은 한국 사람이에요.', parts: '선생님 +은 한국 사람 +이에요.', translation: 'Učiteľ je Kórejec.' },
+      { id: 'e4', korean: '이 사람은 의사예요.', parts: '이 사람 +은 의사 +예요.', translation: 'Tento človek je lekár.' },
+      { id: 'e5', korean: '마이클은 기자예요.', parts: '마이클 +은 기자 +예요.', translation: 'Michael je novinár.' },
+      { id: 'e6', korean: '제 친구는 가수예요.', parts: '제 친구 +는 가수 +예요.', translation: 'Môj kamarát je spevák.' },
+      { id: 'e7', korean: '저는 학생이에요. 미나 씨는 의사예요.', parts: '저 +는 학생 +이에요. 미나_씨 +는 의사 +예요.', translation: 'Ja som študentka, (ale) Mina je lekárka.', note: 'Dve témy vedľa seba = protiklad.' },
     ],
     commonMistakes: [
       'Zámena tvarov: ✗ 저은 → ✓ 저는, ✗ 선생님는 → ✓ 선생님은.',
@@ -154,6 +159,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   },
   {
     id: 'negation-anida',
+    seeAlso: ['subject-i-ga', 'topic-or-subject'],
     lesson: 4,
     title: 'Zápor „nie som / nie je“: 이 / 가 아니에요',
     pattern: 'A은/는 B이/가 아니에요 (아닙니다)',
@@ -198,6 +204,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   },
   {
     id: 'itda-eopda',
+    seeAlso: ['subject-i-ga', 'topic-or-subject'],
     lesson: 5,
     title: 'Je / nie je, mám / nemám: 있어요 / 없어요',
     pattern: 'N은/는 N이/가 있어요 / 없어요',
@@ -415,13 +422,14 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   },
   {
     id: 'object-eul-reul',
+    chapter: 'castice',
     lesson: 7,
     title: 'Častica predmetu 을 / 를',
     pattern: 'N + 을 / 를 + sloveso',
     explanation: [
       'Označuje predmet deja – koho alebo čo (ako slovenský 4. pád): 커피를 마셔요 = pijem kávu.',
       'Po spoluhláske (받침) pripoj 을, po samohláske 를.',
-      'V hovorenej reči sa často vynecháva: 커피 마셔요.',
+      'V hovorenej reči sa často vynecháva: 커피 마셔요. V cvičeniach ju vždy píšeme.',
     ],
     formRules: [
       {
@@ -433,13 +441,13 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
       },
     ],
     examples: [
-      { id: 'e1', korean: '드라마를 봐요.', translation: 'Pozerám seriál.' },
-      { id: 'e2', korean: '고기를 먹어요.', translation: 'Jem mäso.' },
-      { id: 'e3', korean: '옷을 사요.', translation: 'Kupujem si oblečenie.' },
-      { id: 'e4', korean: '숙제를 해요.', translation: 'Robím domácu úlohu.' },
-      { id: 'e5', korean: '주스를 마셔요.', translation: 'Pijem džús.' },
-      { id: 'e6', korean: '무엇을 사요?', translation: 'Čo kupuješ?' },
-      { id: 'e7', korean: '한국어를 가르쳐요.', translation: 'Učím kórejčinu.' },
+      { id: 'e1', korean: '드라마를 봐요.', parts: '드라마 +를 봐요.', translation: 'Pozerám seriál.' },
+      { id: 'e2', korean: '고기를 먹어요.', parts: '고기 +를 먹어요.', translation: 'Jem mäso.' },
+      { id: 'e3', korean: '옷을 사요.', parts: '옷 +을 사요.', translation: 'Kupujem si oblečenie.' },
+      { id: 'e4', korean: '숙제를 해요.', parts: '숙제 +를 해요.', translation: 'Robím domácu úlohu.' },
+      { id: 'e5', korean: '주스를 마셔요.', parts: '주스 +를 마셔요.', translation: 'Pijem džús.' },
+      { id: 'e6', korean: '무엇을 사요?', parts: '무엇 +을 사요?', translation: 'Čo kupuješ?' },
+      { id: 'e7', korean: '한국어를 가르쳐요.', parts: '한국어 +를 가르쳐요.', translation: 'Učím kórejčinu.' },
     ],
     commonMistakes: [
       'Zámena tvarov: ✗ 커피을 → ✓ 커피를, ✗ 밥를 → ✓ 밥을.',
@@ -452,6 +460,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   // ---- Doplnky z hodín (lesson: null) – class additions used across lessons
   {
     id: 'demonstratives',
+    seeAlso: ['particle-contractions'],
     lesson: null,
     title: 'Toto, to, tamto: 이것 / 그것 / 저것',
     pattern: '이 / 그 / 저 (+ 것) · 이게 · 이건',
@@ -490,6 +499,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   },
   {
     id: 'question-words',
+    seeAlso: ['subject-i-ga', 'particle-contractions'],
     lesson: null,
     title: 'Opytovacie slová: 누구, 뭐, 어디, 어느',
     pattern: '누구 · 뭐 / 무엇 · 어디 · 어느 + N · 누구 거',
@@ -530,6 +540,8 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     relatedVocabularyIds: [...v(2, '어느', '나라', '사람'), ...v(3, '우산')],
     relatedRuleIds: ['liaison', 'nasalization', 'tensing'],
   },
+  // ---- chapter pages
+  ...PARTICLE_TOPICS,
 ];
 
 export const grammarTopic = (id: string) => GRAMMAR_TOPICS.find((t) => t.id === id);

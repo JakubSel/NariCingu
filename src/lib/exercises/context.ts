@@ -4,7 +4,7 @@ import extraWords from '../../data/extra-words.json';
 import { WORD_TAGS, type WordTag } from '../../data/exercises/lexicon.ts';
 import { NAME_SETS, type NameSet, type Person } from '../../data/exercises/names.ts';
 import vocabulary from '../../data/vocabulary.json';
-import type { ExerciseType } from './types.ts';
+import type { ExerciseType, Seg } from './types.ts';
 
 export type VocabScope = 'all' | 'upTo' | 'only';
 export const SESSION_LENGTHS = [10, 15, 20] as const;
@@ -63,6 +63,15 @@ for (const l of LEXICON) if (!byKorean.has(l.korean)) byKorean.set(l.korean, l);
 
 export const lexByRef = (ref: string) => byRef.get(ref);
 export const lexByKorean = (korean: string) => byKorean.get(korean);
+/** Attach word references (course or extra words) to segments that are whole words. */
+export function withRefs(segs: Seg[]): Seg[] {
+  return segs.map((s) => {
+    if (s.join || s.ref) return s;
+    const l = lexByKorean(s.t);
+    return l ? { ...s, ref: l.ref } : s;
+  });
+}
+
 export const COURSE_LESSONS = [...new Set(COURSE.map((e) => e.lesson as number))].sort((a, b) => a - b);
 
 /** Lessons whose words are allowed by the vocabulary scope. */

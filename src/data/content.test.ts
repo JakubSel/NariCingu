@@ -2,10 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { pronounce, RULE_ORDER } from '../lib/pronunciation';
 import { CLASS_NOTES } from './grammar/notes';
 import { GRAMMAR_TOPICS } from './grammar/topics';
+import { CHAPTERS } from './grammar/chapters';
+import type { GrammarTopic } from './grammar/types';
+import { withRefs } from '../lib/exercises/context';
+import { parseSegs, render } from '../lib/exercises/segments';
+import { breakdown } from '../lib/grammar/breakdown';
 import { RULE_SECTIONS } from './pronunciation-rules';
 import vocabulary from './vocabulary.json';
 
 const vocabIds = new Set(vocabulary.entries.map((e) => e.id));
+
+const allExamples = (t: GrammarTopic) => [...t.examples, ...(t.sections ?? []).flatMap((x) => x.examples)];
 
 describe('vocabulary data', () => {
   it('has unique ids and a Slovak meaning for every word', () => {
@@ -17,14 +24,49 @@ describe('vocabulary data', () => {
 describe('grammar topics', () => {
   it('have unique topic ids and unique example ids per topic', () => {
     expect(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size).toBe(GRAMMAR_TOPICS.length);
-    for (const t of GRAMMAR_TOPICS) expect(new Set(t.examples.map((e) => e.id)).size, t.id).toBe(t.examples.length);
+    for (const t of GRAMMAR_TOPICS) expect(new Set(allExamples(t).map((e) => e.id)).size, t.id).toBe(allExamples(t).length);
   });
 
   it.each(GRAMMAR_TOPICS.map((t) => [t.id, t] as const))('%s references existing words and rules', (_, t) => {
     for (const id of t.relatedVocabularyIds) expect(vocabIds.has(id), id).toBe(true);
     for (const r of t.relatedRuleIds) expect(RULE_ORDER).toContain(r);
-    expect(t.examples.length).toBeGreaterThanOrEqual(5);
+    expect(allExamples(t).length).toBeGreaterThanOrEqual(5);
     for (const tbl of t.formRules) for (const row of tbl.rows) expect(row.length, t.id).toBe(tbl.headers.length);
+  });
+});
+
+describe('chapters', () => {
+  const inChapter = GRAMMAR_TOPICS.filter((t) => t.chapter);
+
+  it('pages, links and cross references exist', () => {
+    const ids = new Set(GRAMMAR_TOPICS.map((t) => t.id));
+    for (const c of CHAPTERS) {
+      for (const id of [...c.pages, ...c.links.map((l) => l.topicId)]) expect(ids.has(id), id).toBe(true);
+      expect(ids.has(c.id), 'chapter id must not clash with a topic URL').toBe(false);
+    }
+    for (const t of GRAMMAR_TOPICS) for (const id of t.seeAlso ?? []) expect(ids.has(id), id).toBe(true);
+    for (const t of inChapter) expect(CHAPTERS.find((c) => c.id === t.chapter)!.pages).toContain(t.id);
+  });
+
+  it('segmented examples render to their Korean text and end with a verb', () => {
+    for (const t of inChapter)
+      for (const e of allExamples(t)) {
+        expect(e.parts, `${t.id} ${e.id}`).toBeDefined();
+        const segs = parseSegs(e.parts!);
+        expect(render(segs), `${t.id} ${e.id}`).toBe(e.korean);
+        expect(breakdown(segs).slice(-1)[0].role).toBe('verb');
+      }
+  });
+
+  it('every noun of a chapter example is a known word, a name or a pronoun', () => {
+    const known = /^(저|이것|무엇|뭐|.+ 씨|미나|마이클)$/;
+    for (const t of inChapter)
+      for (const e of allExamples(t)) {
+        const segs = withRefs(parseSegs(e.parts!));
+        segs.forEach((s, i) => {
+          if (!s.join && segs[i + 1]?.join) expect(!!s.ref || known.test(s.t), `${t.id} ${e.id}: ${s.t}`).toBe(true);
+        });
+      }
   });
 });
 

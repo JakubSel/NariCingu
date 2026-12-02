@@ -1,10 +1,10 @@
 // Turns compact hand-written item specs (src/data/exercises/items.ts) into exercise items.
 
 import type { TrapId } from '../../data/exercises/traps.ts';
-import { lexByKorean } from './context.ts';
+import { withRefs } from './context.ts';
 import { dropUnknownSlots, lessonsOf } from './generators.ts';
 import { parseSegs } from './segments.ts';
-import type { End, Register, Seg, SentenceItem, Slot } from './types.ts';
+import type { End, Register, SentenceItem, Slot } from './types.ts';
 
 /** [segment index, wrong form in compact notation, trap, replaced segment count?, note?] */
 export type SlotSpec = [number, string, TrapId, number?, string?];
@@ -25,15 +25,6 @@ export interface HandSpec {
   noteId?: string;
   /** Shown above the task, e.g. ['Odpoveď:', '의사 +예요', '.']. */
   context?: [string, string, End];
-}
-
-/** Attach word references (course or extra words) to segments that are whole words. */
-function withRefs(segs: Seg[]): Seg[] {
-  return segs.map((s) => {
-    if (s.join || s.ref) return s;
-    const l = lexByKorean(s.t);
-    return l ? { ...s, ref: l.ref } : s;
-  });
 }
 
 export function handItem(spec: HandSpec): SentenceItem {

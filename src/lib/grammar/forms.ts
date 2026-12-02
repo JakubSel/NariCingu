@@ -15,10 +15,22 @@ export const PARTICLES = {
 
 export type ParticleKind = keyof typeof PARTICLES;
 
-/** The correct form of a particle for `word`. */
+/** Words that merge with the subject particle 이/가 into one form. */
+export const CONTRACTED_SUBJECT: Record<string, string> = {
+  저: '제가',
+  나: '내가',
+  누구: '누가',
+  이거: '이게',
+  그거: '그게',
+  저거: '저게',
+};
+
+/** Question words – as a subject they never take the topic particle in a neutral question. */
+export const QUESTION_WORDS = ['누구', '누가', '뭐', '무엇', '어디'];
+
+/** The correct form of a particle for `word` (empty when the two contract, see `attach`). */
 export function particle(word: string, kind: ParticleKind): string {
-  // 저 / 나 + subject particle contract: 제가, 내가
-  if (kind === 'subject' && word === '저') return '';
+  if (kind === 'subject' && word in CONTRACTED_SUBJECT) return '';
   const p = PARTICLES[kind];
   return hasBatchim(word) ? p.consonant : p.vowel;
 }
@@ -29,9 +41,9 @@ export function swappedParticle(word: string, kind: ParticleKind): string {
   return hasBatchim(word) ? p.vowel : p.consonant;
 }
 
-/** Word + particle written together (저 + 이/가 → 제가). */
+/** Word + particle written together (저 + 이/가 → 제가, 누구 + 가 → 누가). */
 export function attach(word: string, kind: ParticleKind): string {
-  if (kind === 'subject' && word === '저') return '제가';
+  if (kind === 'subject' && word in CONTRACTED_SUBJECT) return CONTRACTED_SUBJECT[word];
   return word + particle(word, kind);
 }
 
@@ -60,6 +72,18 @@ export function demonstrative(distance: Distance, role: DemonstrativeRole): { fu
     case 'object':
       return { full: `${d}것을`, short: `${d}걸`, shortAlt: `${d}거를` };
   }
+}
+
+/** Forms shown by the particle picker: the usual form first, then alternatives. Empty = not used. */
+export function pickerForms(word: string, kind: 'topic' | 'subject' | 'object'): string[] {
+  const dem = /^([이그저])(것|거)$/.exec(word);
+  if (dem) {
+    const distance = (Object.keys(DEMONSTRATIVE_PREFIX) as Distance[]).find((d) => DEMONSTRATIVE_PREFIX[d] === dem[1])!;
+    const f = demonstrative(distance, kind);
+    return dem[2] === '것' ? [f.full, f.short] : [f.short, ...(f.shortAlt ? [f.shortAlt] : [])];
+  }
+  if (kind === 'topic' && QUESTION_WORDS.includes(word)) return [];
+  return [attach(word, kind)];
 }
 
 // ---------------------------------------------------------------------------

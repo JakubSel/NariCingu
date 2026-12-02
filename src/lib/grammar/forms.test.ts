@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attach, demonstrative, formalPresent, particle, politePresent, swappedParticle, wrongPolitePresent } from './forms.ts';
+import { attach, demonstrative, formalPresent, particle, pickerForms, politePresent, swappedParticle, wrongPolitePresent } from './forms.ts';
 
 describe('particles', () => {
   it.each([
@@ -8,6 +8,13 @@ describe('particles', () => {
     ['우산', 'subject', '우산이'],
     ['의자', 'subject', '의자가'],
     ['저', 'subject', '제가'],
+    ['나', 'subject', '내가'],
+    ['누구', 'subject', '누가'],
+    ['이거', 'subject', '이게'],
+    ['뭐', 'subject', '뭐가'],
+    ['누구', 'object', '누구를'],
+    ['마이클', 'subject', '마이클이'],
+    ['마이클', 'object', '마이클을'],
     ['저', 'topic', '저는'],
     ['책', 'and', '책과'],
     ['의자', 'and', '의자와'],
@@ -23,6 +30,23 @@ describe('particles', () => {
     expect(swappedParticle('학생', 'copula')).toBe('예요');
     expect(swappedParticle('의사', 'and')).toBe('과');
     expect(particle('스포츠 센터', 'topic')).toBe('는');
+  });
+});
+
+describe('particle picker', () => {
+  it.each([
+    ['책', 'topic', ['책은']],
+    ['의자', 'subject', ['의자가']],
+    ['저', 'subject', ['제가']],
+    ['저', 'topic', ['저는']],
+    ['이것', 'subject', ['이것이', '이게']],
+    ['이거', 'topic', ['이건', '이거는']],
+    ['그거', 'object', ['그걸', '그거를']],
+    ['누구', 'topic', []],
+    ['누구', 'subject', ['누가']],
+    ['뭐', 'subject', ['뭐가']],
+  ] as const)('%s %s', (word, kind, forms) => {
+    expect(pickerForms(word, kind)).toEqual(forms);
   });
 });
 
