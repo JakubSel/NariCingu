@@ -34,8 +34,8 @@ npm run import-vocabulary   # rebuild src/data/vocabulary.json from the course w
 | **Prehľad** (Overview) | continue learning, daily plan, problem sounds and confusions, progress, statistics, day streak |
 | **Hangul** | consonants, vowels, diphthongs – pronunciation, Slovak equivalent, examples, quiz |
 | **Slovná zásoba** (Vocabulary) | the course word list by lesson: search, pronunciation (+ colloquial form), audio, rule chips, flashcards KR→SK / SK→KR, listening quizzes |
-| **Gramatika** (Grammar) | grammar of the course lessons: pattern, explanation, form tables, examples with pronunciation, common mistakes, class notes (“Doplnok z hodiny”); topics used across lessons are grouped as “Doplnky z hodín”; particle helper (은/는, 이/가, 이에요/예요 …) |
-| **Cvičenia** (Exercises) | sentence exercises with traps: 8 types (is it correct?, fill the gap, pick the translation, near or far, build the sentence from tiles, find the mistake, read and answer with a picture, transform), chosen by lesson, vocabulary scope and type; feedback after every answer (why, pronunciation with rule chips, audio, grammar link), mistake statistics per trap |
+| **Gramatika** (Grammar) | grammar of the course lessons: pattern, explanation, form tables, examples with pronunciation, common mistakes, class notes (“Doplnok z hodiny”); topics used across lessons are grouped as “Doplnky z hodín”; chapter **Častice** (은/는, 이/가, 을/를) with a particle picker and the “Rozober vetu” sentence breakdown |
+| **Cvičenia** (Exercises) | sentence exercises with traps: 8 types (is it correct?, fill the gap, pick the translation, near or far, build the sentence from tiles, find the mistake, read and answer with a picture, transform), chosen by lesson, vocabulary scope and type; feedback after every answer (why, pronunciation with rule chips, audio, grammar link), mistake statistics per trap; **Častice** = a particle-only drill with six more types |
 | **Pravidlá výslovnosti** (Pronunciation rules) | every sound-change rule with examples from the course, a “Vyskúšaj” input that transcribes any word |
 | **Precvičovanie** (Practice) | three sub-sections: pronunciation trainer (ㄱㄲㅋ, ㄷㄸㅌ …), listening training (5 types × 3 levels), handwriting |
 | **Príbehy** (Stories) | short Korean stories with a real voice: the current sentence is highlighted, click a sentence to jump, repeat a sentence, speed 0.75–1.25×, Slovak translation and pronunciation notes |
@@ -140,6 +140,34 @@ How to add …
   (nationality, profession); generators then only state true facts about them, positive and negative.
 - **pictures**: OpenMoji black SVGs (CC BY-SA 4.0) in `src/assets/openmoji/`, see the README there. No remote images.
 
+### Particles (Častice)
+
+The chapter is data: `src/data/grammar/chapters.ts` lists its pages, links to topics elsewhere and particles still to
+come; the pages are ordinary grammar topics with `chapter: 'castice'` (`src/data/grammar/particles.ts`; 은/는 and 을/를
+stay in `topics.ts` because they belong to lessons). Example `parts` (compact notation) enable the breakdown and word
+popovers. Particle items are in `src/data/exercises/particle-items.ts` (ids `p:<slug>`), the generators, questions and
+checks in `src/lib/exercises/particles.ts`, the sentence breakdown in `src/lib/grammar/breakdown.ts`.
+
+- Lesson sessions contain at most 30 % particle items (`PARTICLE_SHARE`), only with particles introduced by the
+  selected lessons (`PARTICLE_LESSON`). With “Častice” on, the session has nothing else.
+- Wrong forms of 은/는, 이/가, 을/를 are added automatically. 은/는 ↔ 이/가 and 을/를 → 은/는 are grammatical, so they are
+  wrong only in “Podľa situácie” items, where the context decides. In tile building they are accepted and explained
+  (`src/lib/exercises/nuance.ts`).
+
+To add another particle (e.g. 도):
+
+1. **Form**: if it depends on 받침, add it to `PARTICLES` in `src/lib/grammar/forms.ts`; for the picker add a row in
+   `ParticlePicker.tsx`.
+2. **Page**: add a topic to `src/data/grammar/particles.ts`, put its id into `pages` in `chapters.ts` and remove the
+   particle from `reserved` (or from `links`, if the topic lived elsewhere).
+3. **Breakdown**: map the particle to a role in `PARTICLE_ROLE` (`breakdown.ts`). A new role also needs a label in
+   `sk.ts`, a style in `SentenceBreakdown.tsx`, and an entry in `SENTENCE_ROLES` if learners should assign it.
+4. **Items**: extend `ParticleRole` (`types.ts`), then `PARTICLE_LESSON` and `ENDING_TRAP` (`particles.ts`); add items
+   to `particle-items.ts` and, if useful, a generator. If swapping it with another particle is grammatical, add a note
+   to `NOTES` in `nuance.ts`.
+5. **Traps**: reuse an existing trap id when it covers the concept; otherwise add one to `traps.ts`.
+6. Run `npm test`.
+
 ### Pronunciation engine
 
 `src/lib/pronunciation/` turns Hangul into a Slovak-friendly transcription (`학생` → `hak-sseŋ`) and reports which
@@ -176,7 +204,8 @@ Storage is versioned (`naricingu:schemaVersion`). `src/lib/storage/migrate.ts` r
 to the new routes, maps old vocabulary progress to course word ids by Korean word, and moves anything that cannot
 be mapped to `naricingu:legacy` – nothing is deleted. Migrations run step by step and each step writes its version
 only on success: schema 2 is the course restructure above, schema 3 adds the exercise settings (name set, unknown
-words) to existing settings without overwriting anything (snapshot `naricingu:backup:pre-v3`). Backups (format 4)
+words) to existing settings without overwriting anything (snapshot `naricingu:backup:pre-v3`), schema 4 adds the particle options to the exercise setup (snapshot
+`naricingu:backup:pre-v4`). Backups (format 5)
 include the legacy data and the exercise statistics; older backup files are migrated on import. Old routes
 (`#/trener`, `#/asimilacia/…`, `#/slovicka`, …) redirect to the new tabs.
 
@@ -228,8 +257,8 @@ anglická časť (*Adding a course lesson*, *Exercises*, *Pronunciation engine*)
 | **Prehľad** | pokračovanie, denný plán, problematické zvuky a zámeny, pokrok, štatistiky, séria dní |
 | **Hangul** | spoluhlásky, samohlásky, dvojhlásky – výslovnosť, slovenský ekvivalent, príklady, kvíz |
 | **Slovná zásoba** | slovíčka kurzu podľa lekcií: vyhľadávanie, výslovnosť (aj hovorová), zvuk, pravidlá výslovnosti, kartičky KR→SK / SK→KR, kvízy počúvania |
-| **Gramatika** | gramatika z lekcií kurzu: vzor, vysvetlenie, tabuľky tvarov, príklady s výslovnosťou, časté chyby, doplnky z hodín; pomocník pre častice (은/는, 이/가, 이에요/예요 …) |
-| **Cvičenia** | vety s pascami: 8 typov cvičení (je veta správna?, doplň, vyber preklad, blízko alebo ďaleko, poskladaj vetu, nájdi chybu, prečítaj a odpovedz, premeň vetu) podľa lekcií, slovnej zásoby a typu; po každej odpovedi vysvetlenie, výslovnosť, zvuk a odkaz na gramatiku; štatistika najčastejších chýb |
+| **Gramatika** | gramatika z lekcií kurzu: vzor, vysvetlenie, tabuľky tvarov, príklady s výslovnosťou, časté chyby, doplnky z hodín; kapitola **Častice** (은/는, 이/가, 을/를) s pomocníkom a rozborom viet |
+| **Cvičenia** | vety s pascami: 8 typov cvičení (je veta správna?, doplň, vyber preklad, blízko alebo ďaleko, poskladaj vetu, nájdi chybu, prečítaj a odpovedz, premeň vetu) podľa lekcií, slovnej zásoby a typu; po každej odpovedi vysvetlenie, výslovnosť, zvuk a odkaz na gramatiku; štatistika najčastejších chýb; voľba **Častice** = len cvičenia na častice (šesť ďalších typov) |
 | **Pravidlá výslovnosti** | všetky zvukové zmeny s príkladmi zo slovíčok kurzu, pole „Vyskúšaj“ pre ľubovoľné slovo |
 | **Precvičovanie** | tri časti: tréner výslovnosti (ㄱㄲㅋ, ㄷㄸㅌ …), tréning počúvania (5 typov × 3 úrovne), písanie rukou |
 | **Príbehy** | krátke kórejské príbehy s ozajstným hlasom: zvýraznená aktuálna veta, skok na vetu kliknutím, opakovanie vety, rýchlosť 0,75–1,25×, slovenský preklad a poznámky k výslovnosti |
