@@ -149,7 +149,8 @@ popovers. Particle items are in `src/data/exercises/particle-items.ts` (ids `p:<
 checks in `src/lib/exercises/particles.ts`, the sentence breakdown in `src/lib/grammar/breakdown.ts`.
 
 - Lesson sessions contain at most 30 % particle items (`PARTICLE_SHARE`), only with particles introduced by the
-  selected lessons (`PARTICLE_LESSON`). With “Častice” on, the session has nothing else.
+  selected lessons (`PARTICLE_LESSON`). Notes-only sessions use the latest `knownFrom` of the notes topics –
+  set it on every new `lesson: null` topic outside a chapter. With “Častice” on, the session has nothing else.
 - Wrong forms of 은/는, 이/가, 을/를 are added automatically. 은/는 ↔ 이/가 and 을/를 → 은/는 are grammatical, so they are
   wrong only in “Podľa situácie” items, where the context decides. In tile building they are accepted and explained
   (`src/lib/exercises/nuance.ts`).

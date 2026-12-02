@@ -171,7 +171,7 @@ export const sk = {
       particles: 'Častice',
       particlesHint: 'Len cvičenia na častice. Bez lekcií použije všetky tri, s lekciami len tie, ktoré už poznáš.',
       particleTypes: 'Cvičenia na častice',
-      particleShare: 'V lekciách tvoria najviac asi 30 % otázok.',
+      particleShare: 'V lekciách a doplnkoch tvoria najviac asi 30 % otázok.',
       noTopics: 'Vyber aspoň jednu lekciu alebo doplnky z hodín.',
       noTypes: 'Vyber aspoň jeden typ cvičenia.',
       topics: (n: number) => `${n} ${plural(n, 'téma', 'témy', 'tém')} gramatiky`,

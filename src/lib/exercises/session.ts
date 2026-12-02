@@ -96,19 +96,29 @@ function draw<T extends AnyExerciseType, I extends DrawItem>(opts: {
 }
 
 /**
+ * Lesson that limits the particles of a session: the latest selected lesson, or for notes-only sessions
+ * the latest lesson the notes topics assume. 0 = no particle items.
+ */
+export function particleLesson(setup: Pick<ExerciseSetup, 'lessons' | 'supplement'>): number {
+  if (setup.lessons.length) return Math.max(...setup.lessons);
+  return Math.max(0, ...sessionTopics(setup).map((t) => t.knownFrom ?? 0));
+}
+
+/**
  * Mixed-type session. With "Častice" on, only particle items. Otherwise items of the selected topics, plus up to
- * PARTICLE_SHARE particle items (limited to the particles introduced by the selected lessons).
+ * PARTICLE_SHARE particle items (limited to the particles introduced by then, see particleLesson).
  */
 export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stats: ExerciseStats; pool?: Item[] }): Question[] {
   const { setup, ctx, stats } = opts;
   const rnd = ctx.rnd;
-  const particles = (count: number) =>
+  const particles = (count: number, c: GenContext = ctx) =>
     count === 0
       ? []
-      : draw({ pool: particlePool(ctx), types: setup.particleTypes, count, typesOf: particleTypes, make: (i, t) => makeParticleQuestion(i, t, rnd), stats, rnd });
+      : draw({ pool: particlePool(c), types: setup.particleTypes, count, typesOf: particleTypes, make: (i, t) => makeParticleQuestion(i, t, rnd), stats, rnd });
   if (setup.particles) return particles(setup.length);
 
-  const extra = setup.lessons.length ? particles(Math.floor(setup.length * PARTICLE_SHARE)) : [];
+  const known = particleLesson(setup);
+  const extra = known ? particles(Math.floor(setup.length * PARTICLE_SHARE), { ...ctx, knownLesson: known }) : [];
   const main = draw({
     pool: opts.pool ?? itemPool(setup, ctx),
     types: setup.types,

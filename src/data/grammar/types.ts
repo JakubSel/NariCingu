@@ -33,6 +33,8 @@ export interface GrammarTopic {
    * null = "Doplnky z hodín": class additions used across many lessons (not tied to one handout).
    */
   lesson: number | null;
+  /** For "Doplnky z hodín" topics: lesson whose grammar the topic assumes (limits particles in notes-only sessions). */
+  knownFrom?: number;
   title: string;
   pattern: string;
   explanation: string[];

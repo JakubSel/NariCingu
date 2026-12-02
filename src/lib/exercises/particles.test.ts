@@ -14,7 +14,7 @@ import { nuanceNote } from './nuance.ts';
 import { checkContrast, checkRoles, HAND_PARTICLE_ITEMS, makeParticleQuestion, PARTICLE_LESSON, particlePool, particleTypes, type ParticleItem } from './particles.ts';
 import { checkBuild, wrongVariants } from './questions.ts';
 import { acceptedTexts, applyAlt, normalize, parseSegs, render } from './segments.ts';
-import { buildSession, PARTICLE_SHARE } from './session.ts';
+import { buildSession, PARTICLE_SHARE, particleLesson, sessionTopics } from './session.ts';
 import { EXERCISE_TYPES, PARTICLE_TYPES, type SentenceItem, type Seg, type Tile } from './types.ts';
 
 const ALL = [1, 2, 3, 4, 5, 6, 7];
@@ -181,7 +181,25 @@ describe('particle sessions', () => {
         expect(new Set(qs.map((q) => q.item.id)).size).toBe(qs.length);
       }
     expect(session({ ...setup, lessons: [1] }, 'l1').some((q) => q.item.particle)).toBe(false);
-    expect(session({ ...setup, lessons: [] }, 'l0').some((q) => q.item.particle)).toBe(false);
+  });
+
+  it('notes-only sessions contain particle items up to the latest lesson of the notes, with the same cap', () => {
+    const notes = { ...setup, lessons: [] };
+    for (const t of sessionTopics(notes)) expect(t.knownFrom, t.id).toBeGreaterThan(0);
+    expect(particleLesson(notes)).toBe(5);
+    expect(particleLesson({ lessons: [2], supplement: true })).toBe(2);
+    for (let k = 0; k < 20; k++) {
+      const qs = session(notes, `notes${k}`);
+      const ps = qs.filter((q) => q.item.particle);
+      expect(ps.length).toBeGreaterThan(0);
+      expect(ps.length).toBeLessThanOrEqual(qs.length * PARTICLE_SHARE);
+      for (const q of ps) {
+        expect(q.item.particle!.minLesson).toBeLessThanOrEqual(5);
+        expect(q.item.particle!.roles).not.toContain('object');
+        if ('options' in q) for (const o of q.options) for (const s of o.segs) expect(['을', '를']).not.toContain(s.t);
+      }
+    }
+    expect(session({ ...notes, supplement: false }, 'none')).toEqual([]);
   });
 
   it('only particles introduced by the selected lessons appear, also among the options', () => {

@@ -464,6 +464,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     id: 'demonstratives',
     seeAlso: ['particle-contractions'],
     lesson: null,
+    knownFrom: 3,
     title: 'Toto, to, tamto: 이것 / 그것 / 저것',
     pattern: '이 / 그 / 저 (+ 것) · 이게 · 이건',
     explanation: [
@@ -503,6 +504,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     id: 'question-words',
     seeAlso: ['subject-i-ga', 'particle-contractions'],
     lesson: null,
+    knownFrom: 5,
     title: 'Opytovacie slová: 누구, 뭐, 어디, 어느',
     pattern: '누구 · 뭐 / 무엇 · 어디 · 어느 + N · 누구 거',
     explanation: [

@@ -107,7 +107,7 @@ function SetupForm({ setup, onChange, onStart, error }: { setup: ExerciseSetup; 
       </section>
 
       {!setup.particles && <TypeList title={e.setup.types} all={EXERCISE_TYPES} selected={setup.types} onToggle={toggleType} />}
-      {(setup.particles || setup.lessons.length > 0) && (
+      {(setup.particles || topics.length > 0) && (
         <TypeList title={e.setup.particleTypes} hint={setup.particles ? undefined : e.setup.particleShare} all={PARTICLE_TYPES} selected={setup.particleTypes} onToggle={toggleParticleType} />
       )}
 
