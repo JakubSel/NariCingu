@@ -17,7 +17,7 @@ export interface ExerciseStats {
 
 /** Grammar topics of the selected lessons (+ "Doplnky z hodín" when chosen). */
 export function sessionTopics(setup: Pick<ExerciseSetup, 'lessons' | 'supplement'>) {
-  return GRAMMAR_TOPICS.filter((t) => (t.lesson === null ? setup.supplement : setup.lessons.includes(t.lesson)));
+  return GRAMMAR_TOPICS.filter((t) => (t.lesson === null ? setup.supplement && !t.chapter : setup.lessons.includes(t.lesson)));
 }
 
 const usesExtraWord = (item: Item) => {

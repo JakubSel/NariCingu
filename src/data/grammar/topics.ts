@@ -2,6 +2,8 @@
 // Explanations and examples are original texts written for this app – do not paste textbook text here.
 // Example ids are stable: add new examples with new ids, never renumber.
 
+import { sk } from '../../strings/sk';
+import { chapterById } from './chapters';
 import { PARTICLE_TOPICS } from './particles';
 import type { GrammarTopic } from './types';
 
@@ -545,3 +547,6 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
 ];
 
 export const grammarTopic = (id: string) => GRAMMAR_TOPICS.find((t) => t.id === id);
+
+/** Group label of a topic: its lesson, or its chapter for pages that belong to no lesson. */
+export const topicGroup = (t: GrammarTopic) => (t.lesson === null && t.chapter ? chapterById(t.chapter)!.title : sk.lesson.group(t.lesson));

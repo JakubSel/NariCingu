@@ -5,7 +5,7 @@ import { useContent } from '../lib/content';
 import { accuracy, dayKey, streak, topConfusions, useProgress, weakSounds, type Progress } from '../lib/progress';
 import { useSettings } from '../lib/settings';
 import type { Content } from '../types';
-import { GRAMMAR_TOPICS } from '../data/grammar/topics';
+import { GRAMMAR_TOPICS, topicGroup } from '../data/grammar/topics';
 import { RULE_SECTIONS } from '../data/pronunciation-rules';
 import { grammarPath, lessonPath, listeningPath, ROUTES } from '../lib/routes';
 import { LESSONS, vocabSessionKey } from '../lib/vocabulary';
@@ -38,7 +38,7 @@ function buildPlan(content: Content, p: Progress, level: string): Suggestion[] {
   }
 
   const topic = GRAMMAR_TOPICS.find((t) => !p.seen[`grammar:${t.id}`]);
-  if (topic) out.push({ icon: '📐', title: `Gramatika: ${topic.title}`, reason: sk.lesson.group(topic.lesson), path: grammarPath(topic.id) });
+  if (topic) out.push({ icon: '📐', title: `Gramatika: ${topic.title}`, reason: topicGroup(topic), path: grammarPath(topic.id) });
 
   const lesson = LESSONS.find((l) => (p.sessions[vocabSessionKey(l)]?.best ?? 0) < 70);
   if (lesson)
