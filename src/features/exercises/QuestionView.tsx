@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import { checkBuild, checkChoice, checkError, checkJudge } from '../../lib/exercises/questions';
-import type { AnswerResult, BuildQuestion, Choice, Question, Tile } from '../../lib/exercises/types';
+import type { AnswerResult, BuildQuestion, Choice, ErrorQuestion, Question, Tile } from '../../lib/exercises/types';
 import { cn } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import { NAME_SETS } from '../../data/exercises/names';
 import KoreanText from './KoreanText';
 import { ContrastQuestion, RolesQuestion } from './ParticleQuestions';
 import { PictureCue, Scene } from './Scene';
+import { optionClass, Options } from './Options';
+import { VerbBackQuestion, VerbBuildQuestion, VerbFormQuestion, VerbRuleQuestion } from './VerbQuestions';
 
 const e = sk.exercises;
 
@@ -15,41 +17,6 @@ interface Props {
   scope: Set<number>;
   result?: AnswerResult;
   onAnswer: (r: AnswerResult) => void;
-}
-
-const optionClass = (state: 'idle' | 'correct' | 'wrong' | 'dim') =>
-  cn(
-    'w-full rounded-xl border-2 px-4 py-3 text-left transition active:scale-[0.99] disabled:cursor-default',
-    state === 'idle' && 'border-slate-200 bg-white hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900',
-    state === 'correct' && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15',
-    state === 'wrong' && 'border-rose-500 bg-rose-50 dark:bg-rose-500/15',
-    state === 'dim' && 'border-slate-200 bg-white opacity-60 dark:border-slate-700 dark:bg-slate-900',
-  );
-
-/** Multiple-choice options; after answering the correct one is green and a wrong pick red. */
-function Options({ options, answered, onChoose, label, grid }: { options: Choice[]; answered: boolean; onChoose: (c: Choice) => void; label: (c: Choice) => ReactNode; grid?: boolean }) {
-  const [chosen, setChosen] = useState<number | null>(null);
-  return (
-    <div className={cn('mt-4 gap-2', grid ? 'grid grid-cols-2' : 'flex flex-col')}>
-      {options.map((o, i) => {
-        const state = !answered ? 'idle' : o.correct ? 'correct' : chosen === i ? 'wrong' : 'dim';
-        return (
-          <button
-            key={i}
-            type="button"
-            disabled={answered}
-            onClick={() => {
-              setChosen(i);
-              onChoose(o);
-            }}
-            className={cn(optionClass(state), grid && 'text-center')}
-          >
-            {label(o)}
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 function Meaning({ text }: { text: string }) {
@@ -123,7 +90,7 @@ function Build({ q, result, onAnswer }: Props & { q: BuildQuestion }) {
   );
 }
 
-function FindError({ q, result, onAnswer }: Props & { q: Extract<Question, { type: 'error' }> }) {
+function FindError({ q, result, onAnswer }: Props & { q: ErrorQuestion }) {
   const [tapped, setTapped] = useState<number | null>(null);
   const answered = !!result;
   return (
@@ -184,6 +151,7 @@ export default function QuestionView(props: Props) {
     case 'distance':
     case 'p-fill':
     case 'p-situation':
+    case 'v-fill':
       body = (
         <>
           {q.type === 'distance' && q.item.scene && (
@@ -226,6 +194,7 @@ export default function QuestionView(props: Props) {
       );
       break;
     case 'error':
+    case 'v-error':
       body = (
         <>
           <Context q={q} scope={scope} />
@@ -254,6 +223,18 @@ export default function QuestionView(props: Props) {
       break;
     case 'p-contrast':
       body = <ContrastQuestion q={q} scope={scope} result={result} onAnswer={onAnswer} />;
+      break;
+    case 'v-form':
+      body = <VerbFormQuestion q={q} result={result} onAnswer={onAnswer} />;
+      break;
+    case 'v-back':
+      body = <VerbBackQuestion q={q} result={result} onAnswer={onAnswer} />;
+      break;
+    case 'v-rule':
+      body = <VerbRuleQuestion q={q} result={result} onAnswer={onAnswer} />;
+      break;
+    case 'v-build':
+      body = <VerbBuildQuestion q={q} result={result} onAnswer={onAnswer} />;
       break;
     case 'transform':
       body = (

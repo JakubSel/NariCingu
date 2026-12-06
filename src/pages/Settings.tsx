@@ -27,10 +27,10 @@ export default function Settings() {
   const t = sk.settings;
 
   function exportProgress() {
-    // v5: + particle options in the exercise setup; v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
+    // v6: + verb options in the exercise setup; v5: + particle options in the exercise setup; v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
     const backup = {
       app: 'naricingu',
-      backup: 5,
+      backup: 6,
       progress: progressStore.get(),
       stories: storiesStore.get(),
       legacy: getLegacy(),
@@ -47,8 +47,8 @@ export default function Settings() {
   async function importProgress(file: File) {
     try {
       const data = JSON.parse(await file.text());
-      // backup v2–v5 { progress, stories, legacy?, exercises? } or v1, which is the progress object itself
-      const version = [2, 3, 4, 5].includes(data?.backup) ? (data.backup as number) : 1;
+      // backup v2–v6 { progress, stories, legacy?, exercises? } or v1, which is the progress object itself
+      const version = [2, 3, 4, 5, 6].includes(data?.backup) ? (data.backup as number) : 1;
       const wrapped = version >= 2;
       const progress = (wrapped ? data.progress : data) as Progress;
       if (progress?.v !== 1 || typeof progress.sounds !== 'object') throw new Error();
@@ -187,6 +187,13 @@ export default function Settings() {
             <span className="block text-xs text-slate-500">{t.unknownWordsHint}</span>
           </span>
           <input type="checkbox" checked={s.unknownWords} onChange={(e) => updateSettings({ unknownWords: e.target.checked })} className="h-5 w-5 shrink-0 accent-indigo-600" />
+        </label>
+        <label className="mt-4 flex cursor-pointer items-center justify-between gap-3">
+          <span>
+            <span className="block text-sm font-medium">{t.formalVerbs}</span>
+            <span className="block text-xs text-slate-500">{t.formalVerbsHint}</span>
+          </span>
+          <input type="checkbox" checked={s.formalVerbs} onChange={(e) => updateSettings({ formalVerbs: e.target.checked })} className="h-5 w-5 shrink-0 accent-indigo-600" />
         </label>
       </section>
 

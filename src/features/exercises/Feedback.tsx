@@ -15,6 +15,9 @@ import { sk } from '../../strings/sk';
 import { ClassNoteBox } from '../grammar/GrammarTopicPage';
 import SentenceBreakdown from '../grammar/SentenceBreakdown';
 import KoreanText from './KoreanText';
+import type { VerbData } from '../../lib/exercises/types';
+import { conjugate } from '../../lib/verbs';
+import { stepSk, verbSk } from '../../strings/verbs';
 
 const f = sk.exercises.feedback;
 
@@ -74,6 +77,8 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
         <p className="ko text-sm leading-relaxed text-slate-700 dark:text-slate-300">{q.item.why}</p>
       </div>
 
+      {q.item.verb && <VerbSteps verb={q.item.verb} />}
+
       {note && (
         <div className="mt-3">
           <ClassNoteBox note={note} compact />
@@ -89,5 +94,25 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
         </p>
       )}
     </section>
+  );
+}
+
+/** The conjugation step by step (먹다 → kmeň 먹 → ㅓ → 어요 → 먹어요), from the engine. */
+function VerbSteps({ verb }: { verb: VerbData }) {
+  const c = conjugate(verb.dictionary, verb.form);
+  return (
+    <div className="mt-3">
+      <div className="label mb-1">{verbSk.exercise.steps}</div>
+      <ol className="ko list-decimal space-y-0.5 pl-5 text-sm text-slate-700 dark:text-slate-300">
+        {c.steps.map((s, i) => (
+          <li key={i}>{stepSk(s)}</li>
+        ))}
+      </ol>
+      {c.unusual.length > 0 && (
+        <p className="mt-1 text-xs text-slate-500">
+          <span className="ko">{c.unusual.join(', ')}</span> – {verbSk.unusual(c.result)}
+        </p>
+      )}
+    </div>
   );
 }
