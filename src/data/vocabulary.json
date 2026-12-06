@@ -1419,6 +1419,244 @@
       "rules": [
         "voicing"
       ]
+    },
+    {
+      "id": "lesson-8:약국",
+      "lesson": 8,
+      "korean": "약국",
+      "meaning": "lekáreň",
+      "sourceMeaning": "lékárna",
+      "type": "noun",
+      "pronunciation": "jak-kkuk",
+      "rules": [
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-8:병원",
+      "lesson": 8,
+      "korean": "병원",
+      "meaning": "nemocnica",
+      "sourceMeaning": "nemocnice",
+      "type": "noun",
+      "pronunciation": "pjŏŋ-wŏn",
+      "rules": []
+    },
+    {
+      "id": "lesson-8:미용실",
+      "lesson": 8,
+      "korean": "미용실",
+      "meaning": "kaderníctvo",
+      "sourceMeaning": "kadeřnictví",
+      "type": "noun",
+      "pronunciation": "mi-joŋ-šil",
+      "rules": []
+    },
+    {
+      "id": "lesson-8:교실",
+      "lesson": 8,
+      "korean": "교실",
+      "meaning": "trieda, učebňa",
+      "sourceMeaning": "učebna, třída",
+      "type": "noun",
+      "pronunciation": "kjo-šil",
+      "rules": []
+    },
+    {
+      "id": "lesson-8:찻집",
+      "lesson": 8,
+      "korean": "찻집",
+      "meaning": "čajovňa",
+      "sourceMeaning": "čajovna",
+      "type": "noun",
+      "pronunciation": "čhat-ččip",
+      "rules": [
+        "final-seven",
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-8:시내",
+      "lesson": 8,
+      "korean": "시내",
+      "meaning": "centrum mesta",
+      "sourceMeaning": "centrum města",
+      "type": "noun",
+      "pronunciation": "ši-ne",
+      "rules": []
+    },
+    {
+      "id": "lesson-8:구경하다",
+      "lesson": 8,
+      "korean": "구경하다",
+      "meaning": "prezerať si, pozrieť si (mesto, obchody)",
+      "sourceMeaning": "prohlížet si",
+      "type": "verb",
+      "pronunciation": "ku-gjŏŋ-ha-da",
+      "pronunciationAlt": "ku-gjŏŋ-a-da",
+      "rules": [
+        "h-drop",
+        "voicing"
+      ],
+      "head": "구경하다"
+    },
+    {
+      "id": "lesson-8:쇼핑하다",
+      "lesson": 8,
+      "korean": "쇼핑하다",
+      "meaning": "nakupovať",
+      "sourceMeaning": "nakupovat",
+      "type": "verb",
+      "pronunciation": "šo-phiŋ-ha-da",
+      "pronunciationAlt": "šo-phiŋ-a-da",
+      "rules": [
+        "h-drop",
+        "voicing"
+      ],
+      "head": "쇼핑하다"
+    },
+    {
+      "id": "lesson-8:연극",
+      "lesson": 8,
+      "korean": "연극",
+      "meaning": "divadelná hra",
+      "sourceMeaning": "divadelní hra",
+      "type": "noun",
+      "pronunciation": "jŏn-gŭk",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-8:알다",
+      "lesson": 8,
+      "korean": "알다",
+      "meaning": "vedieť, poznať",
+      "sourceMeaning": "vědět, znát",
+      "type": "verb",
+      "pronunciation": "al-da",
+      "rules": [
+        "voicing"
+      ],
+      "head": "알다"
+    },
+    {
+      "id": "lesson-8:어머니",
+      "lesson": 8,
+      "korean": "어머니",
+      "meaning": "matka, mama",
+      "sourceMeaning": "matka",
+      "type": "noun",
+      "pronunciation": "ŏ-mŏ-ni",
+      "rules": []
+    },
+    {
+      "id": "lesson-8:아버지",
+      "lesson": 8,
+      "korean": "아버지",
+      "meaning": "otec",
+      "sourceMeaning": "otec",
+      "type": "noun",
+      "pronunciation": "a-bŏ-dži",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-8:잘 지내다",
+      "lesson": 8,
+      "korean": "잘 지내다",
+      "meaning": "mať sa dobre",
+      "sourceMeaning": "mít se dobře",
+      "type": "verb",
+      "pronunciation": "čal či-ne-da",
+      "rules": [
+        "voicing"
+      ],
+      "head": "지내다"
+    },
+    {
+      "id": "lesson-8:기숙사",
+      "lesson": 8,
+      "korean": "기숙사",
+      "meaning": "internát (vysokoškolský)",
+      "sourceMeaning": "vysokoškolská kolej",
+      "type": "noun",
+      "pronunciation": "ki-suk-ssa",
+      "rules": [
+        "tensing"
+      ]
+    },
+    {
+      "id": "lesson-8:매일",
+      "lesson": 8,
+      "korean": "매일",
+      "meaning": "každý deň",
+      "sourceMeaning": "každý den",
+      "type": "other",
+      "pronunciation": "me-il",
+      "rules": []
+    },
+    {
+      "id": "lesson-8:사랑하다",
+      "lesson": 8,
+      "korean": "사랑하다",
+      "meaning": "milovať, ľúbiť",
+      "sourceMeaning": "milovat",
+      "type": "verb",
+      "pronunciation": "sa-raŋ-ha-da",
+      "pronunciationAlt": "sa-raŋ-a-da",
+      "rules": [
+        "h-drop",
+        "voicing"
+      ],
+      "head": "사랑하다"
+    },
+    {
+      "id": "lesson-8:서점",
+      "lesson": 8,
+      "korean": "서점",
+      "meaning": "kníhkupectvo",
+      "sourceMeaning": "knihkupectví",
+      "type": "noun",
+      "pronunciation": "sŏ-džŏm",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-8:빵집",
+      "lesson": 8,
+      "korean": "빵집",
+      "meaning": "pekáreň",
+      "sourceMeaning": "pekárna",
+      "type": "noun",
+      "pronunciation": "ppaŋ-džip",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-8:화장실",
+      "lesson": 8,
+      "korean": "화장실",
+      "meaning": "toaleta, WC",
+      "sourceMeaning": "toaleta",
+      "type": "noun",
+      "pronunciation": "hwa-džaŋ-šil",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-8:음식",
+      "lesson": 8,
+      "korean": "음식",
+      "meaning": "jedlo",
+      "sourceMeaning": "jídlo",
+      "type": "noun",
+      "pronunciation": "ŭm-šik",
+      "rules": []
     }
   ]
 }

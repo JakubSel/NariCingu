@@ -2,10 +2,7 @@
   "_comment": "Words outside the course vocabulary, used only in exercise sentences. Never counted in vocabulary progress. Pronunciation comes from the engine.",
   "entries": [
     { "korean": "공원", "meaning": "park" },
-    { "korean": "병원", "meaning": "nemocnica" },
     { "korean": "학교", "meaning": "škola" },
-    { "korean": "교실", "meaning": "trieda (miestnosť)" },
-    { "korean": "화장실", "meaning": "toaleta" },
     { "korean": "친구", "meaning": "kamarát, kamarátka" },
     { "korean": "가방", "meaning": "taška, batoh" },
     { "korean": "책상", "meaning": "písací stôl" },
@@ -37,6 +34,12 @@
     { "korean": "지하철", "meaning": "metro" },
     { "korean": "택시", "meaning": "taxík" },
     { "korean": "선물", "meaning": "darček" },
-    { "korean": "질문", "meaning": "otázka" }
+    { "korean": "질문", "meaning": "otázka" },
+    { "korean": "위", "meaning": "hore; na, nad (위에)" },
+    { "korean": "아래", "meaning": "dole; pod (아래에)" },
+    { "korean": "밑", "meaning": "spodok; pod (밑에)" },
+    { "korean": "앞", "meaning": "predok; pred (앞에)" },
+    { "korean": "뒤", "meaning": "zadná strana; za (뒤에)" },
+    { "korean": "옆", "meaning": "bok; vedľa (옆에)" }
   ]
 }
