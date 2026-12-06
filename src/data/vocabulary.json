@@ -920,7 +920,8 @@
       "pronunciation": "ča-da",
       "rules": [
         "voicing"
-      ]
+      ],
+      "head": "자다"
     },
     {
       "id": "lesson-6:일하다",
@@ -934,7 +935,8 @@
       "rules": [
         "h-drop",
         "voicing"
-      ]
+      ],
+      "head": "일하다"
     },
     {
       "id": "lesson-6:옷을 사다",
@@ -947,7 +949,8 @@
       "rules": [
         "liaison",
         "voicing"
-      ]
+      ],
+      "head": "사다"
     },
     {
       "id": "lesson-6:영화를 보다",
@@ -961,7 +964,8 @@
       "rules": [
         "h-drop",
         "voicing"
-      ]
+      ],
+      "head": "보다"
     },
     {
       "id": "lesson-6:밥을 먹다",
@@ -975,7 +979,8 @@
         "liaison",
         "tensing",
         "voicing"
-      ]
+      ],
+      "head": "먹다"
     },
     {
       "id": "lesson-6:책을 읽다",
@@ -990,7 +995,8 @@
         "tensing",
         "voicing",
         "double-final"
-      ]
+      ],
+      "head": "읽다"
     },
     {
       "id": "lesson-6:은행원",
@@ -1071,7 +1077,8 @@
       "pronunciation": "koŋ-bu-ha-da",
       "rules": [
         "voicing"
-      ]
+      ],
+      "head": "공부하다"
     },
     {
       "id": "lesson-6:운동하다",
@@ -1085,7 +1092,8 @@
       "rules": [
         "h-drop",
         "voicing"
-      ]
+      ],
+      "head": "운동하다"
     },
     {
       "id": "lesson-6:친구를 만나다",
@@ -1097,7 +1105,8 @@
       "pronunciation": "čhin-gu-rŭl man-na-da",
       "rules": [
         "voicing"
-      ]
+      ],
+      "head": "만나다"
     },
     {
       "id": "lesson-6:태권도를 배우다",
@@ -1110,7 +1119,8 @@
       "rules": [
         "tensing",
         "voicing"
-      ]
+      ],
+      "head": "배우다"
     },
     {
       "id": "lesson-6:커피를 마시다",
@@ -1122,7 +1132,8 @@
       "pronunciation": "khŏ-phi-rŭl ma-ši-da",
       "rules": [
         "voicing"
-      ]
+      ],
+      "head": "마시다"
     },
     {
       "id": "lesson-6:숙제를 하다",
@@ -1135,7 +1146,8 @@
       "rules": [
         "tensing",
         "voicing"
-      ]
+      ],
+      "head": "하다"
     },
     {
       "id": "lesson-7:백화점",
@@ -1228,7 +1240,8 @@
       "pronunciation": "swi-da",
       "rules": [
         "voicing"
-      ]
+      ],
+      "head": "쉬다"
     },
     {
       "id": "lesson-7:노래방",
@@ -1264,7 +1277,8 @@
       "pronunciation": "a-rŭ-ba-i-thŭ-ha-da",
       "rules": [
         "voicing"
-      ]
+      ],
+      "head": "아르바이트하다"
     },
     {
       "id": "lesson-7:요리하다",
@@ -1276,7 +1290,8 @@
       "pronunciation": "jo-ri-ha-da",
       "rules": [
         "voicing"
-      ]
+      ],
+      "head": "요리하다"
     },
     {
       "id": "lesson-7:오늘",
@@ -1340,7 +1355,8 @@
       "pronunciation": "ka-rŭ-čhi-da",
       "rules": [
         "voicing"
-      ]
+      ],
+      "head": "가르치다"
     },
     {
       "id": "lesson-7:공항",

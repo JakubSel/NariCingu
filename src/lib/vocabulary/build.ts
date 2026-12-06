@@ -3,7 +3,10 @@
 
 import { pronounce, type Overrides, type RuleId } from '../pronunciation/engine.ts';
 
-export type WordType = 'noun' | 'verb' | 'country' | 'profession' | 'other';
+export type WordType = 'noun' | 'verb' | 'adjective' | 'country' | 'profession' | 'other';
+
+/** Types whose dictionary form ends in 다 and can be conjugated (src/lib/verbs). */
+export const CONJUGATED_TYPES: readonly WordType[] = ['verb', 'adjective'];
 
 export interface RawEntry {
   lesson: number;
@@ -26,6 +29,11 @@ export interface VocabEntry {
   pronunciation: string;
   pronunciationAlt?: string;
   rules: RuleId[];
+  /**
+   * Verbs and adjectives: the conjugated head in dictionary form, i.e. the last word of the entry
+   * (옷을 사다 → 사다, 잘 지내다 → 지내다, 공부하다 → 공부하다). Fed to the conjugation engine.
+   */
+  head?: string;
 }
 
 export interface SlovakEntry {
@@ -126,6 +134,14 @@ export function detectType(korean: string, sk?: SlovakEntry): WordType {
   return korean.endsWith('다') ? 'verb' : 'noun';
 }
 
+/** Conjugated head of a verb / adjective entry (last word, must end in 다). */
+export function verbHead(korean: string, type: WordType): { head?: string } {
+  if (!CONJUGATED_TYPES.includes(type)) return {};
+  const words = korean.split(' ');
+  const head = words[words.length - 1];
+  return head.endsWith('다') ? { head } : {};
+}
+
 export interface BuildResult {
   entries: VocabEntry[];
   /** Korean words without a Slovak translation. */
@@ -150,6 +166,7 @@ export function buildVocabulary(raw: RawEntry[], sk: SlovakTranslations, overrid
       pronunciation: p.pronunciation,
       ...(p.alt ? { pronunciationAlt: p.alt } : {}),
       rules: p.rules,
+      ...verbHead(r.korean, detectType(r.korean, t)),
     };
   });
   const used = new Set(raw.map((r) => r.korean));

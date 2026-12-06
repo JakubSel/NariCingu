@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildVocabulary, detectType, parseVocabularyText, vocabId } from './build.ts';
+import { buildVocabulary, detectType, parseVocabularyText, verbHead, vocabId } from './build.ts';
 
 // Fixture mimicking the quirks of the hand-made course list.
 const FIXTURE = `1
@@ -113,5 +113,13 @@ describe('buildVocabulary', () => {
     expect(detectType('의자')).toBe('noun');
     // 캐나다 ends in 다 but is a country – the Slovak file decides
     expect(r.entries.find((e) => e.korean === '캐나다')!.type).toBe('country');
+  });
+
+  it('marks the conjugated head of verbs, never of countries', () => {
+    expect(r.entries.find((e) => e.korean === '옷을 사다')!.head).toBe('사다');
+    expect(r.entries.find((e) => e.korean === '캐나다')!.head).toBeUndefined();
+    expect(verbHead('잘 지내다', 'verb')).toEqual({ head: '지내다' });
+    expect(verbHead('공부하다', 'verb')).toEqual({ head: '공부하다' });
+    expect(verbHead('스포츠 센터', 'noun')).toEqual({});
   });
 });
