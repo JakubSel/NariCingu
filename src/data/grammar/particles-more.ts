@@ -280,6 +280,7 @@ export const MORE_PARTICLE_TOPICS: GrammarTopic[] = [
       'Zámena začiatku a konca: „z domu do školy“ ✗ 집까지 학교에서 → ✓ 집에서 학교까지.',
       'Pri obyčajnom „idem do…“ stačí 에: 식당에 가요. 까지 zdôrazňuje, kam až.',
     ],
+    seeAlso: ['destination-e-gayo', 'place-eseo'],
     relatedRuleIds: ['voicing'],
   },
   {

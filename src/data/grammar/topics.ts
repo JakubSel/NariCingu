@@ -5,6 +5,7 @@
 import { sk } from '../../strings/sk';
 import { chapterById } from './chapters';
 import { PARTICLE_TOPICS } from './particles';
+import { LESSON8_TOPICS } from './lesson8';
 import { MORE_PARTICLE_TOPICS } from './particles-more';
 import { VERB_TOPICS } from './verbs';
 import type { GrammarTopic } from './types';
@@ -560,6 +561,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     relatedVocabularyIds: [...v(2, '어느', '나라', '사람'), ...v(3, '우산')],
     relatedRuleIds: ['liaison', 'nasalization', 'tensing'],
   },
+  ...LESSON8_TOPICS,
   // ---- chapter pages
   ...PARTICLE_TOPICS,
   ...MORE_PARTICLE_TOPICS,

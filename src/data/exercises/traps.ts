@@ -53,6 +53,10 @@ export const TRAP_IDS = [
   'boda-order',
   'ending-vocative',
   'vocative-polite',
+  'e-vs-eseo',
+  'an-position',
+  'an-hada-split',
+  'position-order',
 ] as const;
 
 export type TrapId = (typeof TRAP_IDS)[number];
@@ -122,6 +126,10 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
     T('boda-order', 'čo dostane 보다', 'particle-boda', '보다 dostane to, s čím porovnávaš (čo „prehráva“): 커피보다 차를 더 좋아해요 = Mám radšej čaj ako kávu.'),
     T('ending-vocative', '아 / 야 podľa 받침', 'particle-a-ya', 'Po samohláske 야 (민수야), po spoluhláske 아 (수잔아).'),
     T('vocative-polite', '아 / 야 nie pre učiteľa', 'particle-a-ya', '아 / 야 je len pre kamarátov a mladších. Učiteľa oslovíš 선생님, známeho menom so 씨 (미나 씨).'),
+    T('e-vs-eseo', '에 × 에서', 'place-eseo', 'Kde sa niečo robí → 에서: 도서관에서 공부해요. Kde niečo je (있어요) alebo kam ide (가요) → 에: 도서관에 있어요, 도서관에 가요.'),
+    T('an-position', '안 pred slovesom', 'negation-an', '안 stojí tesne pred slovesom: 안 먹어요. ✗ 먹어요 안.'),
+    T('an-hada-split', '공부 안 해요', 'negation-an', 'Pri slovesách podstatné meno + 하다 ide 안 medzi meno a 하다: 공부 안 해요, 운동 안 해요. ✗ 안 공부해요.'),
+    T('position-order', 'poradie pri 위, 앞, 옆…', 'position-nouns', 'Najprv vec, potom pozičné slovo, potom 에: 책상 위에 = na stole. Slovenské poradie (predložka pred menom) tu neplatí.'),
     T('word-order', 'slovosled', 'copula-ieyo', 'Sloveso stojí vždy na konci vety a každá častica hneď za slovom, ku ktorému patrí.'),
   ].map((t) => [t.id, t]),
 ) as Record<TrapId, Trap>;

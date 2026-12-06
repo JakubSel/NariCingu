@@ -30,14 +30,16 @@ export const PARTICLES_CHAPTER: Chapter = {
   id: 'castice',
   title: 'Častice',
   subtitle: 'Malé koncovky, ktoré povedia, kto čo robí: 은/는, 이/가 a 을/를.',
-  pages: ['particles-intro', 'object-eul-reul', 'topic-eun-neun', 'subject-i-ga', 'topic-or-subject', 'particle-contractions',
+  pages: ['particles-intro', 'object-eul-reul', 'topic-eun-neun', 'subject-i-ga', 'topic-or-subject', 'particle-contractions', 'place-eseo',
     'particle-ui', 'particle-do', 'particle-man', 'particle-euro', 'particle-with', 'particle-ege', 'particle-kkaji', 'particle-boda', 'particle-a-ya'],
   links: [
     { particle: '에', topicId: 'location-eodi-e' },
     { particle: '에서 왔어요, 에 살아요', topicId: 'introductions' },
     { particle: '하고, 와 / 과', topicId: 'hago-wa-gwa' },
+    { particle: '에 가요 (kam?)', topicId: 'destination-e-gayo' },
+    { particle: '위 / 아래 / 앞 / 뒤 / 옆 + 에', topicId: 'position-nouns' },
   ],
-  reserved: ['에서', '부터', '들'],
+  reserved: ['부터', '들'],
   helper: 'particles',
   glossary: {
     title: 'Slovníček pojmov',
@@ -59,7 +61,7 @@ export const VERBS_CHAPTER: Chapter = {
   id: 'slovesa',
   title: 'Slovesá',
   subtitle: 'Ako z 먹다 vznikne 먹어요 alebo 먹습니다: kmeň, koncovky a sťahovanie.',
-  pages: ['verbs-stem', 'present-ayo-eoyo', 'verbs-formal'],
+  pages: ['verbs-stem', 'present-ayo-eoyo', 'negation-an', 'verbs-formal'],
   links: [
     { particle: '이다 → 이에요 / 예요', topicId: 'copula-ieyo' },
     { particle: '있다 / 없다', topicId: 'itda-eopda' },
