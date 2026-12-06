@@ -76,7 +76,7 @@ export const PARTICLE_TOPICS: GrammarTopic[] = [
       ex('e3', '방 +에 침대 +가 있어요.', 'V izbe je posteľ.'),
       ex('e4', '우산 +이 없어요.', 'Nemám dáždnik.'),
       ex('e5', '제가 학생 +이에요.', 'Študentka som ja.', 'Odpoveď na „kto z vás?“.'),
-      ex('e6', '저 +는 의사 +가 아니에요.', 'Nie som lekár.', 'To, čím nie som, dostane 이 / 가.'),
+      ex('e6', '저 +는 의사 +가 아니에요.', 'Nie som lekár.', 'To, čím nie som, dostane 이 / 가 – rovnaký tvar ako podmet, ale je to doplnok („čím nie som“).'),
     ],
     commonMistakes: [
       'Zámena tvarov: ✗ 우산가 → ✓ 우산이, ✗ 의자이 → ✓ 의자가.',

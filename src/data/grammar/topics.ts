@@ -167,7 +167,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     pattern: 'A은/는 B이/가 아니에요 (아닙니다)',
     explanation: [
       'Zápor slovesa „byť“ sa netvorí z 이에요, ale samostatným slovesom 아니다 („nebyť“).',
-      'To, čím niekto alebo niečo nie je, dostane časticu podmetu: po spoluhláske 이, po samohláske 가.',
+      'To, čím niekto alebo niečo nie je, dostane 이 / 가: po spoluhláske 이, po samohláske 가. Tvar je rovnaký ako pri podmete, ale toto slovo nie je podmet – je to doplnok („čím nie je“).',
       'Neformálne povieš 아니에요, formálne 아닙니다, formálna otázka je 아닙니까?',
     ],
     formRules: [
@@ -198,7 +198,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     commonMistakes: [
       'Častá chyba v písaní: ✗ 아니예요 → ✓ 아니에요.',
       'Chýbajúca častica: ✗ 학생 아니에요 – v spisovnej reči patrí pred 아니에요 častica 이 / 가 (v hovorovej sa niekedy vynecháva).',
-      'Zámena 이/가 a 은/는: téma (kto) má 은/는, to, čím nie je, má 이/가 → 저는 의사가 아니에요.',
+      'Zámena 이/가 a 은/는: téma (o kom hovoríš) má 은/는, doplnok (čím nie je) má 이/가 → 저는 의사가 아니에요.',
       'Výslovnosť: 아닙니다 → a-nim-ni-da.',
     ],
     relatedVocabularyIds: [...v(4, '전화번호', '국적', '명함', '직업', '컴퓨터'), ...v(3, '공책'), ...v(1, '기자', '군인')],

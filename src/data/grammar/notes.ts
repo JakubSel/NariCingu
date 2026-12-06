@@ -30,7 +30,7 @@ export const CLASS_NOTES: ClassNote[] = [
         ['„toto“ samotné', '이것', '이거'],
         ['+ podmet 이', '이것이', '이게'],
         ['+ téma 은', '이것은', '이건 (= 이거는)'],
-        ['+ predmet 을 (neskôr)', '이것을', '이걸'],
+        ['+ predmet 을', '이것을', '이걸'],
       ],
     },
   },
