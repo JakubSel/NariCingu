@@ -381,6 +381,23 @@ const SPECS: HandSpec[] = [
     why: '누구 거예요? = Čie je to? (거 = 것)',
     noteId: 'possessive-geo',
   },
+
+  // negation-an (lesson 8)
+  { topicId: 'negation-an', n: 1, register: 'polite', sk: 'Neučím sa.', ko: '저 +는 공부 안 해요', end: '.', slots: [[2, '안 공부해요', 'an-hada-split', 3]], why: '공부하다 = 공부 + 하다 → 공부 안 해요.' },
+  { topicId: 'negation-an', n: 2, register: 'polite', sk: 'Michael neje mäso.', ko: '마이클_씨 +는 고기 +를 안 먹어요', end: '.', slots: [[4, '먹어요 안', 'an-position', 2]], why: '안 stojí tesne pred slovesom: 안 먹어요.' },
+  { topicId: 'negation-an', n: 3, register: 'polite', sk: 'Nemám peniaze.', ko: '돈 +이 없어요', end: '.', slots: [[2, '안 있어요', 'an-itda']], why: 'Zápor 있어요 je 없어요, nie 안 있어요.' },
+
+  // place-eseo (lesson 8)
+  { topicId: 'place-eseo', n: 1, register: 'polite', sk: 'Čítam knihu v knižnici.', ko: '저 +는 도서관 +에서 책 +을 읽어요', end: '.', slots: [[3, '+에', 'e-vs-eseo']], why: 'V knižnici niečo robíš → 도서관에서.' },
+  { topicId: 'place-eseo', n: 2, register: 'polite', sk: 'Kelly si prezerá centrum.', ko: '켈리 +는 시내 +에서 구경해요', end: '.', slots: [[3, '+에', 'e-vs-eseo']], why: 'V centre sa niečo deje → 시내에서.' },
+
+  // destination-e-gayo (lesson 8)
+  { topicId: 'destination-e-gayo', n: 1, register: 'polite', sk: 'Idem do lekárne.', ko: '저 +는 약국 +에 가요', end: '.', slots: [[3, '+에서', 'e-vs-eseo', 1, '약국에서 가요 by znamenalo „idem z lekárne“.']], why: 'Kam? → 에: 약국에 가요.' },
+  { topicId: 'destination-e-gayo', n: 2, register: 'polite', sk: 'Idem do pekárne.', ko: '빵집 +에 가요', end: '.', context: ['Otázka:', '어디 +에 가요', '?'], slots: [[1, '+에서', 'e-vs-eseo'], [2, '갑니다', 'register-mismatch']], why: 'Kam? → 빵집에 가요, v rovnakom registri ako otázka.' },
+
+  // position-nouns (lesson 8)
+  { topicId: 'position-nouns', n: 1, register: 'polite', sk: 'Taška je na stoličke.', ko: '가방 +이 의자 위 +에 있어요', end: '.', slots: [[2, '위 의자', 'position-order', 2]], why: 'Najprv vec (의자), potom pozícia (위), potom 에.' },
+  { topicId: 'position-nouns', n: 2, register: 'polite', sk: 'Banka je vedľa pošty.', ko: '은행 +은 우체국 옆 +에 있어요', end: '.', slots: [[4, '+에서', 'location-e']], why: 'Pri 있어요 stojí 에: 우체국 옆에 있어요.' },
 ];
 
 export const HAND_ITEMS = SPECS.map(handItem);

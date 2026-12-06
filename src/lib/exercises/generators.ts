@@ -9,7 +9,12 @@ import {
   DRINKS,
   JOB_SK,
   LOCATIVE_SK,
+  ACTIVITIES_AT,
+  DIRECTIVE_SK,
   PLURAL_SK,
+  POSITION_NOUNS,
+  positionSk,
+  type Position,
   skAccusative,
   skNoun,
   VERB_SK,
@@ -855,6 +860,144 @@ const objectParticle: TemplateDef = {
   },
 };
 
+// ---- lesson 8: 안 negation, 에서, 에 가요, position words
+
+/** 하다 verbs whose first part is a noun of its own: the negation splits them (공부 안 해요). */
+const HADA_NOUNS = new Set(['공부', '운동', '일', '요리', '쇼핑', '구경', '아르바이트']);
+
+const conjugated = (dict: string, reg: Register) => (reg === 'polite' ? politePresent(dict) : formalPresent(dict));
+
+/** Slovak negation of a VERB_SK phrase: "číta knihu" → "nečíta knihu", "si prezerá okolie" → "si neprezerá okolie". */
+export function negateSk(phrase: string): string {
+  const words = phrase.split(' ');
+  const i = words[0] === 'si' || words[0] === 'sa' ? 1 : 0;
+  words[i] = `ne${words[i]}`;
+  return words.join(' ');
+}
+
+/** Pushes the object noun of a course verb phrase (밥을 먹다 → 밥을); returns the dictionary form of the verb. */
+function pushPhraseObject(b: SB, phrase: string): string {
+  const parts = phrase.split(' ');
+  if (parts.length === 2) {
+    const noun = parts[0].slice(0, -1);
+    const l = lexByKorean(noun);
+    b.withParticle(w(noun, l && !l.extra ? l.ref : undefined), 'object');
+  }
+  return parts[parts.length - 1];
+}
+
+/** "저는 고기를 안 먹어요." / "저는 공부 안 해요." */
+const negationAn: TemplateDef = {
+  name: 'an',
+  registers: BOTH,
+  make: (ctx, reg) => {
+    const pk = new Picker(ctx);
+    const s = subject(pk);
+    const v = pk.word('verb', (l) => !!VERB_SK[l.korean]);
+    if (!s || !v) return null;
+    const b = new SB();
+    b.push(s.seg, j(particle(s.seg.t, 'topic')));
+    const dict = pushPhraseObject(b, v.korean);
+    const noun = /^(.+)하다$/.exec(dict)?.[1];
+    let why: string;
+    if (noun && v.korean === dict && HADA_NOUNS.has(noun)) {
+      const hae = conjugated('하다', reg);
+      const at = b.push(w(noun), w('안'), w(hae, v.ref));
+      b.slot(at, [{ segs: [w('안'), w(conjugated(dict, reg), v.ref)], trap: 'an-hada-split' }], 3);
+      why = `${dict} = ${noun} + 하다 → 안 ide medzi ne: ${noun} 안 ${hae}.`;
+    } else {
+      const form = conjugated(dict, reg);
+      const at = b.push(w('안'), w(form, v.ref));
+      b.slot(at, [{ segs: [w(form, v.ref), w('안')], trap: 'an-position' }], 2);
+      why = `Zápor: 안 tesne pred slovesom → 안 ${form}.`;
+    }
+    return sentenceItem({ topicId: 'negation-an', template: 'an', register: reg, why }, `${s.p.sk} ${negateSk(VERB_SK[v.korean])}.`, b.done('.'));
+  },
+};
+
+/** "미나는 도서관에서 책을 읽어요." */
+const placeEseo: TemplateDef = {
+  name: 'eseo',
+  registers: BOTH,
+  make: (ctx, reg) => {
+    const pk = new Picker(ctx);
+    const inScope = (phrase: string) => {
+      const l = lexByKorean(phrase);
+      return !!l && !l.extra && ctx.scope.has(l.lesson as number) && !!VERB_SK[phrase];
+    };
+    const place = pk.word('place', (l) => !!LOCATIVE_SK[l.korean] && (ACTIVITIES_AT[l.korean] ?? []).some(inScope));
+    const s = subject(pk);
+    if (!place || !s) return null;
+    const v = lexByKorean(pk.oneOf(ACTIVITIES_AT[place.korean].filter(inScope)))!;
+    const b = new SB();
+    b.push(s.seg, j(particle(s.seg.t, 'topic')));
+    b.push(lexSeg(place));
+    const at = b.push(j('에서'));
+    b.slot(at, [{ segs: [j('에')], trap: 'e-vs-eseo' }]);
+    const dict = pushPhraseObject(b, v.korean);
+    b.push(w(conjugated(dict, reg), v.ref));
+    return sentenceItem(
+      { topicId: 'place-eseo', template: 'eseo', register: reg, why: `Na mieste sa niečo robí → ${place.korean}에서.` },
+      `${s.p.sk} ${VERB_SK[v.korean]} ${LOCATIVE_SK[place.korean]}.`,
+      b.done('.'),
+    );
+  },
+};
+
+/** "미나는 약국에 가요." */
+const destination: TemplateDef = {
+  name: 'destination',
+  registers: BOTH,
+  make: (ctx, reg) => {
+    const pk = new Picker(ctx);
+    const place = pk.word('place', (l) => !!DIRECTIVE_SK[l.korean]);
+    const s = subject(pk);
+    if (!place || !s) return null;
+    const come = pk.chance(0.25);
+    const b = new SB();
+    b.push(s.seg, j(particle(s.seg.t, 'topic')));
+    b.push(lexSeg(place));
+    const at = b.push(j('에'));
+    b.slot(at, [{ segs: [j('에서')], trap: 'e-vs-eseo', note: `${place.korean}에서 ${come ? '와요' : '가요'} by znamenalo „${come ? 'prichádza' : 'ide'} z…“.` }]);
+    b.push(w(conjugated(come ? '오다' : '가다', reg)));
+    return sentenceItem(
+      { topicId: 'destination-e-gayo', template: 'destination', register: reg, why: `Kam? → ${place.korean}에 ${come ? '와요' : '가요'}.` },
+      `${s.p.sk} ${come ? 'príde' : 'ide'} ${DIRECTIVE_SK[place.korean]}.`,
+      b.done('.'),
+    );
+  },
+};
+
+/** "가방이 책상 위에 있어요." / "은행은 우체국 옆에 있어요." */
+const position: TemplateDef = {
+  name: 'position',
+  registers: BOTH,
+  make: (ctx, reg) => {
+    const pk = new Picker(ctx);
+    const ref = pk.word(null, (l) => !!POSITION_NOUNS[l.korean]);
+    if (!ref) return null;
+    const building = !!POSITION_NOUNS[ref.korean].building;
+    const head = building ? pk.word('place', (l) => !!POSITION_NOUNS[l.korean]?.building, { allowExtra: false }) : pk.word('thing');
+    if (!head) return null;
+    const pos = pk.oneOf<Position>(building ? ['앞', '뒤', '옆'] : ['위', '아래', '밑', '앞', '뒤', '옆']);
+    const verb = existence(true, reg);
+    const b = new SB();
+    b.withParticle(lexSeg(head), 'subject');
+    // the position word is the taught element: no extra-word ref, so its slot is kept
+    const at = b.push(lexSeg(ref), w(pos));
+    b.slot(at, [{ segs: [w(pos), lexSeg(ref)], trap: 'position-order' }], 2);
+    const e = b.push(j('에'));
+    b.slot(e, [{ segs: [j('에서')], trap: 'location-e' }]);
+    b.push(w(verb));
+    const where = positionSk(pos, ref.korean);
+    return sentenceItem(
+      { topicId: 'position-nouns', template: 'position', register: reg, why: `${ref.korean} ${pos}에 = ${where}: najprv vec, potom pozičné slovo, potom 에.` },
+      `${capitalize(nom(head))} ${isVerb(head)} ${where}.`,
+      b.done('.', [[lexSeg(ref), w(pos), j('에'), lexSeg(head), j(particle(head.korean, 'subject')), w(verb)]]),
+    );
+  },
+};
+
 // ---- demonstratives (scene items)
 
 const DEM_SK: Record<Distance, string> = { near: 'toto', listener: 'to', far: 'tamto' };
@@ -1013,11 +1156,15 @@ export const TOPIC_TEMPLATES: Record<string, TemplateDef[]> = {
   'object-eul-reul': [objectParticle],
   demonstratives: [demonstrativeScene],
   'question-words': [questionWords],
+  'negation-an': [negationAn],
+  'place-eseo': [placeEseo],
+  'destination-e-gayo': [destination],
+  'position-nouns': [position],
 };
 
 /** Up to `count` distinct generated items for a topic (both registers where the template supports them). */
 /** Topics that drill verb conjugation: their formal items need the "Formálne tvary slovies" setting. */
-export const VERB_DRILL_TOPICS = new Set(['present-ayo-eoyo']);
+export const VERB_DRILL_TOPICS = new Set(['present-ayo-eoyo', 'negation-an', 'place-eseo', 'destination-e-gayo']);
 
 export const registerAllowed = (topicId: string, register: Register, ctx: Pick<GenContext, 'formalVerbs'>) =>
   register === 'polite' || ctx.formalVerbs || !VERB_DRILL_TOPICS.has(topicId);
