@@ -64,6 +64,27 @@ export const PARTICLE_SPECS: ParticleSpec[] = [
   { slug: 'sit-first', topicId: 'topic-or-subject', min: 5, situation: 'Opisuješ izbu. O stoličke ešte nebola reč.', sk: 'V izbe je stolička.', ko: '방 +에 의자 +가 있어요', end: '.', gap: 3, slots: [[3, '+는', 'topic-vs-subject', 1, 'Stolička je tu nová informácia.']], why: 'Prvá zmienka → 이/가.' },
   { slug: 'sit-contrast', topicId: 'topic-or-subject', min: 5, situation: 'Porovnávaš dve veci: dáždnik máš, ale hodinky nie. Povedz to ako protiklad.', sk: 'Dáždnik mám. Hodinky nemám.', ko: '우산 +은 있어요. 시계 +는 없어요', end: '.', gap: 4, slots: [[4, '+가', 'contrast-nuance', 1, 'V protiklade majú obe veci 은/는.']], why: 'Dve veci v protiklade → 은/는 pri oboch: 우산은 있어요. 시계는 없어요.' },
   { slug: 'sit-not', topicId: 'subject-i-ga', min: 4, situation: 'Neutrálne povedz, čím Kelly nie je.', sk: 'Kelly nie je novinárka.', ko: '켈리 +는 기자 +가 아니에요', end: '.', gap: 3, why: 'Pred 아니에요 stojí 이/가.' },
+
+  // particles from the class notes (Častice chapter pages)
+  { slug: 'ui-camera', topicId: 'particle-ui', min: 4, sk: 'Je to Michaelov fotoaparát.', ko: '마이클_씨 +의 카메라 +예요', end: '.', slots: [[0, '카메라 +의 마이클_씨', 'ui-order', 3]], why: 'Majiteľ (마이클 씨) je prvý a dostane 의, vec ide za ním.' },
+  { slug: 'ui-teacher-book', topicId: 'particle-ui', min: 4, sk: 'Toto je učiteľova kniha.', ko: '이것 +은 선생님 +의 책 +이에요', end: '.', slots: [[2, '책 +의 선생님', 'ui-order', 3]], why: 'Najprv majiteľ s 의, potom vec: 선생님의 책.' },
+  { slug: 'do-me-student', topicId: 'particle-do', min: 2, sk: 'Aj ja som študent.', ko: '저 +도 학생 +이에요', end: '.', slots: [[1, '+는도', 'do-man-replace']], why: '도 nahradí 는: 저는 → 저도.' },
+  { slug: 'do-coffee', topicId: 'particle-do', min: 7, sk: 'Pijem aj kávu.', ko: '저 +는 커피 +도 마셔요', end: '.', slots: [[3, '+를도', 'do-man-replace']], why: '도 nahradí 를: 커피를 → 커피도.' },
+  { slug: 'man-coffee', topicId: 'particle-man', min: 7, sk: 'Pijem len kávu.', ko: '저 +는 커피 +만 마셔요', end: '.', slots: [[3, '+를만', 'do-man-replace']], why: '만 nahradí 를: 커피를 → 커피만.' },
+  { slug: 'euro-subway', topicId: 'particle-euro', min: 7, sk: 'Do práce chodím metrom.', ko: '지하철 +로 회사 +에 가요', end: '.', slots: [[1, '+으로', 'euro-rieul']], why: '지하철 končí na ㄹ → len 로.' },
+  { slug: 'euro-camera', topicId: 'particle-euro', min: 7, sk: 'Fotím fotoaparátom.', ko: '카메라 +로 사진 +을 찍어요', end: '.', slots: [[1, '+으로', 'ending-euro']], why: '카메라 končí na samohlásku → 로.' },
+  { slug: 'euro-pen', topicId: 'particle-euro', min: 7, sk: 'Domácu úlohu píšem perom.', ko: '볼펜 +으로 숙제 +를 해요', end: '.', slots: [[1, '+로', 'ending-euro']], why: '볼펜 končí na ㄴ → 으로.' },
+  { slug: 'with-friend', topicId: 'particle-with', min: 7, sk: 'Pozerám film so spolubývajúcim.', ko: '룸메이트 +하고 영화 +를 봐요', end: '.', slots: [[1, '+로', 'company-vs-means']], why: 'S kým? → 하고. (으)로 by znamenalo „čím“.' },
+  { slug: 'with-michael', topicId: 'particle-with', min: 7, sk: 'S Michaelom sa učím taekwondo.', ko: '마이클 +이랑 태권도 +를 배워요', end: '.', slots: [[1, '+랑', 'ending-and']], why: '마이클 končí na ㄹ, teda na spoluhlásku → 이랑.' },
+  { slug: 'with-teacher', topicId: 'particle-with', min: 7, sk: 'Učím sa kórejčinu s učiteľom.', ko: '선생님 +과 한국어 +를 공부해요', end: '.', slots: [[1, '+와', 'ending-and']], why: '선생님 končí na spoluhlásku → 과.' },
+  { slug: 'ege-friend-photo', topicId: 'particle-ege', min: 7, sk: 'Posielam spolubývajúcemu fotku.', ko: '룸메이트 +한테 사진 +을 보내요', end: '.', slots: [[1, '+에', 'ege-vs-e']], why: 'Komu? Spolubývajúci je osoba → 한테.' },
+  { slug: 'ege-company', topicId: 'particle-ege', min: 7, sk: 'Volám do firmy.', ko: '회사 +에 전화해요', end: '.', slots: [[1, '+에게', 'ege-vs-e']], why: 'Firma nie je osoba → 에.' },
+  { slug: 'sit-kke-teacher', topicId: 'particle-ege', min: 7, situation: 'Chceš sa opýtať pána učiteľa. Povedz to úctivo.', sk: 'Opýtam sa pána učiteľa.', ko: '선생님 +께 물어봐요', end: '.', gap: 1, slots: [[1, '+한테', 'kke-honorific', 1, '선생님한테 je gramaticky správne, ale učiteľovi patrí úctivé 께.']], why: 'Učiteľovi prejavuješ úctu → 께.' },
+  { slug: 'kkaji-home-school', topicId: 'particle-kkaji', min: 7, sk: 'Z domu do práce chodím autobusom.', ko: '집 +에서 회사 +까지 버스 +로 가요', end: '.', slots: [[1, '+까지', 'kkaji-from-to'], [3, '+에서', 'kkaji-from-to']], why: 'Začiatok (z domu) má 에서, koniec (do práce) 까지.' },
+  { slug: 'boda-tea', topicId: 'particle-boda', min: 7, sk: 'Mám radšej čaj ako kávu.', ko: '저 +는 커피 +보다 차 +를 더 좋아해요', end: '.', slots: [[2, '차 +보다 커피 +를', 'boda-order', 4]], why: '보다 dostane to, čo prehráva: káva → 커피보다.' },
+  { slug: 'sit-vocative-susan', topicId: 'particle-a-ya', min: 5, situation: 'Voláš na kamarátku Susan.', sk: 'Susan!', ko: '수잔 +아', end: '', gap: 1, slots: [[1, '+야', 'ending-vocative']], why: '수잔 končí na spoluhlásku → 아.' },
+  { slug: 'sit-vocative-teacher', topicId: 'particle-a-ya', min: 5, situation: 'Na chodbe voláš na pána učiteľa.', sk: 'Pán učiteľ!', ko: '선생님', end: '', gap: 0, slots: [[0, '선생님아', 'vocative-polite']], why: 'Učiteľa oslovíš len 선생님 – 아 / 야 je pre kamarátov a mladších.' },
+  { slug: 'sit-vocative-minsu', topicId: 'particle-a-ya', min: 5, situation: 'Voláš na kamaráta Minsua.', sk: 'Minsu!', ko: '민수 +야', end: '', gap: 1, slots: [[1, '+아', 'ending-vocative']], why: '민수 končí na samohlásku → 야.' },
 ];
 
 export const CONTRAST_SPECS: ContrastSpec[] = [

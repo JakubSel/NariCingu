@@ -32,6 +32,11 @@
     { "korean": "주다", "meaning": "dať" },
     { "korean": "두다", "meaning": "položiť, nechať" },
     { "korean": "꾸다", "meaning": "snívať (꿈을 꾸다)" },
-    { "korean": "기다리다", "meaning": "čakať" }
+    { "korean": "기다리다", "meaning": "čakať" },
+    { "korean": "버스", "meaning": "autobus" },
+    { "korean": "지하철", "meaning": "metro" },
+    { "korean": "택시", "meaning": "taxík" },
+    { "korean": "선물", "meaning": "darček" },
+    { "korean": "질문", "meaning": "otázka" }
   ]
 }

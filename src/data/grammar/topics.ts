@@ -5,6 +5,7 @@
 import { sk } from '../../strings/sk';
 import { chapterById } from './chapters';
 import { PARTICLE_TOPICS } from './particles';
+import { MORE_PARTICLE_TOPICS } from './particles-more';
 import { VERB_TOPICS } from './verbs';
 import type { GrammarTopic } from './types';
 
@@ -561,6 +562,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   },
   // ---- chapter pages
   ...PARTICLE_TOPICS,
+  ...MORE_PARTICLE_TOPICS,
   ...VERB_TOPICS,
 ];
 

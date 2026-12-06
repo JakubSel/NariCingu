@@ -35,7 +35,7 @@ describe('particle items', () => {
     for (const i of ITEMS) {
       const topic = grammarTopic(i.topicId);
       expect(topic?.chapter && chapterById(topic.chapter), i.id).toBeTruthy();
-      expect(i.particle!.roles.length, i.id).toBeGreaterThan(0);
+      expect(i.particle!.roles.length + i.particle!.trapIds.length, i.id).toBeGreaterThan(0);
       for (const t of i.particle!.trapIds) expect(TRAP_IDS, i.id).toContain(t);
       expect(particleTypes(i).length, i.id).toBeGreaterThan(0);
     }
@@ -45,7 +45,8 @@ describe('particle items', () => {
   it('every type and every new trap is covered', () => {
     expect(new Set(ITEMS.flatMap(particleTypes))).toEqual(new Set(PARTICLE_TYPES));
     const traps = new Set(ITEMS.flatMap((i) => i.particle!.trapIds));
-    for (const t of ['particle-role-object', 'slovak-accusative-with-iss', 'question-word-topic', 'contraction-nuga', 'je-subject', 'double-particle', 'topic-vs-subject', 'topic-vs-subject-answer', 'contrast-nuance', 'ending-topic', 'ending-subject', 'ending-object'])
+    for (const t of ['particle-role-object', 'slovak-accusative-with-iss', 'question-word-topic', 'contraction-nuga', 'je-subject', 'double-particle', 'topic-vs-subject', 'topic-vs-subject-answer', 'contrast-nuance', 'ending-topic', 'ending-subject', 'ending-object',
+      'ui-order', 'do-man-replace', 'ending-euro', 'euro-rieul', 'company-vs-means', 'ending-and', 'ege-vs-e', 'kke-honorific', 'kkaji-from-to', 'boda-order', 'ending-vocative', 'vocative-polite'])
       expect(traps.has(t as never), t).toBe(true);
   });
 
@@ -73,7 +74,9 @@ describe('particle items', () => {
   it('have at most one unknown word, none when switched off; the tested noun is never unknown', () => {
     for (const i of SENTENCES) {
       expect(i.sentence.segs.filter((s) => s.ref?.startsWith('x:')).length, i.id).toBeLessThanOrEqual(1);
-      for (const sl of i.sentence.slots) if (i.sentence.segs[sl.at].join) expect(i.sentence.segs[sl.at - 1].ref?.startsWith('x:') ?? false, i.id).toBe(false);
+      // Exception: no course noun ends in ㄹ and works as a means, so the 로-after-ㄹ item uses 지하철.
+      for (const sl of i.sentence.slots)
+        if (i.sentence.segs[sl.at].join && !sl.alts.some((a) => a.trap === 'euro-rieul')) expect(i.sentence.segs[sl.at - 1].ref?.startsWith('x:') ?? false, i.id).toBe(false);
     }
     for (const i of pool('textbook', 'off', ALL, false))
       for (const s of i.kind === 'contrast' ? i.pair.flatMap((p) => p.segs) : [...i.sentence.segs, ...(i.context?.segs ?? [])]) expect(s.ref?.startsWith('x:') ?? false, i.id).toBe(false);

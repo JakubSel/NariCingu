@@ -5,5 +5,7 @@
   "솜이불": { "respell": "솜니불", "rules": ["n-insertion"] },
   "거예요": { "respell": "꺼예요", "rules": ["tensing"] },
   "거입니다": { "respell": "꺼입니다", "rules": ["tensing"] },
-  "거입니까": { "respell": "꺼입니까", "rules": ["tensing"] }
+  "거입니까": { "respell": "꺼입니까", "rules": ["tensing"] },
+  "선생님의": { "respell": "선생니메", "rules": ["liaison", "ui-vowel"] },
+  "씨의": { "respell": "씨에", "rules": ["ui-vowel"] }
 }

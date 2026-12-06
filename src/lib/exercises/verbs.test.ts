@@ -49,8 +49,12 @@ describe('verb pool', () => {
 
   it('keeps irregular or untaught conjugations out (알다 has no formal items)', () => {
     const items = verbItems(pool({ formal: true }));
-    expect(items.some((i) => i.verb.dictionary === '알다' && i.verb.form === 'polite')).toBe(true);
-    expect(items.some((i) => i.verb.dictionary === '알다' && i.verb.form !== 'polite')).toBe(false);
+    expect(conjugate('알다', 'formal').taught).toBe(false);
+    // 알다 is course vocabulary from lesson 8 on.
+    if (items.some((i) => i.verb.dictionary === '알다')) {
+      expect(items.some((i) => i.verb.dictionary === '알다' && i.verb.form === 'polite')).toBe(true);
+      expect(items.some((i) => i.verb.dictionary === '알다' && i.verb.form !== 'polite')).toBe(false);
+    }
     for (const i of items) expect(conjugate(i.verb.dictionary, i.verb.form).taught, i.id).toBe(true);
   });
 

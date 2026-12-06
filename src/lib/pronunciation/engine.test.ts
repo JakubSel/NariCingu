@@ -120,6 +120,11 @@ describe('pronounce – reported rules', () => {
 });
 
 describe('pronounce – other behaviour', () => {
+  it('reads the possessive particle 의 as e in the overridden phrases', () => {
+    expect(p('선생님의 책').pronunciation).toBe('sŏn-seŋ-ni-me čhek');
+    expect(p('미나 씨의 가방').pronunciation).toMatch(/šši-e /);
+  });
+
   it('returns the pronounced Hangul form', () => {
     expect(p('한국말').hangul).toBe('한궁말');
     expect(p('학생').hangul).toBe('학쌩');

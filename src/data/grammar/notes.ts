@@ -82,6 +82,29 @@ export const CLASS_NOTES: ClassNote[] = [
       'V cvičeniach ho zapneš v Nastaveniach: „Formálne tvary slovies“.',
     ],
   },
+  {
+    id: 'particles-cases',
+    topicId: 'particles-intro',
+    lesson: null,
+    title: 'Častice a slovenské pády',
+    body: [
+      'Pády sú len hrubá pomôcka: kórejské častice nekopírujú slovenské pády a jedna slovenská otázka môže mať v kórejčine dve rôzne častice.',
+      '이 / 가 zodpovedá 1. pádu len približne – často je podmet označený témou 은 / 는. Pri 있어요 je vec podmet, hoci v slovenčine povieš 4. pád („mám dáždnik“).',
+      'Častice pre „s kým?“ a „čím?“ sa líšia, hoci v slovenčine je to v oboch prípadoch 6. pád.',
+      'Častice sa často menia podľa toho, či slovo končí na samohlásku alebo na spoluhlásku (받침): 이 / 가, 을 / 를, 은 / 는, 와 / 과, (으)로, 아 / 야.',
+    ],
+    table: {
+      headers: ['Slovenský pád', 'Otázka', 'Kórejsky (približne)'],
+      rows: [
+        ['1. nominatív', 'kto? čo?', '이 / 가 (podmet), často 은 / 는 (téma)'],
+        ['2. genitív', 'koho? čoho? čí?', '의 (privlastnenie): 선생님의 책'],
+        ['3. datív', 'komu? čomu?', '에게 / 한테, úctivo 께'],
+        ['4. akuzatív', 'koho? čo?', '을 / 를 (predmet)'],
+        ['5. lokál', 'kde?', '에 (pri 있어요), 에서 (kde sa niečo robí)'],
+        ['6. inštrumentál', 's kým? čím?', 's kým: 하고 / (이)랑 / 와·과; čím: (으)로'],
+      ],
+    },
+  },
 ];
 
 export const notesForTopic = (topicId: string) => CLASS_NOTES.filter((n) => n.topicId === topicId);

@@ -30,13 +30,14 @@ export const PARTICLES_CHAPTER: Chapter = {
   id: 'castice',
   title: 'Častice',
   subtitle: 'Malé koncovky, ktoré povedia, kto čo robí: 은/는, 이/가 a 을/를.',
-  pages: ['particles-intro', 'object-eul-reul', 'topic-eun-neun', 'subject-i-ga', 'topic-or-subject', 'particle-contractions'],
+  pages: ['particles-intro', 'object-eul-reul', 'topic-eun-neun', 'subject-i-ga', 'topic-or-subject', 'particle-contractions',
+    'particle-ui', 'particle-do', 'particle-man', 'particle-euro', 'particle-with', 'particle-ege', 'particle-kkaji', 'particle-boda', 'particle-a-ya'],
   links: [
     { particle: '에', topicId: 'location-eodi-e' },
     { particle: '에서 왔어요, 에 살아요', topicId: 'introductions' },
     { particle: '하고, 와 / 과', topicId: 'hago-wa-gwa' },
   ],
-  reserved: ['에서', '도', '의', '부터', '까지', '만', '들', '에게 / 한테', '(으)로'],
+  reserved: ['에서', '부터', '들'],
   helper: 'particles',
   glossary: {
     title: 'Slovníček pojmov',

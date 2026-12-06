@@ -9,6 +9,9 @@ import { parseSegs, render } from '../lib/exercises/segments';
 import { breakdown } from '../lib/grammar/breakdown';
 import { RULE_SECTIONS } from './pronunciation-rules';
 import vocabulary from './vocabulary.json';
+import { NAME_SETS } from './exercises/names';
+
+const NAMES = NAME_SETS.textbook.map((p) => p.name);
 
 const vocabIds = new Set(vocabulary.entries.map((e) => e.id));
 
@@ -59,14 +62,16 @@ describe('chapters', () => {
   });
 
   it('every noun of a chapter example is a known word, a name or a pronoun', () => {
-    const known = /^(저|이것|무엇|뭐|.+ 씨|미나|마이클)$/;
+    const known = new RegExp(`^(저|제|이것|무엇|뭐|.+ 씨|${NAMES.join('|')})$`);
+    const unknown: string[] = [];
     for (const t of inChapter)
       for (const e of allExamples(t)) {
         const segs = withRefs(parseSegs(e.parts!));
         segs.forEach((s, i) => {
-          if (!s.join && segs[i + 1]?.join) expect(!!s.ref || known.test(s.t), `${t.id} ${e.id}: ${s.t}`).toBe(true);
+          if (!s.join && segs[i + 1]?.join && !s.ref && !known.test(s.t)) unknown.push(`${t.id} ${e.id}: ${s.t}`);
         });
       }
+    expect(unknown).toEqual([]);
   });
 });
 
