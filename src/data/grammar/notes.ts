@@ -72,6 +72,16 @@ export const CLASS_NOTES: ClassNote[] = [
       'Samotné -고 (bez 하) spája slovesá: 사진을 찍고 … („odfotím a …“). Medzi dve podstatné mená patrí 하고, nie -고.',
     ],
   },
+  {
+    id: 'verbs-formal',
+    topicId: 'verbs-formal',
+    lesson: null,
+    title: 'Formálne tvary slovies',
+    body: [
+      'Na hodine sme formálny štýl používali pri 입니다 a 있습니다 / 없습니다. Pri ostatných slovesách je to doplnok – tvorí sa však rovnako.',
+      'V cvičeniach ho zapneš v Nastaveniach: „Formálne tvary slovies“.',
+    ],
+  },
 ];
 
 export const notesForTopic = (topicId: string) => CLASS_NOTES.filter((n) => n.topicId === topicId);

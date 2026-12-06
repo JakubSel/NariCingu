@@ -5,6 +5,7 @@
 import { sk } from '../../strings/sk';
 import { chapterById } from './chapters';
 import { PARTICLE_TOPICS } from './particles';
+import { VERB_TOPICS } from './verbs';
 import type { GrammarTopic } from './types';
 
 const v = (lesson: number, ...words: string[]) => words.map((w) => `lesson-${lesson}:${w}`);
@@ -372,6 +373,8 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   },
   {
     id: 'present-ayo-eoyo',
+    chapter: 'slovesa',
+    seeAlso: ['verbs-stem', 'verbs-formal'],
     lesson: 7,
     title: 'Prítomný čas: 아요 / 어요 / 해요',
     pattern: 'kmeň slovesa + 아요 / 어요 / 해요',
@@ -381,6 +384,15 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
       'Ak kmeň končí na samohlásku, tvar sa stiahne: 가 + 아요 → 가요, 보 + 아요 → 봐요, 마시 + 어요 → 마셔요.',
     ],
     formRules: [
+      {
+        caption: 'Rozhodovanie krok za krokom',
+        headers: ['Krok', 'Otázka', 'Áno', 'Nie'],
+        rows: [
+          ['1', 'Končí kmeň na 하?', '해요 (하 + 여요) – hotovo', '→ krok 2'],
+          ['2', 'Je v poslednej slabike kmeňa ㅏ alebo ㅗ?', '아요', '어요'],
+          ['3', 'Končí kmeň na samohlásku?', 'stiahni podľa tabuľky nižšie', 'hotovo: 먹어요, 읽어요'],
+        ],
+      },
       {
         caption: 'Ktorá koncovka',
         headers: ['Posledná slabika kmeňa', 'Koncovka', 'Príklad'],
@@ -400,24 +412,27 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
           ['ㅣ', 'ㅕ요', '마시다 → 마셔요, 가르치다 → 가르쳐요'],
           ['ㅐ', 'ㅐ요', '보내다 → 보내요'],
           ['ㅓ / ㅕ', 'ㅓ요 / ㅕ요', '서다 → 서요, 켜다 → 켜요'],
+          ['ㅟ', 'nesťahuje sa', '쉬다 → 쉬어요'],
         ],
       },
     ],
     examples: [
-      { id: 'e1', korean: '친구를 만나요.', translation: 'Stretávam sa s kamarátom.' },
-      { id: 'e2', korean: '지금 쉬어요.', translation: 'Teraz oddychujem.' },
-      { id: 'e3', korean: '저는 한국어를 공부해요.', translation: 'Učím sa kórejčinu.' },
-      { id: 'e4', korean: '커피를 마셔요.', translation: 'Pijem kávu.' },
-      { id: 'e5', korean: '오늘 일해요?', translation: 'Pracuješ dnes?' },
-      { id: 'e6', korean: '선생님이 영어를 가르쳐요.', translation: 'Učiteľ učí angličtinu.' },
-      { id: 'e7', korean: '태권도를 배워요.', translation: 'Učím sa taekwondo.' },
-      { id: 'e8', korean: '오늘 책을 읽어요.', translation: 'Dnes čítam knihu.' },
+      { id: 'e1', korean: '친구를 만나요.', parts: '친구 +를 만나요.', translation: 'Stretávam sa s kamarátom.' },
+      { id: 'e2', korean: '지금 쉬어요.', parts: '지금 쉬어요.', translation: 'Teraz oddychujem.' },
+      { id: 'e3', korean: '저는 한국어를 공부해요.', parts: '저 +는 한국어 +를 공부해요.', translation: 'Učím sa kórejčinu.' },
+      { id: 'e4', korean: '커피를 마셔요.', parts: '커피 +를 마셔요.', translation: 'Pijem kávu.' },
+      { id: 'e5', korean: '오늘 일해요?', parts: '오늘 일해요?', translation: 'Pracuješ dnes?' },
+      { id: 'e6', korean: '선생님이 영어를 가르쳐요.', parts: '선생님 +이 영어 +를 가르쳐요.', translation: 'Učiteľ učí angličtinu.' },
+      { id: 'e7', korean: '태권도를 배워요.', parts: '태권도 +를 배워요.', translation: 'Učím sa taekwondo.' },
+      { id: 'e8', korean: '오늘 책을 읽어요.', parts: '오늘 책 +을 읽어요.', translation: 'Dnes čítam knihu.' },
     ],
     commonMistakes: [
       'Rozhoduje posledná slabika kmeňa, nie prvá: 가르치다 → 가르쳐요 (치 má ㅣ).',
       '하다 → 해요, nie ✗ 하아요. (하여요 je starší, písaný tvar.)',
       'Nezabudni odtrhnúť 다: ✗ 먹다어요 → ✓ 먹어요.',
       'Výslovnosť: 읽어요 → il-gŏ-jo, 먹어요 → mŏ-gŏ-jo – spoluhláska sa presúva.',
+      'Pri ㅏ a ㅓ / ㅕ je stiahnutie povinné: ✗ 가아요, ✗ 서어요. Aj 오다 má len 와요 (✗ 오아요).',
+      'Tvary 보아요, 배우어요 či 마시어요 sú správne, ale nezvyčajné – bežne sa hovorí 봐요, 배워요, 마셔요.',
     ],
     relatedVocabularyIds: [...v(7, '쉬다', '가르치다', '요리하다', '아르바이트하다'), ...v(6, '자다', '일하다', '공부하다', '운동하다', '책을 읽다', '커피를 마시다')],
     relatedRuleIds: ['liaison', 'double-final'],
@@ -546,6 +561,7 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
   },
   // ---- chapter pages
   ...PARTICLE_TOPICS,
+  ...VERB_TOPICS,
 ];
 
 export const grammarTopic = (id: string) => GRAMMAR_TOPICS.find((t) => t.id === id);

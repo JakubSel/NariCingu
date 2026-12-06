@@ -1,5 +1,6 @@
 // Chapters of the Gramatika tab: topic pages grouped by subject instead of by lesson.
 // To add a particle: write its topic (chapter: 'castice'), add its id to `pages` and drop it from `reserved`.
+// Verb pages (chapter: 'slovesa') live in grammar/verbs.ts.
 
 export interface Chapter {
   /** Stable id, also the URL (/gramatika/<id>). */
@@ -53,5 +54,19 @@ export const PARTICLES_CHAPTER: Chapter = {
   },
 };
 
-export const CHAPTERS: Chapter[] = [PARTICLES_CHAPTER];
+export const VERBS_CHAPTER: Chapter = {
+  id: 'slovesa',
+  title: 'Slovesá',
+  subtitle: 'Ako z 먹다 vznikne 먹어요 alebo 먹습니다: kmeň, koncovky a sťahovanie.',
+  pages: ['verbs-stem', 'present-ayo-eoyo', 'verbs-formal'],
+  links: [
+    { particle: '이다 → 이에요 / 예요', topicId: 'copula-ieyo' },
+    { particle: '있다 / 없다', topicId: 'itda-eopda' },
+    { particle: '아니다 → 아니에요', topicId: 'negation-anida' },
+  ],
+  reserved: ['nepravidelné slovesá (ㅡ, ㄹ, ㅂ, ㄷ, ㅅ, 르)', 'minulý čas'],
+  helper: 'verbs',
+};
+
+export const CHAPTERS: Chapter[] = [PARTICLES_CHAPTER, VERBS_CHAPTER];
 export const chapterById = (id: string | undefined) => CHAPTERS.find((c) => c.id === id);
