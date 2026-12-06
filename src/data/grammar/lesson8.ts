@@ -90,7 +90,7 @@ export const LESSON8_TOPICS: GrammarTopic[] = [
       ex('e3', '커피숍 +에서 친구 +를 만나요.', 'S kamarátom sa stretávam v kaviarni.'),
       ex('e4', '미나_씨 +는 시내 +에서 쇼핑해요.', 'Mina nakupuje v centre.'),
       ex('e5', '기숙사 +에서 쉬어요.', 'Oddychujem na internáte.'),
-      ex('e6', '극장 +에서 영화 +를 봐요.', 'Pozerám film v kine.'),
+      ex('e6', '극장 +에서 연극 +을 봐요.', 'V divadle pozerám divadelnú hru.'),
     ],
     commonMistakes: [
       'Pri činnosti: ✗ 도서관에 공부해요 → ✓ 도서관에서 공부해요.',
@@ -98,7 +98,7 @@ export const LESSON8_TOPICS: GrammarTopic[] = [
       'Pri 가요: ✗ 도서관에서 가요 (= idem z knižnice) → ✓ 도서관에 가요.',
     ],
     seeAlso: ['location-eodi-e', 'destination-e-gayo', 'particle-kkaji'],
-    relatedVocabularyIds: v(8, '시내', '기숙사', '쇼핑하다', '구경하다'),
+    relatedVocabularyIds: v(8, '시내', '기숙사', '연극', '쇼핑하다', '구경하다'),
     relatedRuleIds: ['liaison'],
   },
   {
@@ -111,6 +111,7 @@ export const LESSON8_TOPICS: GrammarTopic[] = [
       'Pýtaš sa 어디에 가요? V reči často len 어디 가요?',
       'Je to iný význam 에 ako pri 있어요: tam odpovedá na „kde?“, tu na „kam?“. V slovenčine sú to predložky do / na, nie „v“.',
       '가다 → 가요, 오다 → 와요 (samohlásky sa stiahnu). Formálne 갑니다, 옵니다.',
+      'Smer vyjadrí aj (으)로: 화장실로 가요 (pozri stránku (으)로 v kapitole Častice).',
       'Neskôr (minulý čas): 식당에 갔어요 tiež hovorí, kam som išiel – smer, nie miesto, kde som bol.',
     ],
     formRules: [
@@ -134,7 +135,7 @@ export const LESSON8_TOPICS: GrammarTopic[] = [
       'Slovenské „do“ nie je 까지: obyčajné „idem do…“ je 에 가요. 까지 = „až po“.',
       'Výslovnosť: 어디에 가요 → ŏ-di-e ka-jo.',
     ],
-    seeAlso: ['place-eseo', 'location-eodi-e', 'particle-kkaji'],
+    seeAlso: ['place-eseo', 'location-eodi-e', 'particle-kkaji', 'particle-euro'],
     relatedVocabularyIds: v(8, '약국', '병원', '미용실', '찻집', '시내', '서점', '빵집', '기숙사'),
     relatedRuleIds: ['liaison'],
   },

@@ -64,7 +64,7 @@ export const MORE_PARTICLE_TOPICS: GrammarTopic[] = [
       '도 znamená „aj, tiež“: 저도 학생이에요 = Aj ja som študent.',
       'Tvar sa nemení podľa 받침: 저도, 선생님도.',
       '도 nahradí časticu 은/는, 이/가 aj 을/를 – nepíšu sa spolu: 저는 → 저도, 커피를 → 커피도.',
-      'Ostatné častice zostanú a 도 sa pridá za ne: 도서관에 → 도서관에도.',
+      'Častice 에 a 에서 zostanú a 도 sa pridá za ne: 집에 → 집에도, 도서관에서 → 도서관에서도. ✗ 도서관도 공부해요 – 에서 nevypadne.',
     ],
     formRules: [
       {
@@ -74,6 +74,7 @@ export const MORE_PARTICLE_TOPICS: GrammarTopic[] = [
           ['우유가 있어요.', '우유도 있어요.', 'Je tu aj mlieko.'],
           ['커피를 마셔요.', '커피도 마셔요.', 'Pijem aj kávu.'],
           ['도서관에 있어요.', '도서관에도 있어요.', 'Je aj v knižnici.'],
+          ['도서관에서 공부해요.', '도서관에서도 공부해요.', 'Učím sa aj v knižnici.'],
         ],
       },
     ],
@@ -83,9 +84,10 @@ export const MORE_PARTICLE_TOPICS: GrammarTopic[] = [
       ex('e3', '냉장고 +에 우유 +도 있어요.', 'V chladničke je aj mlieko.'),
       ex('e4', '고기 +도 먹어요.', 'Jem aj mäso.'),
       ex('e5', '도서관 +에도 컴퓨터 +가 있어요.', 'Aj v knižnici je počítač.'),
+      ex('e6', '도서관 +에서도 공부해요.', 'Učím sa aj v knižnici.', '에서 zostáva, 도 sa pridá za ňu.'),
     ],
     commonMistakes: [
-      'Dve častice naraz: ✗ 저는도, ✗ 커피를도 → ✓ 저도, ✓ 커피도.',
+      'Dve častice naraz: ✗ 저는도, ✗ 커피를도 → ✓ 저도, ✓ 커피도. Pri 에 / 에서 je to naopak správne: 집에도, 도서관에서도.',
       '도 stojí hneď za slovom, ku ktorému „aj“ patrí: 저도 커피를 마셔요 (aj ja) × 저는 커피도 마셔요 (aj kávu).',
     ],
     seeAlso: ['particle-man'],
@@ -138,7 +140,7 @@ export const MORE_PARTICLE_TOPICS: GrammarTopic[] = [
       'Po samohláske pridaj 로: 버스로, 카메라로.',
       'Výnimka: po ㄹ je tiež len 로: 연필로, 지하철로.',
       'S ľuďmi (s kým?) sa (으)로 nepoužíva – na to je 하고, (이)랑 alebo 와 / 과.',
-      '(으)로 môže označovať aj smer („smerom k“): 학교로 가요. Tento význam preberieme neskôr.',
+      '(으)로 označuje aj smer – kam alebo ktorým smerom ideš: 화장실로 가요 = Idem na toaletu. Je to podobné ako 에 가요; 로 viac zdôrazňuje smer. Pravidlo po ㄹ platí aj tu: 교실로, 미용실로.',
     ],
     formRules: [
       {
@@ -156,10 +158,12 @@ export const MORE_PARTICLE_TOPICS: GrammarTopic[] = [
       ex('e3', '볼펜 +으로 숙제 +를 해요.', 'Domácu úlohu píšem perom.'),
       ex('e4', '카메라 +로 사진 +을 찍어요.', 'Fotím fotoaparátom.'),
       ex('e5', '한국어 +로 말해요.', 'Hovorím po kórejsky.'),
+      ex('e6', '저 +는 화장실 +로 가요.', 'Idem na toaletu.', 'Smer; 화장실 končí na ㄹ → 로'),
     ],
     commonMistakes: [
       'Po ㄹ: ✗ 연필으로, ✗ 지하철으로 → ✓ 연필로, ✓ 지하철로.',
       'Po inej spoluhláske: ✗ 볼펜로 → ✓ 볼펜으로.',
+      'Smer po ㄹ: ✗ 교실으로 가요 → ✓ 교실로 가요.',
       'S kým? ✗ 친구로 영화를 봐요 → ✓ 친구하고 영화를 봐요. (으)로 je „čím“, nie „s kým“.',
     ],
     seeAlso: ['particle-with'],

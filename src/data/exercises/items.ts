@@ -391,6 +391,9 @@ const SPECS: HandSpec[] = [
   { topicId: 'place-eseo', n: 1, register: 'polite', sk: 'Čítam knihu v knižnici.', ko: '저 +는 도서관 +에서 책 +을 읽어요', end: '.', slots: [[3, '+에', 'e-vs-eseo']], why: 'V knižnici niečo robíš → 도서관에서.' },
   { topicId: 'place-eseo', n: 2, register: 'polite', sk: 'Kelly si prezerá centrum.', ko: '켈리 +는 시내 +에서 구경해요', end: '.', slots: [[3, '+에', 'e-vs-eseo']], why: 'V centre sa niečo deje → 시내에서.' },
 
+  { topicId: 'place-eseo', n: 3, register: 'polite', sk: 'Kelly pozerá v divadle divadelnú hru.', ko: '켈리 +는 극장 +에서 연극 +을 봐요', end: '.', slots: [[3, '+에', 'e-vs-eseo'], [5, '+를', 'ending-object']], why: 'V divadle sa niečo deje → 극장에서; 연극 končí na spoluhlásku → 을.' },
+  { topicId: 'negation-an', n: 4, register: 'polite', sk: 'Nepozerám divadelné hry.', ko: '저 +는 연극 +을 안 봐요', end: '.', slots: [[4, '봐요 안', 'an-position', 2]], why: '안 stojí tesne pred slovesom: 안 봐요.' },
+
   // destination-e-gayo (lesson 8)
   { topicId: 'destination-e-gayo', n: 1, register: 'polite', sk: 'Idem do lekárne.', ko: '저 +는 약국 +에 가요', end: '.', slots: [[3, '+에서', 'e-vs-eseo', 1, '약국에서 가요 by znamenalo „idem z lekárne“.']], why: 'Kam? → 에: 약국에 가요.' },
   { topicId: 'destination-e-gayo', n: 2, register: 'polite', sk: 'Idem do pekárne.', ko: '빵집 +에 가요', end: '.', context: ['Otázka:', '어디 +에 가요', '?'], slots: [[1, '+에서', 'e-vs-eseo'], [2, '갑니다', 'register-mismatch']], why: 'Kam? → 빵집에 가요, v rovnakom registri ako otázka.' },

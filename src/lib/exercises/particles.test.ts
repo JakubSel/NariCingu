@@ -50,6 +50,18 @@ describe('particle items', () => {
       expect(traps.has(t as never), t).toBe(true);
   });
 
+  it('never mark 도 / 만 after 에 or 에서 as wrong', () => {
+    for (const i of SENTENCES)
+      for (const sl of i.sentence.slots)
+        for (const a of sl.alts) expect(render(a.segs), i.id).not.toMatch(/에(서)?(도|만)$/);
+    expect(render(hand('do-eseo').sentence.segs)).toBe('도서관에서도 공부해요');
+  });
+
+  it('practise 로 after ㄹ with course words (lesson 8), even with unknown words off', () => {
+    const items = pool('textbook', 'off', [1, 2, 3, 4, 5, 6, 7, 8], false).filter((i) => i.kind === 'sentence' && i.particle!.trapIds.includes('euro-rieul'));
+    expect(items.map((i) => i.id).sort()).toEqual(['p:euro-classroom', 'p:euro-salon', 'p:euro-toilet']);
+  });
+
   it('use the correct particle form after every word', () => {
     for (const i of ITEMS)
       for (const segs of i.kind === 'contrast' ? i.pair.map((p) => p.segs) : [i.sentence.segs, ...(i.sentence.variants ?? []), ...(i.context ? [i.context.segs] : [])])
