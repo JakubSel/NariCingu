@@ -12,6 +12,17 @@ export interface Chapter {
   links: { particle: string; topicId: string }[];
   /** Particles whose pages are not written yet. */
   reserved: string[];
+  /** Interactive helper in the side column. */
+  helper: 'particles' | 'verbs';
+  /** Short glossary of terms shown above the pages. */
+  glossary?: Glossary;
+}
+
+export interface Glossary {
+  title: string;
+  headers: string[];
+  rows: string[][];
+  notes: string[];
 }
 
 export const PARTICLES_CHAPTER: Chapter = {
@@ -25,6 +36,21 @@ export const PARTICLES_CHAPTER: Chapter = {
     { particle: '하고, 와 / 과', topicId: 'hago-wa-gwa' },
   ],
   reserved: ['에서', '도', '의', '부터', '까지', '만', '들', '에게 / 한테', '(으)로'],
+  helper: 'particles',
+  glossary: {
+    title: 'Slovníček pojmov',
+    headers: ['Pojem', 'Častica', 'Kórejský názov', 'Ako v slovenčine'],
+    rows: [
+      ['téma', '은 / 는', '보조사', 'nemá pádový ekvivalent – „čo sa týka…“, o kom alebo o čom hovoríme'],
+      ['podmet', '이 / 가', '주격 조사', '≈ 1. pád (kto? čo?) – len približne'],
+      ['predmet', '을 / 를', '목적격 조사', '≈ 4. pád (koho? čo?)'],
+    ],
+    notes: [
+      'Falošný priateľ: anglické „subject“ je po slovensky podmet, nie predmet. Anglické „object“ je predmet.',
+      'Téma býva často zároveň podmetom: v 저는 학생이에요 je 저 téma aj ten, o kom veta hovorí.',
+      'V 의사가 아니에요 má 의사 časticu 이/가, ale nie je to podmet – je to doplnok („čím nie je“).',
+    ],
+  },
 };
 
 export const CHAPTERS: Chapter[] = [PARTICLES_CHAPTER];
