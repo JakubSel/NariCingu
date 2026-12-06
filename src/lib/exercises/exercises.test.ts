@@ -186,7 +186,7 @@ describe('items and questions', () => {
       for (const type of supportedTypes(item)) {
         const q = makeQuestion(item, type, rnd);
         expect(q, `${item.id} ${type}`).not.toBeNull();
-        if (!q || !('options' in q)) continue;
+        if (!q || !('options' in q) || q.type === 'v-rule' || q.item.kind === 'verb') continue;
         expect(q.options.filter((o) => o.correct).length, `${item.id} ${type}`).toBe(1);
         const s = q.type === 'answer' ? q.item.answer : q.type === 'transform' ? q.item.target : q.item.sentence;
         const accepted = new Set(acceptedTexts(s));
@@ -244,7 +244,7 @@ describe('items and questions', () => {
 });
 
 describe('session', () => {
-  const setup: ExerciseSetup = { lessons: ALL_LESSONS, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], particles: false, particleTypes: [], length: 20 };
+  const setup: ExerciseSetup = { lessons: ALL_LESSONS, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], particles: false, particleTypes: [], verbs: false, verbTypes: [], length: 20 };
 
   it('mixes the selected types and never repeats an item', () => {
     for (let k = 0; k < 15; k++) {

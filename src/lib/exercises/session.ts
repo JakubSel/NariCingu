@@ -3,10 +3,11 @@
 import { HAND_ITEMS } from '../../data/exercises/items.ts';
 import { GRAMMAR_TOPICS } from '../../data/grammar/topics.ts';
 import type { ExerciseSetup, GenContext } from './context.ts';
-import { generateItems } from './generators.ts';
+import { generateItems, registerAllowed } from './generators.ts';
 import { itemTraps, makeQuestion, supportedTypes } from './questions.ts';
 import { makeParticleQuestion, particlePool, particleTypes } from './particles.ts';
-import type { AnyExerciseType, ContrastItem, Item, Question } from './types.ts';
+import type { AnyExerciseType, ContrastItem, Item, Question, VerbItem, VerbType } from './types.ts';
+import { makeVerbQuestion, PRACTICE_SHARE, VERB_LESSON, VERB_SHARE, verbPool, verbTypes, type VerbPoolItem } from './verbs.ts';
 import { shuffle } from '../utils.ts';
 
 export interface ExerciseStats {
@@ -29,13 +30,13 @@ const usesExtraWord = (item: Item) => {
 /** All items available for the setup. */
 export function itemPool(setup: ExerciseSetup, ctx: GenContext, perTopic = 14): Item[] {
   const topics = new Set(sessionTopics(setup).map((t) => t.id));
-  const hand = HAND_ITEMS.filter((i) => topics.has(i.topicId) && (ctx.unknownWords || !usesExtraWord(i)));
+  const hand = HAND_ITEMS.filter((i) => topics.has(i.topicId) && (ctx.unknownWords || !usesExtraWord(i)) && registerAllowed(i.topicId, i.register, ctx));
   const generated = [...topics].flatMap((t) => generateItems(t, ctx, perTopic));
   return [...hand, ...generated];
 }
 
 /** Weight: weak traps (recent mistakes) and items answered wrongly come more often. */
-export function itemWeight(item: Item | ContrastItem, stats: ExerciseStats): number {
+export function itemWeight(item: DrawItem, stats: ExerciseStats): number {
   const trapWeight = itemTraps(item).reduce((sum, t) => sum + Math.min(stats.traps[t]?.n ?? 0, 5), 0);
   const it = stats.items[item.id];
   const misses = it ? it.t - it.c : 0;
@@ -54,8 +55,10 @@ function weightedPick<T>(arr: readonly T[], weight: (x: T) => number, rnd: () =>
 
 /** Share of particle items in a lesson session. */
 export const PARTICLE_SHARE = 0.3;
+/** Share of particle items and of verb items when a lesson session gets both. */
+export const EXTRA_SHARE_BOTH = 0.25;
 
-type DrawItem = Item | ContrastItem;
+type DrawItem = Item | ContrastItem | VerbItem;
 
 /** Draws up to `count` questions: types rotate (shuffled), items never repeat and are weighted. */
 function draw<T extends AnyExerciseType, I extends DrawItem>(opts: {
@@ -105,8 +108,11 @@ export function particleLesson(setup: Pick<ExerciseSetup, 'lessons' | 'supplemen
 }
 
 /**
- * Mixed-type session. With "Častice" on, only particle items. Otherwise items of the selected topics, plus up to
- * PARTICLE_SHARE particle items (limited to the particles introduced by then, see particleLesson).
+ * Mixed-type session.
+ * - Drills: with "Častice" and/or "Slovesá" on, only drill items (both on: half and half).
+ * - Lesson sessions: items of the selected topics, plus particle items (introduced by then, see particleLesson) and
+ *   verb items (from lesson VERB_LESSON on), each at most PARTICLE_SHARE / VERB_SHARE of the session; when both
+ *   are added, at most EXTRA_SHARE_BOTH each.
  */
 export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stats: ExerciseStats; pool?: Item[] }): Question[] {
   const { setup, ctx, stats } = opts;
@@ -115,20 +121,45 @@ export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stat
     count === 0
       ? []
       : draw({ pool: particlePool(c), types: setup.particleTypes, count, typesOf: particleTypes, make: (i, t) => makeParticleQuestion(i, t, rnd), stats, rnd });
-  if (setup.particles) return particles(setup.length);
+  const verbs = (count: number, c: GenContext, drill: boolean) => {
+    if (count === 0 || !setup.verbTypes.length) return [];
+    const pool = verbPool(c, { practice: drill });
+    const all = [...pool.course, ...pool.practice];
+    const make = (i: VerbPoolItem, t: VerbType) => makeVerbQuestion(i, t, rnd, all);
+    const course = draw({ pool: pool.course, types: setup.verbTypes, count: count - Math.floor(count * PRACTICE_SHARE), typesOf: verbTypes, make, stats, rnd });
+    // practice verbs fill up, but never above their share (course verbs first)
+    const practice = draw({ pool: pool.practice, types: setup.verbTypes, count: Math.min(count - course.length, Math.floor(count * PRACTICE_SHARE)), typesOf: verbTypes, make, stats, rnd });
+    return shuffle([...course, ...practice], rnd);
+  };
+
+  if (setup.particles || setup.verbs) {
+    if (!setup.particles) return verbs(setup.length, ctx, true);
+    if (!setup.verbs) return particles(setup.length);
+    const v = verbs(Math.ceil(setup.length / 2), ctx, true);
+    return shuffle([...v, ...particles(setup.length - v.length)], rnd);
+  }
 
   const known = particleLesson(setup);
-  const extra = known ? particles(Math.floor(setup.length * PARTICLE_SHARE), { ...ctx, knownLesson: known }) : [];
+  const verbCtx = { ...ctx, knownLesson: known };
+  const withVerbs = known >= VERB_LESSON && setup.verbTypes.length > 0 && verbPool(verbCtx, { practice: false }).course.length > 0;
+  const withParticles = known > 0 && setup.particleTypes.length > 0;
+  const both = withVerbs && withParticles;
+  const pShare = both ? EXTRA_SHARE_BOTH : PARTICLE_SHARE;
+  const vShare = both ? EXTRA_SHARE_BOTH : VERB_SHARE;
+  const extraP = withParticles ? particles(Math.floor(setup.length * pShare), { ...ctx, knownLesson: known }) : [];
+  const extraV = withVerbs ? verbs(Math.floor(setup.length * vShare), verbCtx, false) : [];
   const main = draw({
     pool: opts.pool ?? itemPool(setup, ctx),
     types: setup.types,
-    count: setup.length - extra.length,
+    count: setup.length - extraP.length - extraV.length,
     typesOf: supportedTypes,
     make: (i, t) => makeQuestion(i, t, rnd),
     stats,
     rnd,
   });
-  // keep the share also when there are too few lesson items
-  const max = Math.floor((main.length * PARTICLE_SHARE) / (1 - PARTICLE_SHARE) + 1e-9);
-  return extra.length ? shuffle([...main, ...extra.slice(0, max)], rnd) : main;
+  // keep the shares also when there are too few lesson items
+  const rest = 1 - (withParticles ? pShare : 0) - (withVerbs ? vShare : 0);
+  const cap = (share: number) => Math.floor((main.length * share) / rest + 1e-9);
+  const extra = [...extraP.slice(0, cap(pShare)), ...extraV.slice(0, cap(vShare))];
+  return extra.length ? shuffle([...main, ...extra], rnd) : main;
 }

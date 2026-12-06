@@ -20,8 +20,15 @@ describe('exercise store', () => {
       types: DEFAULT_SETUP.types,
       particles: false,
       particleTypes: DEFAULT_SETUP.particleTypes,
+      verbs: false,
+      verbTypes: DEFAULT_SETUP.verbTypes,
       length: 20,
     });
+  });
+
+  it('keeps valid verb options', () => {
+    expect(sanitizeSetup({ verbs: true, verbTypes: ['v-rule', 'nope'] })).toMatchObject({ verbs: true, verbTypes: ['v-rule'] });
+    expect(sanitizeSetup({}).verbs).toBe(false);
   });
 
   it('keeps valid particle options', () => {

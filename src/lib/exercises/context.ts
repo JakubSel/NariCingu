@@ -4,7 +4,7 @@ import extraWords from '../../data/extra-words.json';
 import { WORD_TAGS, type WordTag } from '../../data/exercises/lexicon.ts';
 import { NAME_SETS, type NameSet, type Person } from '../../data/exercises/names.ts';
 import vocabulary from '../../data/vocabulary.json';
-import type { ExerciseType, ParticleType, Seg } from './types.ts';
+import type { ExerciseType, ParticleType, Seg, VerbType } from './types.ts';
 
 export type VocabScope = 'all' | 'upTo' | 'only';
 export const SESSION_LENGTHS = [10, 15, 20] as const;
@@ -21,6 +21,10 @@ export interface ExerciseSetup {
   particles: boolean;
   /** Particle exercise types (drill, and the particle part of lesson sessions). */
   particleTypes: ParticleType[];
+  /** "Slovesá": a session made only of verb items (with "Častice" too: both drills mixed). */
+  verbs: boolean;
+  /** Verb exercise types (drill, and the verb part of lesson sessions). */
+  verbTypes: VerbType[];
   length: SessionLength;
 }
 
@@ -34,6 +38,8 @@ export interface Lex {
   lesson: number | null;
   extra: boolean;
   tags: WordTag[];
+  /** Verbs: conjugated head in dictionary form (옷을 사다 → 사다). */
+  head?: string;
 }
 
 interface VocabRow {
@@ -42,6 +48,7 @@ interface VocabRow {
   korean: string;
   meaning: string;
   type: string;
+  head?: string;
 }
 
 const COURSE = (vocabulary.entries as VocabRow[]).map(
@@ -52,6 +59,7 @@ const COURSE = (vocabulary.entries as VocabRow[]).map(
     lesson: e.lesson,
     extra: false,
     tags: [...(WORD_TAGS[e.korean] ?? []), ...(e.type === 'verb' ? (['verb'] as const) : [])],
+    ...(e.head ? { head: e.head } : {}),
   }),
 );
 const courseKoreans = new Set(COURSE.map((e) => e.korean));
@@ -101,12 +109,15 @@ export interface GenContext {
   scope: Set<number>;
   /** Highest lesson the learner is assumed to know (grammar of earlier lessons may appear in sentences). */
   knownLesson: number;
+  /** Setting "Formálne tvary slovies": formal verb forms (-ㅂ니다 / -습니다) in verb exercises. */
+  formalVerbs: boolean;
 }
 
 export function makeContext(opts: {
   setup: Pick<ExerciseSetup, 'lessons' | 'scope'>;
   names: NameSet;
   unknownWords: boolean;
+  formalVerbs?: boolean;
   rnd?: () => number;
 }): GenContext {
   return {
@@ -115,6 +126,7 @@ export function makeContext(opts: {
     unknownWords: opts.unknownWords,
     scope: scopeLessons(opts.setup),
     knownLesson: opts.setup.lessons.length ? Math.max(...opts.setup.lessons) : Math.max(...COURSE_LESSONS),
+    formalVerbs: opts.formalVerbs ?? false,
   };
 }
 

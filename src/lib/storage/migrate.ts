@@ -6,13 +6,14 @@
 // Schema 3: settings gain the exercise options (names, unknown words); the exercise store
 //           (EXERCISES_KEY) is new and starts empty. Existing data is kept as it is.
 // Schema 4: the exercise setup gains the particle options; statistics and choices are kept.
-// Migrations run step by step (1→2→3→4); the version is written after each successful step.
+// Schema 5: the exercise setup gains the verb options ("Slovesá"), settings gain "formalVerbs" (off).
+// Migrations run step by step (1→2→3→4→5); the version is written after each successful step.
 // Nothing is ever deleted: snapshots of the touched keys are stored first.
 
 import { redirectPath } from '../routes.ts';
 
 export const SCHEMA_KEY = 'naricingu:schemaVersion';
-export const CURRENT_SCHEMA = 4;
+export const CURRENT_SCHEMA = 5;
 export const PROGRESS_KEY = 'naricingu:progress:v1';
 export const SETTINGS_KEY = 'naricingu:settings';
 export const EXERCISES_KEY = 'naricingu:exercises:v1';
@@ -20,6 +21,7 @@ export const LEGACY_KEY = 'naricingu:legacy';
 export const SNAPSHOT_KEY = 'naricingu:backup:pre-v2';
 export const SNAPSHOT_V4_KEY = 'naricingu:backup:pre-v4';
 export const SNAPSHOT_V3_KEY = 'naricingu:backup:pre-v3';
+export const SNAPSHOT_V5_KEY = 'naricingu:backup:pre-v5';
 const SNAPSHOT_KEYS = [PROGRESS_KEY, SETTINGS_KEY, 'naricingu:stories:v1'];
 
 /** Settings fields added in schema 3, with their defaults. */
@@ -30,6 +32,15 @@ export const SETUP_V4_DEFAULTS = {
   particles: false,
   particleTypes: ['p-fill', 'p-situation', 'p-contrast', 'p-roles', 'p-judge', 'p-build'],
 } as const;
+
+/** Exercise setup fields added in schema 5, with their defaults. */
+export const SETUP_V5_DEFAULTS = {
+  verbs: false,
+  verbTypes: ['v-form', 'v-build', 'v-rule', 'v-back', 'v-fill', 'v-error'],
+} as const;
+
+/** Settings fields added in schema 5: formal verb forms are a class addition, off by default. */
+export const SETTINGS_V5_DEFAULTS = { formalVerbs: false } as const;
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -195,6 +206,20 @@ function toV4(storage: StorageLike, version: number) {
   }
 }
 
+/** 4 → 5: verb options in the exercise setup and the "formal verb forms" setting (only missing fields are added). */
+function toV5(storage: StorageLike, version: number) {
+  snapshot(storage, SNAPSHOT_V5_KEY, [EXERCISES_KEY, SETTINGS_KEY], version);
+  const raw: Record<string, string> = {};
+  const ex = readJson(storage, EXERCISES_KEY);
+  if (!ex.ok && ex.raw !== null) raw[EXERCISES_KEY] = ex.raw;
+  else if (isObj(ex.value) && isObj(ex.value.setup))
+    storage.setItem(EXERCISES_KEY, JSON.stringify({ ...ex.value, setup: { ...SETUP_V5_DEFAULTS, ...ex.value.setup } }));
+  const settings = readJson(storage, SETTINGS_KEY);
+  if (!settings.ok && settings.raw !== null) raw[SETTINGS_KEY] = settings.raw;
+  else if (isObj(settings.value)) storage.setItem(SETTINGS_KEY, JSON.stringify({ ...SETTINGS_V5_DEFAULTS, ...settings.value }));
+  if (Object.keys(raw).length) storage.setItem(LEGACY_KEY, JSON.stringify(mergeLegacy(readLegacy(storage), { raw })));
+}
+
 /**
  * Bring browser storage to CURRENT_SCHEMA. Each step runs once (its version is written only on success),
  * never throws, never deletes user data.
@@ -215,6 +240,10 @@ export function migrateStorage(storage: StorageLike, vocab: readonly VocabRef[])
     if (version < 4) {
       toV4(storage, version);
       storage.setItem(SCHEMA_KEY, '4');
+    }
+    if (version < 5) {
+      toV5(storage, version);
+      storage.setItem(SCHEMA_KEY, '5');
     }
     return 'migrated';
   } catch {

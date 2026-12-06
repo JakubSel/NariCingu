@@ -167,7 +167,7 @@ describe('particle correctness rules', () => {
 });
 
 describe('particle sessions', () => {
-  const setup: ExerciseSetup = { lessons: ALL, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], particles: false, particleTypes: [...PARTICLE_TYPES], length: 20 };
+  const setup: ExerciseSetup = { lessons: ALL, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], particles: false, particleTypes: [...PARTICLE_TYPES], verbs: false, verbTypes: [], length: 20 };
   const session = (s: ExerciseSetup, seed: string) =>
     buildSession({ setup: s, ctx: makeContext({ setup: s, names: 'textbook', unknownWords: true, rnd: seeded(seed) }), stats: { traps: {}, items: {} } });
 
@@ -196,7 +196,7 @@ describe('particle sessions', () => {
       for (const q of ps) {
         expect(q.item.particle!.minLesson).toBeLessThanOrEqual(5);
         expect(q.item.particle!.roles).not.toContain('object');
-        if ('options' in q) for (const o of q.options) for (const s of o.segs) expect(['을', '를']).not.toContain(s.t);
+        if ('options' in q && q.type !== 'v-rule') for (const o of q.options) for (const s of o.segs) expect(['을', '를']).not.toContain(s.t);
       }
     }
     expect(session({ ...notes, supplement: false }, 'none')).toEqual([]);

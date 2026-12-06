@@ -15,6 +15,8 @@ export interface Settings {
   exerciseNames: NameSet;
   /** Allow (at most one) word outside the course vocabulary in exercise sentences. */
   unknownWords: boolean;
+  /** Formal verb forms (-ㅂ니다 / -습니다) in verb exercises – a class addition, off by default. */
+  formalVerbs: boolean;
 }
 
 export const settingsStore = createStore<Settings>('naricingu:settings', () => ({
@@ -26,6 +28,7 @@ export const settingsStore = createStore<Settings>('naricingu:settings', () => (
   showHints: false,
   exerciseNames: 'textbook',
   unknownWords: true,
+  formalVerbs: false,
 }));
 
 export const useSettings = settingsStore.use;

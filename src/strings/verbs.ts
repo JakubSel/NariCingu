@@ -68,6 +68,14 @@ export function stepSk(s: VerbStep): string {
 }
 
 export const verbSk = {
+  exercise: {
+    make: (form: VerbForm) => `Utvor tvar: ${VERB_FORM_SK[form]}`,
+    rule: 'Prečo je to tak?',
+    back: 'Slovníkový tvar?',
+    build: (form: VerbForm) => `Poskladaj: ${VERB_FORM_SK[form]}`,
+    practice: 'sloveso z príkladov na hodine (mimo slovnej zásoby)',
+    steps: 'Postup',
+  },
   unusual: (standard: string) => `Správne, ale nezvyčajné – bežne sa hovorí ${standard}.`,
   notTaught: 'Toto sa na hodine ešte nebralo.',
   uncertain: 'Pozor: slovesá na ㅂ, ㄷ, ㅅ alebo ㅎ môžu byť nepravidelné. Over si tvar v slovníku.',

@@ -38,6 +38,10 @@ export const TRAP_IDS = [
   'contraction-nuga',
   'topic-vs-subject-answer',
   'contrast-nuance',
+  'verb-missing-contraction',
+  'verb-haeyo',
+  'verb-formal-batchim',
+  'verb-dictionary-form',
 ] as const;
 
 export type TrapId = (typeof TRAP_IDS)[number];
@@ -75,7 +79,7 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
     T('nationality', 'krajina vs. 사람', 'introductions', 'Národnosť = krajina + 사람. 중국이에요 znamená „Je to Čína“, „Je Číňan“ je 중국 사람이에요.'),
     T('from-vs-live', '에서 왔어요 vs. 에 살아요', 'introductions', '…에서 왔어요 = odkiaľ pochádzam, …에 살아요 = kde bývam.'),
     T('location-e', '에 pri 있어요', 'location-eodi-e', 'Miesto pri 있어요 / 없어요 dostane časticu 에, nie 에서: 도서관에 있어요.'),
-    T('register-mismatch', 'odpoveď v inom registri', 'itda-eopda', 'Odpoveď zachováva zdvorilosť otázky: na 있어요? odpovieš 있어요 / 없어요, na 있습니까? odpovieš 있습니다 / 없습니다.'),
+    T('register-mismatch', 'odpoveď v inom registri', 'itda-eopda', 'Odpoveď zachováva zdvorilosť otázky: na 있어요? odpovieš 있어요 / 없어요, na 있습니까? odpovieš 있습니다 / 없습니다. Pri slovesách rovnako: na 해요? odpovieš 해요, na 합니까? odpovieš 합니다.'),
     T('yes-no-polarity', '네 / 아니요 a sloveso', 'itda-eopda', '네 ide s kladným slovesom (있어요, 이에요), 아니요 so záporným (없어요, 아니에요).'),
     T('imnida-question', 'formálna otázka na 까', 'formal-imnida', 'Formálna otázka končí na 입니까? / 습니까? – 입니다 a 습니다 patria len do oznamovacej vety.'),
     T('qw-who-what', '누구 vs. 뭐', 'question-words', '누구 = kto (pýtaš sa na osobu), 뭐 / 무엇 = čo (pýtaš sa na vec).'),
@@ -92,6 +96,10 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
     T('contraction-nuga', '누구가 → 누가', 'particle-contractions', '누구 sa s časticou podmetu spája na 누가. Tvar ✗ 누구가 sa nepoužíva.'),
     T('topic-vs-subject-answer', 'odpoveď na „kto?“ / „čo?“', 'topic-or-subject', 'Na otázku 누가…? alebo 뭐가…? odpovieš s 이 / 가, lebo práve to slovo je nová informácia. 은 / 는 len povie, o kom je reč.'),
     T('contrast-nuance', 'neutrálne 이/가 vs. protiklad 은/는', 'topic-or-subject', '책이 있어요 je neutrálne „mám knihu“. 책은 있어요 pridáva protiklad: „knihu mám – ale niečo iné nie“.'),
+    T('verb-missing-contraction', 'chýba stiahnutie (가아요 → 가요)', 'present-ayo-eoyo', 'Keď kmeň končí na ㅏ, ㅓ alebo ㅕ, samohlásky splynú a stiahnutie je povinné: 가 + 아요 → 가요, 서 + 어요 → 서요. Aj 오다 má len 와요. ✗ 가아요, ✗ 오아요 neexistujú.'),
+    T('verb-haeyo', '하다 → 해요', 'present-ayo-eoyo', 'Slovesá na 하다 majú vlastné pravidlo: 하 + 여요 → 해요. ✗ 하아요 ani ✗ 하어요 neexistujú, hoci 하 obsahuje ㅏ.'),
+    T('verb-formal-batchim', 'ㅂ니다 / 습니다 podľa 받침', 'verbs-formal', 'Kmeň na samohlásku dostane ㅂ do poslednej slabiky: 가 → 갑니다. Kmeň na spoluhlásku dostane 습니다: 먹 → 먹습니다. ✗ 가습니다, ✗ 먹ㅂ니다.'),
+    T('verb-dictionary-form', 'slovníkový tvar vo vete', 'verbs-stem', 'Tvar na -다 je len heslo v slovníku. Vo vete sloveso vždy časuješ: 먹다 → 먹어요 (alebo formálne 먹습니다).'),
     T('word-order', 'slovosled', 'copula-ieyo', 'Sloveso stojí vždy na konci vety a každá častica hneď za slovom, ku ktorému patrí.'),
   ].map((t) => [t.id, t]),
 ) as Record<TrapId, Trap>;

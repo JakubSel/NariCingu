@@ -8,6 +8,7 @@ import type { TrapId } from '../../data/exercises/traps.ts';
 import type { NameSet } from '../../data/exercises/names.ts';
 import type { Chunk } from '../grammar/breakdown.ts';
 import type { Distance } from '../grammar/forms.ts';
+import type { VerbForm, VerbRuleId } from '../verbs/conjugate.ts';
 
 export type { TrapId };
 
@@ -17,7 +18,11 @@ export type ExerciseType = (typeof EXERCISE_TYPES)[number];
 /** Particle exercises ("Častice") – same item model, separate type list. */
 export const PARTICLE_TYPES = ['p-fill', 'p-situation', 'p-contrast', 'p-roles', 'p-judge', 'p-build'] as const;
 export type ParticleType = (typeof PARTICLE_TYPES)[number];
-export type AnyExerciseType = ExerciseType | ParticleType;
+
+/** Verb exercises ("Slovesá"). v-fill and v-error are sentence items, the others are VerbItems. */
+export const VERB_TYPES = ['v-form', 'v-build', 'v-rule', 'v-back', 'v-fill', 'v-error'] as const;
+export type VerbType = (typeof VERB_TYPES)[number];
+export type AnyExerciseType = ExerciseType | ParticleType | VerbType;
 
 export type ParticleRole = 'topic' | 'subject' | 'object';
 
@@ -80,6 +85,32 @@ interface ItemBase {
   noteId?: string;
   source: 'hand' | 'gen';
   particle?: ParticleData;
+  /** Verb items: the verb and the form that is practised (feedback shows the conjugation steps). */
+  verb?: VerbData;
+}
+
+export interface VerbData {
+  /** Dictionary form of the conjugated head (마시다). */
+  dictionary: string;
+  form: VerbForm;
+  /** Practice-only verb from the handout (not course vocabulary). */
+  practice: boolean;
+}
+
+/** A verb on its own (Vytvor tvar, Poskladaj tvar, Ktoré pravidlo?, Späť na slovník). */
+export interface VerbItem extends ItemBase {
+  kind: 'verb';
+  verb: VerbData;
+  /** Slovak meaning of the verb. */
+  meaning: string;
+  /** Word reference for the popover (`v:<vocab id>` or `x:<korean>`). */
+  ref: string;
+}
+
+export interface RuleChoice {
+  rule: VerbRuleId;
+  correct: boolean;
+  trap?: TrapId;
 }
 
 /** Distance scene: who stands where and where the object is. */
@@ -169,6 +200,14 @@ export interface JudgeQuestion {
   trap?: TrapId;
   note?: string;
 }
+export interface ErrorQuestion {
+  type: 'error' | 'v-error';
+  item: SentenceItem;
+  shown: Seg[];
+  wrongAt: number;
+  trap: TrapId;
+  note?: string;
+}
 export interface BuildQuestion {
   type: 'build' | 'p-build';
   item: SentenceItem;
@@ -180,11 +219,15 @@ export type Question =
   | BuildQuestion
   | { type: 'p-roles'; item: SentenceItem; chunks: Chunk[] }
   | { type: 'p-contrast'; item: ContrastItem; /** Order of the sentences and of the meanings (indexes into `pair`). */ shown: number[]; meanings: number[] }
-  | { type: 'fill' | 'distance' | 'p-fill' | 'p-situation'; item: SentenceItem; gapAt: number; options: Choice[] }
+  | { type: 'fill' | 'distance' | 'p-fill' | 'p-situation' | 'v-fill'; item: SentenceItem; gapAt: number; options: Choice[] }
   | { type: 'translate'; item: SentenceItem; options: Choice[] }
   | { type: 'answer'; item: AnswerItem; options: Choice[] }
   | { type: 'transform'; item: TransformItem; options: Choice[] }
-  | { type: 'error'; item: SentenceItem; shown: Seg[]; wrongAt: number; trap: TrapId; note?: string };
+  | ErrorQuestion
+  | { type: 'v-form'; item: VerbItem; options: Choice[] }
+  | { type: 'v-back'; item: VerbItem; options: Choice[] }
+  | { type: 'v-rule'; item: VerbItem; options: RuleChoice[] }
+  | { type: 'v-build'; item: VerbItem; tiles: Tile[] };
 
 /** Result of one answered question. */
 export interface AnswerResult {

@@ -2,7 +2,7 @@
 
 import { COURSE_LESSONS, SESSION_LENGTHS, type ExerciseSetup } from './context.ts';
 import type { ExerciseStats } from './session.ts';
-import { EXERCISE_TYPES, PARTICLE_TYPES, type ExerciseType, type ParticleType, type TrapId } from './types.ts';
+import { EXERCISE_TYPES, PARTICLE_TYPES, VERB_TYPES, type ExerciseType, type ParticleType, type TrapId, type VerbType } from './types.ts';
 import { EXERCISES_KEY } from '../storage/migrate.ts';
 import { createStore } from '../store';
 
@@ -20,6 +20,8 @@ export const DEFAULT_SETUP: ExerciseSetup = {
   types: [...EXERCISE_TYPES],
   particles: false,
   particleTypes: [...PARTICLE_TYPES],
+  verbs: false,
+  verbTypes: [...VERB_TYPES],
   length: 10,
 };
 
@@ -35,6 +37,9 @@ export function sanitizeSetup(saved: unknown): ExerciseSetup {
   const particleTypes = Array.isArray(s.particleTypes)
     ? s.particleTypes.filter((t): t is ParticleType => PARTICLE_TYPES.includes(t as ParticleType))
     : DEFAULT_SETUP.particleTypes;
+  const verbTypes = Array.isArray(s.verbTypes)
+    ? s.verbTypes.filter((t): t is VerbType => VERB_TYPES.includes(t as VerbType))
+    : DEFAULT_SETUP.verbTypes;
   return {
     lessons,
     supplement: typeof s.supplement === 'boolean' ? s.supplement : DEFAULT_SETUP.supplement,
@@ -42,6 +47,8 @@ export function sanitizeSetup(saved: unknown): ExerciseSetup {
     types: types.length ? types : DEFAULT_SETUP.types,
     particles: typeof s.particles === 'boolean' ? s.particles : DEFAULT_SETUP.particles,
     particleTypes,
+    verbs: typeof s.verbs === 'boolean' ? s.verbs : DEFAULT_SETUP.verbs,
+    verbTypes,
     length: SESSION_LENGTHS.includes(s.length as never) ? (s.length as ExerciseSetup['length']) : DEFAULT_SETUP.length,
   };
 }

@@ -2,8 +2,9 @@
 
 import { shuffle } from '../utils.ts';
 import { nuanceNote } from './nuance.ts';
-import { acceptedTexts, applyAlt, isAccepted, isSingleSegment, normalize, render } from './segments.ts';
-import type { Alternative, AnswerResult, BuildQuestion, Choice, ContrastItem, ExerciseType, Item, JudgeQuestion, Question, Seg, Sentence, SentenceItem, Slot, Tile, TrapId } from './types.ts';
+import { acceptedTexts, applyAlt, isAccepted, isSingleSegment, normalize, render, w } from './segments.ts';
+import { verbAnswer, verbItemTraps } from './verbs.ts';
+import type { Alternative, AnswerResult, BuildQuestion, Choice, ContrastItem, ErrorQuestion, ExerciseType, Item, JudgeQuestion, Question, Seg, Sentence, SentenceItem, Slot, Tile, TrapId, VerbItem } from './types.ts';
 
 interface WrongVariant {
   segs: Seg[];
@@ -175,12 +176,16 @@ export function checkBuild(q: BuildQuestion, order: Tile[]): AnswerResult {
   return { correct: false, trap: trapTile?.trap ?? 'word-order' };
 }
 
-export function checkError(q: Extract<Question, { type: 'error' }>, tapped: number): AnswerResult {
+export function checkError(q: ErrorQuestion, tapped: number): AnswerResult {
   return tapped === q.wrongAt ? { correct: true } : { correct: false, trap: q.trap, note: q.note };
 }
 
+export type VerbItemQuestion = Extract<Question, { item: VerbItem }>;
+export const isVerbItemQuestion = (q: Question): q is VerbItemQuestion => q.item.kind === 'verb';
+
 /** The correct sentence of a question (shown in the feedback). */
 export function correctSentence(q: Question): { segs: Seg[]; end: Sentence['end'] } {
+  if (isVerbItemQuestion(q)) return { segs: [w(verbAnswer(q.item, q.type), q.item.ref)], end: '' };
   if (q.type === 'answer') return { segs: q.item.answer.segs, end: q.item.answer.end };
   if (q.type === 'transform') return { segs: q.item.target.segs, end: q.item.target.end };
   if (q.type === 'p-contrast') return q.item.pair[0];
@@ -188,8 +193,9 @@ export function correctSentence(q: Question): { segs: Seg[]; end: Sentence['end'
 }
 
 /** Traps an item can test (for weighting by the learner's weak spots). */
-export function itemTraps(item: Item | ContrastItem): TrapId[] {
+export function itemTraps(item: Item | ContrastItem | VerbItem): TrapId[] {
   if (item.kind === 'contrast') return item.particle?.trapIds ?? [];
+  if (item.kind === 'verb') return verbItemTraps(item);
   const s = item.kind === 'answer' ? item.answer : item.kind === 'transform' ? item.target : item.sentence;
   return [...new Set(s.slots.flatMap((sl) => sl.alts.map((a) => a.trap)))];
 }

@@ -1016,10 +1016,16 @@ export const TOPIC_TEMPLATES: Record<string, TemplateDef[]> = {
 };
 
 /** Up to `count` distinct generated items for a topic (both registers where the template supports them). */
+/** Topics that drill verb conjugation: their formal items need the "Formálne tvary slovies" setting. */
+export const VERB_DRILL_TOPICS = new Set(['present-ayo-eoyo']);
+
+export const registerAllowed = (topicId: string, register: Register, ctx: Pick<GenContext, 'formalVerbs'>) =>
+  register === 'polite' || ctx.formalVerbs || !VERB_DRILL_TOPICS.has(topicId);
+
 export function generateItems(topicId: string, ctx: GenContext, count: number): Item[] {
   const templates = TOPIC_TEMPLATES[topicId] ?? [];
   const out = new Map<string, Item>();
-  const runs = templates.flatMap((t) => t.registers.map((r) => [t, r] as const));
+  const runs = templates.flatMap((t) => t.registers.filter((r) => registerAllowed(topicId, r, ctx)).map((r) => [t, r] as const));
   if (!runs.length) return [];
   for (let attempt = 0; attempt < count * 6 && out.size < count; attempt++) {
     const [t, r] = runs[attempt % runs.length];
