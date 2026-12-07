@@ -55,7 +55,7 @@ export function supportedTypes(item: Item): ExerciseType[] {
 const pick = <T>(arr: readonly T[], rnd: () => number) => arr[Math.floor(rnd() * arr.length)];
 
 /** Whole-sentence options: the correct sentence + up to `max` - 1 distinct wrong versions. */
-function sentenceChoices(s: Sentence, rnd: () => number, max = 4): Choice[] {
+export function sentenceChoices(s: Sentence, rnd: () => number, max = 4): Choice[] {
   const wrongs = shuffle(wrongVariants(s), rnd);
   // prefer different traps
   const byTrap = new Map<string, WrongVariant>();

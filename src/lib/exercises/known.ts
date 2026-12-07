@@ -6,7 +6,7 @@ import { TAUGHT_ENDINGS, TAUGHT_PHRASES, TAUGHT_WORDS } from '../../data/taught.
 import vocabulary from '../../data/vocabulary.json';
 import { NAME_SETS } from '../../data/exercises/names.ts';
 import { conjugate } from '../verbs/conjugate.ts';
-import { COURSE, lexByForm, lexByKorean, type Lex } from './context.ts';
+import { COURSE, lexByForm, lexByRef, type Lex } from './context.ts';
 import type { Seg } from './types.ts';
 
 /** Indexes of segments that belong to a taught fixed phrase (이름이 뭐예요, …에 살아요, …에서 왔어요). */
@@ -67,9 +67,10 @@ export function classifySegs(segs: readonly Seg[], extraNames: readonly string[]
   const names = new Set([...NAMES, ...extraNames]);
   const out: Token[] = [];
   segs.forEach((seg, at) => {
-    const t = seg.t;
+    // punctuation written with a word (네, / 음…) does not change the word
+    const t = seg.t.replace(/[,.!?…~]+$/u, '');
     if (!t) return;
-    const lex = (seg.ref ? undefined : lexByForm(t)) ?? (seg.ref ? lexByKorean(seg.ref.slice(2)) ?? lexByForm(seg.ref.slice(2)) : undefined);
+    const lex = (seg.ref ? lexByRef(seg.ref) : undefined) ?? lexByForm(t);
     const push = (kind: TokenKind, l?: Lex) => out.push({ at, seg, kind, ...(l ? { lex: l } : {}) });
     if (seg.tag === 'personal') return push('personal');
     if (seg.tag === 'name' || names.has(t)) return push('name');

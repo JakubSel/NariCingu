@@ -42,6 +42,8 @@
     { "korean": "뒤", "meaning": "zadná strana; za (뒤에)" },
     { "korean": "옆", "meaning": "bok; vedľa (옆에)" },
     { "korean": "이름", "meaning": "meno" },
-    { "korean": "살다", "meaning": "bývať, žiť", "forms": ["살아요"] }
+    { "korean": "살다", "meaning": "bývať, žiť", "forms": ["살아요"] },
+    { "korean": "테이블", "meaning": "stôl (v kaviarni, reštaurácii)" },
+    { "korean": "카운터", "meaning": "pult (v kaviarni, obchode)" }
   ]
 }
