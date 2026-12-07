@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import PlayButton from '../../components/PlayButton';
 import { PronunciationText } from '../../components/Pronunciation';
@@ -61,25 +61,65 @@ export function CastSmiley({ member, expression, beat, still, className }: { mem
   return <Smiley expression={expression} name={member.sk} female={member.female} accessory={def.accessory} face={def.face} beat={beat} still={still} className={className} />;
 }
 
-function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+export function Toggle({ on, onClick, children, label, className }: { on: boolean; onClick: () => void; children: ReactNode; label?: string; className?: string }) {
   return (
     <button
       type="button"
       aria-pressed={on}
+      aria-label={label}
       onClick={onClick}
-      className={cn('min-h-[36px] rounded-lg px-2 text-xs font-semibold transition', on ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800')}
+      className={cn(
+        'min-h-[44px] min-w-[44px] shrink-0 rounded-lg px-2 text-xs font-semibold transition',
+        className, on ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800',
+      )}
     >
       {children}
     </button>
   );
 }
 
+// ---------------------------------------------------------------------------
+// translations: hidden by default, revealed per bubble or option with „Preklad“ until the turn ends
+
+/** Keys of the bubbles and options whose translation the learner revealed in the current turn. */
+export type Revealed = readonly string[];
+
+/** What the „Preklad“ button does: show / hide the translation of one bubble or option (nothing else). */
+export const toggleRevealed = (r: Revealed, key: string): Revealed => (r.includes(key) ? r.filter((k) => k !== key) : [...r, key]);
+
+/** Revealed translations after an answer: a retry keeps them (same turn), otherwise the next turn starts hidden. */
+export const revealedAfter = (r: Revealed, outcome: 'correct' | 'retry' | 'reveal'): Revealed => (outcome === 'retry' ? r : []);
+
+/** Reveal state of the current turn (the player clears it when a turn ends). */
+export const RevealContext = createContext<{ revealed: Revealed; toggle: (key: string) => void }>({ revealed: [], toggle: () => {} });
+
 /**
- * Korean text of a bubble with audio and the pronunciation toggle. The Slovak translation is shown when `sk` is given
- * – callers pass it only when „Zobraziť preklad“ is on (or after the turn); there is no toggle that reveals it.
+ * The translation of one bubble or option: always shown with „Vždy zobraziť preklady“, else behind its own „Preklad“
+ * button. Without a `key` (the learner's own bubble, the revealed answer) it is feedback and simply shown.
  */
-export function BubbleText({ segs, end, sk: skText, emoji }: { segs: Seg[]; end: End; sk?: string; emoji?: string }) {
+export function useTranslation(key?: string) {
+  const { prefs } = useSceneData();
+  const { revealed, toggle } = useContext(RevealContext);
+  const always = prefs.translation || key === undefined;
+  return { always, shown: always || revealed.includes(key!), toggle: () => key !== undefined && toggle(key) };
+}
+
+/** The „Preklad“ button of a bubble or option. */
+export function TranslationToggle({ on, onClick, of }: { on: boolean; onClick: () => void; of?: string }) {
+  return (
+    <Toggle on={on} onClick={onClick} label={of ? `${t.reveal}: ${of}` : undefined}>
+      {t.reveal}
+    </Toggle>
+  );
+}
+
+/**
+ * Korean text of a bubble with audio, pronunciation and the translation (see `useTranslation`; `revealKey` identifies
+ * the bubble within the turn).
+ */
+export function BubbleText({ segs, end, sk: skText, emoji, revealKey }: { segs: Seg[]; end: End; sk?: string; emoji?: string; revealKey?: string }) {
   const [showPron, setShowPron] = useState(false);
+  const tr = useTranslation(revealKey);
   const text = render(segs, end);
   const p = showPron ? pronounce(text) : null;
   return (
@@ -89,12 +129,17 @@ export function BubbleText({ segs, end, sk: skText, emoji }: { segs: Seg[]; end:
         {emoji && <span aria-hidden> {emoji}</span>}
       </div>
       {p && <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />}
-      {skText && <div className="text-sm text-slate-600 dark:text-slate-300">{skText}</div>}
+      {skText && tr.shown && (
+        <div data-translation className="text-sm text-slate-600 dark:text-slate-300">
+          {skText}
+        </div>
+      )}
       <div className="-mb-1 -ml-1 mt-1 flex flex-wrap items-center gap-1">
         <PlayButton text={text} size="sm" variant="ghost" title={t.play} />
         <Toggle on={showPron} onClick={() => setShowPron(!showPron)}>
           {t.pronunciation}
         </Toggle>
+        {skText && !tr.always && <TranslationToggle on={tr.shown} onClick={tr.toggle} />}
       </div>
     </div>
   );

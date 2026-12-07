@@ -298,7 +298,7 @@ and add it to `SCENES`. The `id` is stable: it keys the best result, the statist
     answer the turn is *open*: each answer has an `intent` (the Ľahšie mode first shows the intents) and may `set` a
     flag that later turns react to.
   - `wrong`: wrong options, each with a `trap` id from `src/data/exercises/traps.ts` and/or a `note`; `for: n` ties
-    one to answer `n`. `sk` is the option's Slovak meaning, shown with „Zobraziť preklad“. A grammar slip means the
+    one to answer `n`. `sk` is the option's Slovak meaning, shown under its „Preklad“ button. A grammar slip means the
     same as its answer and needs none. An option that says something else needs its own `sk` (the tests check this):
     yes ↔ no, stay ↔ go, this ↔ that, live ↔ come from, 이에요 ↔ 있어요, or no trap.
   - `topics`: grammar topics for the statistics and the grammar link.
@@ -322,9 +322,12 @@ In Slovak text, `{country:g}` and `{d1:a}` choose a case, and `{country:ko}` giv
 `{@.country:nat}` gives a cast member's nationality (Japonka). `{@?žartoval|žartovala}` picks the form that fits
 the speaker's gender (`{@friend?…|…}` for another role).
 
-**Translations.** „Zobraziť preklad“ (`prefs.translation`, off by default) shows the Slovak translation under every
-character line and answer option. When it is off, nothing reveals it during a turn. Only the feedback after an answer
-may show the translation of the correct answer. `translation.test.tsx` renders every turn to check this.
+**Translations.** Translations are hidden by default. Every character bubble and every answer option has its own
+„Preklad“ button (tiles have none), which shows or hides the translation of that bubble or option only. A revealed
+translation stays until the turn ends (`revealedAfter`: a retry is the same turn); the next turn starts hidden.
+Revealing never touches hearts or statistics. „Vždy zobraziť preklady“ (`prefs.translation`, off by default) shows all
+translations and hides the buttons. The feedback after an answer may always show the correct answer's translation.
+`translation.test.tsx` renders every turn to check this.
 
 Turns can carry `when` conditions:
 
@@ -485,7 +488,7 @@ anglická časť (*Adding a course lesson*, *Exercises*, *Pronunciation engine*)
 | **Cvičenia** | vety s pascami; vyberáš, **čo chceš precvičiť** (témy podľa významu: byť a nebyť, mať a kde niečo je, častice, slovesá, vety a frázy – značka T8 = týždeň) a **ktoré slovíčka** (lekcie, druhy slov, len tie, ktoré už vieš / ešte nevieš); 9 typov cvičení (je veta správna?, doplň, vyber preklad, blízko alebo ďaleko, poskladaj vetu, nájdi chybu, prečítaj a odpovedz, premeň vetu, skladaj zo slabík) plus šesť typov na častice a šesť na slovesá; **Skladanie krok za krokom** – od slova zo slabík po celú vetu v piatich krokoch; po každej odpovedi vysvetlenie, výslovnosť, zvuk a odkaz na gramatiku; chyby a štatistika podľa tém; formálne tvary slovies sa zapínajú v Nastaveniach |
 | **Pravidlá výslovnosti** | všetky zvukové zmeny s príkladmi zo slovíčok kurzu, pole „Vyskúšaj“ pre ľubovoľné slovo |
 | **Precvičovanie** | tri časti: tréner výslovnosti (ㄱㄲㅋ, ㄷㄸㅌ …), tréning počúvania (5 typov × 3 úrovne), písanie rukou |
-| **Cvičenia – Obrázky a Scénky** | **Čo je na obrázku**: otázky o nakreslených obrázkoch (izba, trieda, ulica, kaviareň) – kde čo je, čo tam je, blízko / ďaleko; **Scénky**: rozhovory so smajlíkmi (fanmeeting, kaviareň, mesto, izba, trieda, trh, spolužiak, kdráma), sympatie ❤️, ľahšia (vyberáš) alebo ťažšia (skladáš) verzia, údaje „O mne“, slovenský preklad sa dá zapnúť („Zobraziť preklad“), s menami TWICE ako hranie rolí |
+| **Cvičenia – Obrázky a Scénky** | **Čo je na obrázku**: otázky o nakreslených obrázkoch (izba, trieda, ulica, kaviareň) – kde čo je, čo tam je, blízko / ďaleko; **Scénky**: rozhovory so smajlíkmi (fanmeeting, kaviareň, mesto, izba, trieda, trh, spolužiak, kdráma), sympatie ❤️, ľahšia (vyberáš) alebo ťažšia (skladáš) verzia, údaje „O mne“, slovenský preklad pri každej bubline a možnosti (tlačidlo „Preklad“ alebo „Vždy zobraziť preklady“), s menami TWICE ako hranie rolí |
 | **Príbehy** | krátke kórejské príbehy s ozajstným hlasom: zvýraznená aktuálna veta, skok na vetu kliknutím, opakovanie vety, rýchlosť 0,75–1,25×, slovenský preklad a poznámky k výslovnosti |
 
 Kvízy sa prispôsobujú: zvuky, pri ktorých sa mýliš, sa objavujú častejšie. Po chybe sa automaticky

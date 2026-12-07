@@ -38,7 +38,23 @@ import { cn } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import KoreanText from '../exercises/KoreanText';
 import TileBuilder from '../exercises/TileBuilder';
-import { BubbleText, CastSmiley, CharacterBubble, DifficultySwitch, Explanation, Hearts, MyBubble, PropView, Rain } from './parts';
+import {
+  BubbleText,
+  CastSmiley,
+  CharacterBubble,
+  DifficultySwitch,
+  Explanation,
+  Hearts,
+  MyBubble,
+  PropView,
+  Rain,
+  RevealContext,
+  revealedAfter,
+  toggleRevealed,
+  TranslationToggle,
+  useTranslation,
+  type Revealed,
+} from './parts';
 import { useReducedMotion } from './Smiley';
 
 const t = sk.exercises.scenes;
@@ -78,6 +94,9 @@ function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe
   const [faces, setFaces] = useState<Partial<Record<CharacterId, { e: Expression; beat: number }>>>({});
   const [phase, setPhase] = useState<'title' | 'run' | 'end'>(scene.drama ? 'title' : 'run');
   const [answered, setAnswered] = useState<Record<string, string[]>>({});
+  // translations revealed with „Preklad“ in this turn; never part of the answer (hearts, statistics)
+  const [revealed, setRevealed] = useState<Revealed>([]);
+  const reveal = useMemo(() => ({ revealed, toggle: (key: string) => setRevealed((r) => toggleRevealed(r, key)) }), [revealed]);
   const bottom = useRef<HTMLDivElement>(null);
   const seq = useRef(0);
   const uid = () => `e${seq.current++}`;
@@ -144,6 +163,8 @@ function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe
     }
     if (outcome !== 'retry' && a.highlight) setAnswered((x) => ({ ...x, [a.key]: a.highlight! }));
     setLog((l) => [...l, ...entries]);
+    // the turn is over: revealed translations hide again (a retry is still the same turn)
+    setRevealed((r) => revealedAfter(r, outcome));
     setPs(state);
   };
 
@@ -180,41 +201,45 @@ function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe
       </header>
       <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">{scene.intro}</p>
 
-      <div className="space-y-3" aria-live="polite">
-        {log.map((entry) => {
-          if (entry.kind === 'line') return <LineBubble key={entry.id} line={entry} member={castOf(entry.who)} placement={play.placement} highlight={entry.askKey ? answered[entry.askKey] : undefined} />;
-          if (entry.kind === 'me')
-            return (
-              <MyBubble key={entry.id} wrong={entry.wrong}>
-                <BubbleText segs={entry.segs} end={entry.end} sk={entry.sk} />
-              </MyBubble>
-            );
-          return <Explanation key={entry.id} tone={entry.tone} trap={entry.trap} note={entry.note} topicId={entry.topicId} misread={entry.misread} reveal={entry.reveal} />;
-        })}
-      </div>
+      <RevealContext.Provider value={reveal}>
+        <div className="space-y-3" aria-live="polite">
+          {log.map((entry) => {
+            if (entry.kind === 'line')
+              return <LineBubble key={entry.id} revealKey={entry.id} line={entry} member={castOf(entry.who)} placement={play.placement} highlight={entry.askKey ? answered[entry.askKey] : undefined} />;
+            if (entry.kind === 'me')
+              return (
+                <MyBubble key={entry.id} wrong={entry.wrong}>
+                  <BubbleText segs={entry.segs} end={entry.end} sk={entry.sk} />
+                </MyBubble>
+              );
+            return <Explanation key={entry.id} tone={entry.tone} trap={entry.trap} note={entry.note} topicId={entry.topicId} misread={entry.misread} reveal={entry.reveal} />;
+          })}
+        </div>
 
-      {ask && <AskPanel key={`${ask.key}-${ps.attempt}`} play={play} ask={ask} face={faceOf(ask.who)} beat={faces[ask.who]?.beat ?? 0} onFace={(e) => setFace(ask.who, e)} onAnswer={onAnswer} />}
+        {ask && <AskPanel key={`${ask.key}-${ps.attempt}`} play={play} ask={ask} face={faceOf(ask.who)} beat={faces[ask.who]?.beat ?? 0} onFace={(e) => setFace(ask.who, e)} onAnswer={onAnswer} />}
+      </RevealContext.Provider>
       <div ref={bottom} className="h-4" />
     </div>
   );
 }
 
-/** A character line: the Slovak translation only with „Zobraziť preklad“ (no toggle reveals it during a turn). */
+/** A character line; its translation is behind its own „Preklad“ button (or always shown, see `useTranslation`). */
 export function LineBubble({
   line,
+  revealKey,
   member,
   placement,
   highlight,
 }: {
   line: { segs: Seg[]; end: End; sk: string; face: Expression; prop?: Prop; note?: string };
+  revealKey: string;
   member: CastMember;
   placement?: Placement;
   highlight?: string[];
 }) {
-  const { prefs } = useSceneData();
   return (
     <CharacterBubble member={member} expression={line.face} prop={line.prop && <PropView prop={line.prop} placement={placement} highlight={highlight} />}>
-      <BubbleText segs={line.segs} end={line.end} sk={prefs.translation ? line.sk : undefined} />
+      <BubbleText segs={line.segs} end={line.end} sk={line.sk} revealKey={revealKey} />
       {line.note && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{line.note}</p>}
     </CharacterBubble>
   );
@@ -285,19 +310,7 @@ export function AskPanel({
         ) : (
           <div className="mt-3 flex flex-col gap-2">
             {options.map((o, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => choose(o)}
-                className="min-h-[44px] w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-lg transition hover:border-indigo-300 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-900"
-              >
-                <KoreanText segs={o.segs} end={o.end} scope={ALL_COURSE_WORDS} />
-                {prefs.translation && (
-                  <span data-translation className="mt-0.5 block text-sm text-slate-600 dark:text-slate-300">
-                    {o.sk}
-                  </span>
-                )}
-              </button>
+              <OptionRow key={i} option={o} onChoose={() => choose(o)} />
             ))}
             {open && (
               <button type="button" className="btn-ghost min-h-[44px] self-start text-sm" onClick={() => setIntent(null)}>
@@ -389,6 +402,31 @@ function EndScreen({ play, ps, log, onAgain, onNext }: { play: Playthrough; ps: 
           {t.back}
         </Link>
       </div>
+    </div>
+  );
+}
+
+/** Key of an option's translation within the turn (options are drawn anew on a retry, the text stays). */
+export const optionRevealKey = (o: AskChoice) => `opt:${render(o.segs, o.end)}`;
+
+/** One option of "Vyber odpoveď" with its own „Preklad“ button beside it (not inside: a button within a button). */
+function OptionRow({ option: o, onChoose }: { option: AskChoice; onChoose: () => void }) {
+  const tr = useTranslation(optionRevealKey(o));
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={onChoose}
+        className="min-h-[44px] min-w-0 flex-1 rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-lg transition hover:border-indigo-300 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-900"
+      >
+        <KoreanText segs={o.segs} end={o.end} scope={ALL_COURSE_WORDS} />
+        {tr.shown && (
+          <span data-translation className="mt-0.5 block text-sm text-slate-600 dark:text-slate-300">
+            {o.sk}
+          </span>
+        )}
+      </button>
+      {!tr.always && <TranslationToggle on={tr.shown} onClick={tr.toggle} of={render(o.segs, o.end)} />}
     </div>
   );
 }
