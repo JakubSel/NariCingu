@@ -25,7 +25,7 @@ export const CLASSROOM_SCENE: SceneDef = {
       wrong: [
         { ko: '네, 학생 +이에요.', trap: 'register-mismatch' },
         { ko: '네, 학생 +입니까.', trap: 'imnida-question' },
-        { ko: '아니요, 학생 +입니다.', trap: 'yes-no-polarity' },
+        { ko: '아니요, 학생 +입니다.', sk: 'Nie, som študent / študentka.', trap: 'yes-no-polarity' },
       ],
     },
     {
@@ -43,7 +43,7 @@ export const CLASSROOM_SCENE: SceneDef = {
         },
       ],
       wrong: [
-        { ko: '네, {job} +입니다.', trap: 'yes-no-polarity' },
+        { ko: '네, {job} +입니다.', sk: 'Áno, som {job}.', trap: 'yes-no-polarity' },
         { ko: '아니요, {job} +(이에요).', trap: 'register-mismatch' },
         { ko: '아니요, {job} +입니까.', trap: 'imnida-question' },
       ],
@@ -64,7 +64,7 @@ export const CLASSROOM_SCENE: SceneDef = {
         { ko: '아니요, 숙제 +가 없어요.', trap: 'register-mismatch', for: 1 },
         { ko: '네, 숙제 +를 있습니다.', trap: 'slovak-accusative-with-iss', for: 0 },
         { ko: '아니요, 숙제 +가 안 있습니다.', trap: 'an-itda', for: 1 },
-        { ko: '네, 숙제 +가 없습니다.', trap: 'yes-no-polarity' },
+        { ko: '네, 숙제 +가 없습니다.', sk: 'Áno, nemám úlohu.', trap: 'yes-no-polarity' },
       ],
     },
     { kind: 'line', who: 'teacher', ko: '네, 감사합니다.', sk: 'Dobre, ďakujem.', reply: true, when: ['hw'] },
@@ -81,7 +81,12 @@ export const CLASSROOM_SCENE: SceneDef = {
       joke: 'homework',
       answers: [{ ko: '숙제 +는 하나 +입니다.', sk: 'Úloha je jedna.', variants: ['하나 +입니다.'] }],
       wrong: [
-        { ko: '숙제 +는 백_개 +입니다.', note: 'To bol len vtip – 농담이에요. Úloha je jedna: 하나.' },
+        {
+          ko: '숙제 +는 백_개 +입니다.',
+          sk: 'Úloh je sto.',
+          misread: true,
+          note: '{@} {@?žartoval|žartovala} (농담이에요 = žartujem) – v skutočnosti je úloha len jedna: 하나.',
+        },
         { ko: '숙제 +는 하나 +예요.', trap: 'register-mismatch' },
         { ko: '숙제 +는 하나 +입니까.', trap: 'imnida-question' },
       ],
@@ -95,10 +100,10 @@ export const CLASSROOM_SCENE: SceneDef = {
       task: '{@} odchádza, ty zostávaš v triede. Rozlúč sa.',
       topics: ['introductions'],
       when: ['coin:leave'],
-      answers: [{ ko: '안녕히_가세요.', sk: 'Dovidenia.', variants: ['네, 안녕히_가세요.'] }],
+      answers: [{ ko: '안녕히_가세요.', sk: 'Dovidenia (choďte v pokoji).', variants: ['네, 안녕히_가세요.'] }],
       wrong: [
-        { ko: '안녕히_계세요.', trap: 'goodbye-stay-go' },
-        { ko: '안녕하세요.', trap: 'goodbye-stay-go', note: '안녕하세요 je pozdrav na začiatku stretnutia.' },
+        { ko: '안녕히_계세요.', sk: 'Dovidenia (zostaňte v pokoji).', trap: 'goodbye-stay-go' },
+        { ko: '안녕하세요.', sk: 'Dobrý deň.', trap: 'goodbye-stay-go', note: '안녕하세요 je pozdrav na začiatku stretnutia.' },
       ],
     },
     { kind: 'line', who: 'teacher', ko: '안녕히_계세요!', sk: 'Dovidenia!', mood: 'happy', reply: true, when: ['coin:leave'] },
@@ -110,10 +115,10 @@ export const CLASSROOM_SCENE: SceneDef = {
       task: 'Odchádzaš ty, {@} zostáva v triede. Rozlúč sa.',
       topics: ['introductions'],
       when: ['!coin:leave'],
-      answers: [{ ko: '네, 안녕히_계세요.', sk: 'Áno. Dovidenia.', variants: ['안녕히_계세요.'] }],
+      answers: [{ ko: '네, 안녕히_계세요.', sk: 'Áno. Dovidenia (zostaňte v pokoji).', variants: ['안녕히_계세요.'] }],
       wrong: [
-        { ko: '네, 안녕히_가세요.', trap: 'goodbye-stay-go' },
-        { ko: '아니요, 안녕히_계세요.', trap: 'yes-no-polarity' },
+        { ko: '네, 안녕히_가세요.', sk: 'Áno. Dovidenia (choďte v pokoji).', trap: 'goodbye-stay-go' },
+        { ko: '아니요, 안녕히_계세요.', sk: 'Nie. Dovidenia (zostaňte v pokoji).', trap: 'yes-no-polarity' },
       ],
     },
     { kind: 'line', who: 'teacher', ko: '네, 안녕히_가세요!', sk: 'Dobre, dovidenia!', mood: 'happy', reply: true, when: ['!coin:leave'] },

@@ -74,9 +74,11 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
   );
 }
 
-/** Korean text of a bubble with audio, pronunciation and translation toggles. */
-export function BubbleText({ segs, end, sk: skText, translated, emoji }: { segs: Seg[]; end: End; sk?: string; translated: boolean; emoji?: string }) {
-  const [showSk, setShowSk] = useState(translated);
+/**
+ * Korean text of a bubble with audio and the pronunciation toggle. The Slovak translation is shown when `sk` is given
+ * – callers pass it only when „Zobraziť preklad“ is on (or after the turn); there is no toggle that reveals it.
+ */
+export function BubbleText({ segs, end, sk: skText, emoji }: { segs: Seg[]; end: End; sk?: string; emoji?: string }) {
   const [showPron, setShowPron] = useState(false);
   const text = render(segs, end);
   const p = showPron ? pronounce(text) : null;
@@ -87,17 +89,12 @@ export function BubbleText({ segs, end, sk: skText, translated, emoji }: { segs:
         {emoji && <span aria-hidden> {emoji}</span>}
       </div>
       {p && <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />}
-      {showSk && skText && <div className="text-sm text-slate-600 dark:text-slate-300">{skText}</div>}
+      {skText && <div className="text-sm text-slate-600 dark:text-slate-300">{skText}</div>}
       <div className="-mb-1 -ml-1 mt-1 flex flex-wrap items-center gap-1">
         <PlayButton text={text} size="sm" variant="ghost" title={t.play} />
         <Toggle on={showPron} onClick={() => setShowPron(!showPron)}>
           {t.pronunciation}
         </Toggle>
-        {skText && (
-          <Toggle on={showSk} onClick={() => setShowSk(!showSk)}>
-            {t.translation}
-          </Toggle>
-        )}
       </div>
     </div>
   );
@@ -199,10 +196,27 @@ export function PropView({ prop, placement, highlight }: { prop: Prop; placement
   return null;
 }
 
-/** Trap explanation, item note, the correct answer (after the second try) and a link to the grammar topic. */
-export function Explanation({ trap, note, topicId, reveal, tone }: { trap?: string; note?: string; topicId?: string; reveal?: { segs: Seg[]; end: End; sk: string }; tone: 'wrong' | 'info' }) {
-  const tr = trap ? TRAPS[trap as keyof typeof TRAPS] : undefined;
-  const topic = topicId ? grammarTopic(topicId) : undefined;
+/**
+ * Trap explanation, item note, the correct answer (after the second try) and a link to the grammar topic. A misreading
+ * (believing a joke) is explained by its meaning under „Porozumenie“, without a trap or a grammar link.
+ */
+export function Explanation({
+  trap,
+  note,
+  topicId,
+  reveal,
+  tone,
+  misread,
+}: {
+  trap?: string;
+  note?: string;
+  topicId?: string;
+  reveal?: { segs: Seg[]; end: End; sk: string };
+  tone: 'wrong' | 'info';
+  misread?: boolean;
+}) {
+  const tr = trap && !misread ? TRAPS[trap as keyof typeof TRAPS] : undefined;
+  const topic = topicId && !misread ? grammarTopic(topicId) : undefined;
   return (
     <div
       role="status"
@@ -214,15 +228,20 @@ export function Explanation({ trap, note, topicId, reveal, tone }: { trap?: stri
       {reveal && (
         <div className="mb-2">
           <div className="label mb-1">{t.revealed}</div>
-          <BubbleText segs={reveal.segs} end={reveal.end} sk={reveal.sk} translated />
+          <BubbleText segs={reveal.segs} end={reveal.end} sk={reveal.sk} />
         </div>
+      )}
+      {misread && note && (
+        <p>
+          <span className="font-semibold">{t.comprehension}:</span> {note}
+        </p>
       )}
       {tr && (
         <p>
           <span className="font-semibold">{tr.title}:</span> {tr.explain}
         </p>
       )}
-      {note && <p className={cn(tr && 'mt-1')}>{note}</p>}
+      {note && !misread && <p className={cn(tr && 'mt-1')}>{note}</p>}
       {!reveal && tone === 'wrong' && <p className="mt-1 font-semibold">{t.tryAgain}</p>}
       {topic && tone === 'wrong' && (
         <p className="mt-1">

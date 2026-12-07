@@ -465,11 +465,14 @@ function StatsPanel() {
   const [confirm, setConfirm] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const top = topTraps(data, 6);
+  // „Porozumenie“: misread scenes (believing a joke) – a separate category, not a grammar trap
+  const comprehension = data.comprehension?.n ?? 0;
+  const any = top.length > 0 || comprehension > 0;
   const topicName = (id: string) => topicTitle(id) ?? grammarTopic(id)?.title;
   return (
     <section className="card p-5">
       <h2 className="mb-3 font-bold">{e.stats.title}</h2>
-      {top.length === 0 ? (
+      {!any ? (
         <p className="text-sm text-slate-500">{e.stats.empty}</p>
       ) : (
         <ul className="space-y-1.5">
@@ -490,9 +493,20 @@ function StatsPanel() {
               </li>
             );
           })}
+          {comprehension > 0 && (
+            <li>
+              <details className="group rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700">
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-sm">
+                  <span className="block min-w-0 flex-1 font-medium">{e.stats.comprehension}</span>
+                  <span className="chip shrink-0 tabular-nums text-amber-700 dark:text-amber-300">{e.stats.times(comprehension)}</span>
+                </summary>
+                <p className="ko mt-2 text-sm text-slate-600 dark:text-slate-400">{e.stats.comprehensionExplain}</p>
+              </details>
+            </li>
+          )}
         </ul>
       )}
-      {top.length > 0 &&
+      {any &&
         (!confirm ? (
           <button type="button" className="btn-ghost mt-3 px-2 py-1.5 text-sm text-rose-600 dark:text-rose-400" onClick={() => setConfirm(true)}>
             {e.stats.reset}

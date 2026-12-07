@@ -84,8 +84,19 @@ export interface AskAnswer {
 
 export interface AskWrong {
   ko: string;
-  /** None for options that only miss the story (believing a joke): the note explains. */
+  /**
+   * Slovak meaning, shown under the option with „Zobraziť preklad“. Default: the meaning of the answer the option
+   * aims at (a grammar slip says the same thing). Required when the option means something else (yes / no,
+   * stay / go, believing a joke …) – checked by scenes.test.ts.
+   */
+  sk?: string;
+  /** Grammar mistake (statistics per trap). None for options that only misread the situation. */
   trap?: TrapId;
+  /**
+   * The learner misread the situation (believed a joke): no grammar trap, the note explains the meaning
+   * („Momo žartovala – v skutočnosti je Japonka.“) and the mistake counts under „Porozumenie“.
+   */
+  misread?: true;
   note?: string;
   /** Only with this answer (index) of an open turn. */
   for?: number;
@@ -170,7 +181,10 @@ export interface RAnswer {
 export interface RWrong {
   segs: Seg[];
   end: End;
+  /** Own Slovak meaning (else the meaning of the answer it aims at). */
+  sk?: string;
   trap?: TrapId;
+  misread?: true;
   note?: string;
   for?: number;
 }

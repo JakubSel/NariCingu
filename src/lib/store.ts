@@ -46,6 +46,7 @@ export function createStore<T extends object>(
     replace: (next: Partial<T>) => set(() => merge(initial(), next)),
     reset: () => set(initial),
     subscribe,
-    use: (): T => useSyncExternalStore(subscribe, () => state),
+    // the same snapshot on the server (render tests use react-dom/server)
+    use: (): T => useSyncExternalStore(subscribe, () => state, () => state),
   };
 }

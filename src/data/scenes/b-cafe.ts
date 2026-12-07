@@ -46,7 +46,7 @@ export const CAFE_SCENE: SceneDef = {
       joke: 'order',
       answers: [{ ko: '아니요, {d1} 주세요.', sk: 'Nie, {d1:a}, prosím.', variants: ['아니요, {d1} +하고 {d2} 주세요.', '아니요, {d1} 좀 주세요.'] }],
       wrong: [
-        { ko: '네, {d1} 주세요.', trap: 'yes-no-polarity' },
+        { ko: '네, {d1} 주세요.', sk: 'Áno, {d1:a}, prosím.', trap: 'yes-no-polarity' },
         { ko: '아니요, {d1} +(이) 주세요.', trap: 'juseyo-particle' },
         { ko: '아니요, {d1} +(!이) 주세요.', trap: 'juseyo-particle' },
       ],
@@ -61,8 +61,8 @@ export const CAFE_SCENE: SceneDef = {
       topics: ['introductions'],
       answers: [{ ko: '감사합니다.', sk: 'Ďakujem.', variants: ['고마워요.'] }],
       wrong: [
-        { ko: '안녕하세요.', note: '안녕하세요 je pozdrav. Za kávu sa poďakuješ: 감사합니다.' },
-        { ko: '안녕히_계세요.', trap: 'goodbye-stay-go', note: 'Ešte neodchádzaš – najprv sa poďakuj: 감사합니다.' },
+        { ko: '안녕하세요.', sk: 'Dobrý deň.', note: '안녕하세요 je pozdrav. Za kávu sa poďakuješ: 감사합니다.' },
+        { ko: '안녕히_계세요.', sk: 'Dovidenia (zostaňte v pokoji).', trap: 'goodbye-stay-go', note: 'Ešte neodchádzaš – najprv sa poďakuj: 감사합니다.' },
       ],
     },
     { kind: 'line', who: 'friend', ko: '{name} 씨! 안녕하세요! 지금 뭐 해요?', sk: '{name}! Ahoj! Čo teraz robíš?', mood: 'happy' },
@@ -91,7 +91,7 @@ export const CAFE_SCENE: SceneDef = {
         { ko: '아니요, 매일 안 마셔요.', sk: 'Nie, nepijem každý deň.', intent: 'Nie', variants: ['아니요, 안 마셔요.'] },
       ],
       wrong: [
-        { ko: '네, 매일 안 마셔요.', trap: 'yes-no-polarity' },
+        { ko: '네, 매일 안 마셔요.', sk: 'Áno, nepijem každý deň.', trap: 'yes-no-polarity' },
         { ko: '아니요, 안 매일 마셔요.', trap: 'an-position', for: 1 },
         { ko: '아니요, 매일 마셔요 안.', trap: 'an-position', for: 1 },
         { ko: '네, 매일 마시요.', trap: 'ayo-eoyo', for: 0 },

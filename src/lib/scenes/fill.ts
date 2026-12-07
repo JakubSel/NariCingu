@@ -1,6 +1,7 @@
 // Filling the scene notation for one playthrough: placeholders (personal data, cast, variables) and
 // endings. Every 받침-dependent ending comes from forms.ts.
 
+import { COUNTRY_SK as NATIONALITY_SK } from '../../data/exercises/slovak.ts';
 import { COUNTRY_SK } from '../../data/scenes/about.ts';
 import type { Cast, CharacterId } from '../../data/scenes/characters.ts';
 import { lexByForm, lexByKorean } from '../exercises/context.ts';
@@ -103,9 +104,14 @@ export const jobSk = (job: string) => (lexByKorean(job)?.meaning ?? job).replace
 export const citySk = (city: string) => lexByKorean(city)?.meaning ?? city;
 export const countrySk = (country: string, form: 'n' | 'g' = 'n') => COUNTRY_SK[country]?.[form] ?? country;
 
-/** Slovak text with placeholders: {name} {country:g} {job} {city} {@} {@friend} {@.country:g} {d1:a}; `:ko` gives the Korean value. */
+/**
+ * Slovak text with placeholders: {name} {country:g} {job} {city} {@} {@friend} {@.country:g} {d1:a}; `:ko` gives the
+ * Korean value, {@.country:nat} the nationality of a cast member (Japonka), {@?žartoval|žartovala} the form that fits
+ * the member's gender.
+ */
 export function fillSk(text: string, ctx: FillContext): string {
-  const out = text.replace(/\{([^}:]+)(?::(\w+))?\}/g, (_, key: string, form?: string) => {
+  const gendered = text.replace(/\{(@[\w-]*)\?([^|}]*)\|([^}]*)\}/gu, (_, key: string, m: string, f: string) => (member(ctx, key.slice(1)).female ? f : m));
+  const out = gendered.replace(/\{([^}:]+)(?::(\w+))?\}/g, (_, key: string, form?: string) => {
     // {country:ko}: the Korean value inside a Slovak note ("{country:ko}에서 왔어요")
     if (form === 'ko') return koValue(key, ctx).t;
     const a = ctx.about;
@@ -117,6 +123,7 @@ export function fillSk(text: string, ctx: FillContext): string {
       const [role, fact] = key.slice(1).split('.');
       const m = member(ctx, role);
       if (!fact) return m.sk;
+      if (fact === 'country' && form === 'nat') return NATIONALITY_SK[m.country]?.[m.female ? 1 : 0] ?? countrySk(m.country);
       if (fact === 'country') return countrySk(m.country, form === 'g' ? 'g' : 'n');
       if (fact === 'job' && m.job) return jobSk(m.job);
       throw new Error(`Scene placeholder: unknown fact {${key}}`);

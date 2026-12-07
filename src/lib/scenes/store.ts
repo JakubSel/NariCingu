@@ -28,6 +28,8 @@ export interface ScenePrefs {
   difficulty: Difficulty;
   /** "Postavy hovoria nahlas": character lines are read aloud. */
   autoplay: boolean;
+  /** "Zobraziť preklad": the Slovak translation under character lines and answer options (off: none at all). */
+  translation: boolean;
   /** "Ukázať popisky" in pictures. */
   labels: boolean;
   /** Obrázky page: chosen pictures, types and length. */
@@ -48,6 +50,7 @@ const LAYOUT_IDS = Object.keys(LAYOUTS) as LayoutId[];
 export const DEFAULT_PREFS: ScenePrefs = {
   difficulty: 'easy',
   autoplay: false,
+  translation: false,
   labels: false,
   pictures: [...LAYOUT_IDS],
   pictureTypes: [...PICTURE_TYPES],
@@ -75,6 +78,7 @@ export function sanitizePrefs(x: unknown): ScenePrefs {
   return {
     difficulty: p.difficulty === 'hard' ? 'hard' : 'easy',
     autoplay: p.autoplay === true,
+    translation: p.translation === true,
     labels: p.labels === true,
     pictures: listOf<LayoutId>(p.pictures, LAYOUT_IDS, DEFAULT_PREFS.pictures),
     pictureTypes: listOf<PictureType>(p.pictureTypes, PICTURE_TYPES, DEFAULT_PREFS.pictureTypes),

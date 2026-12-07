@@ -20,6 +20,13 @@ describe('scenes store', () => {
     expect(p).toEqual({ ...DEFAULT_PREFS, difficulty: 'hard', autoplay: true, labels: false, pictures: ['room'], pictureTypes: ['pic-tap'], pictureLength: 10 });
   });
 
+  it('keeps „Zobraziť preklad“ off unless it was switched on', () => {
+    expect(DEFAULT_PREFS.translation).toBe(false);
+    expect(sanitizePrefs({ translation: true }).translation).toBe(true);
+    expect(sanitizePrefs({ translation: 'yes' }).translation).toBe(false);
+    expect(sanitizePrefs({}).translation).toBe(false);
+  });
+
   it('keeps only sensible best hearts', () => {
     const d = mergeSceneData(empty, { best: { cafe: 4, town: 9, dorm: -1, drama: 2.6, market: 'x' } as never });
     expect(d.best).toEqual({ cafe: 4, drama: 3 });

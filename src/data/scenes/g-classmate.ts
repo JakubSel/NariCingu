@@ -22,8 +22,8 @@ export const CLASSMATE: SceneDef = {
       topics: ['introductions'],
       answers: [{ ko: '{country} +에서 왔어요.', sk: 'Som z krajiny {country}.', variants: ['저 +는 {country} +에서 왔어요.'] }],
       wrong: [
-        { ko: '{country} +에 왔어요.', trap: 'from-vs-live', note: '에서 = odkiaľ: {country:ko}에서 왔어요.' },
-        { ko: '{country} +에 살아요.', trap: 'from-vs-live' },
+        { ko: '{country} +에 왔어요.', sk: 'Prišiel / prišla som do krajiny {country}.', trap: 'from-vs-live', note: '에서 = odkiaľ: {country:ko}에서 왔어요.' },
+        { ko: '{country} +에 살아요.', sk: 'Bývam v krajine {country}.', trap: 'from-vs-live' },
         { ko: '{country} +(이에요).', trap: 'nationality' },
       ],
     },
@@ -53,7 +53,12 @@ export const CLASSMATE: SceneDef = {
       when: ['!samecountry'],
       answers: [{ ko: '{@} 씨 +는 {@.country} 사람 +이에요.', sk: '{@} je z krajiny {@.country}.', variants: ['{@.country} 사람 +이에요.'] }],
       wrong: [
-        { ko: '{@} 씨 +는 {country} 사람 +이에요.', note: 'To bol len vtip – 농담이에요. {@} je z krajiny {@.country}.' },
+        {
+          ko: '{@} 씨 +는 {country} 사람 +이에요.',
+          sk: '{@} je z krajiny {country}.',
+          misread: true,
+          note: '{@} {@?žartoval|žartovala} (농담이에요 = žartujem) – v skutočnosti je {@.country:nat}.',
+        },
         { ko: '{@} 씨 +는 {@.country} +(이에요).', trap: 'nationality' },
         { ko: '{@} 씨 +은 {@.country} 사람 +이에요.', trap: 'ending-topic' },
       ],
@@ -68,7 +73,7 @@ export const CLASSMATE: SceneDef = {
       answers: [{ ko: '{job} +(이에요).', sk: 'Som {job}.', variants: ['저 +는 {job} +(이에요).', '제 직업 +은 {job} +(이에요).'] }],
       wrong: [
         { ko: '{job} +(!이에요).', trap: 'ending-copula' },
-        { ko: '{job} +(이) 있어요.', trap: 'copula-vs-itda' },
+        { ko: '{job} +(이) 있어요.', sk: 'Je tu {job}.', trap: 'copula-vs-itda' },
         { ko: '저 +가 {job} +(이에요).', trap: 'je-subject' },
       ],
     },
@@ -84,8 +89,8 @@ export const CLASSMATE: SceneDef = {
       answers: [{ ko: '선생님 +이에요.', sk: 'To je učiteľ / učiteľka.', variants: ['그 사람 +은 선생님 +이에요.'] }],
       wrong: [
         { ko: '선생님 +예요.', trap: 'ending-copula' },
-        { ko: '선생님 +이 있어요.', trap: 'copula-vs-itda' },
-        { ko: '저 사람 +은 선생님 +이에요.', trap: 'distance', note: 'Učiteľ stojí pri tebe – 그 사람 (pri tom, kto počúva).' },
+        { ko: '선생님 +이 있어요.', sk: 'Je tu učiteľ / učiteľka.', trap: 'copula-vs-itda' },
+        { ko: '저 사람 +은 선생님 +이에요.', sk: 'Tamten človek (ďaleko) je učiteľ / učiteľka.', trap: 'distance', note: 'Učiteľ stojí pri tebe – 그 사람 (pri tom, kto počúva).' },
       ],
     },
     {
@@ -96,8 +101,8 @@ export const CLASSMATE: SceneDef = {
       topics: ['question-words', 'demonstratives'],
       answers: [{ ko: '저 사람 +은 누구 +예요?', sk: 'Kto je tamten človek?' }],
       wrong: [
-        { ko: '저 사람 +은 뭐 +예요?', trap: 'qw-who-what' },
-        { ko: '그 사람 +은 누구 +예요?', trap: 'distance' },
+        { ko: '저 사람 +은 뭐 +예요?', sk: 'Čo je tamten človek?', trap: 'qw-who-what' },
+        { ko: '그 사람 +은 누구 +예요?', sk: 'Kto je ten človek (pri tebe)?', trap: 'distance' },
         { ko: '저 사람 +는 누구 +예요?', trap: 'ending-topic' },
       ],
     },
@@ -111,8 +116,8 @@ export const CLASSMATE: SceneDef = {
       when: ['var:far:의사'],
       answers: [{ ko: '네, 의사 +예요.', sk: 'Áno, je to lekár / lekárka.', variants: ['네, 저 사람 +은 의사 +예요.'] }],
       wrong: [
-        { ko: '아니요, 의사 +예요.', trap: 'yes-no-polarity' },
-        { ko: '네, 의사 +가 아니에요.', trap: 'yes-no-polarity' },
+        { ko: '아니요, 의사 +예요.', sk: 'Nie, je to lekár / lekárka.', trap: 'yes-no-polarity' },
+        { ko: '네, 의사 +가 아니에요.', sk: 'Áno, nie je to lekár / lekárka.', trap: 'yes-no-polarity' },
         { ko: '네, 의사 +이에요.', trap: 'ending-copula' },
       ],
     },
@@ -131,7 +136,7 @@ export const CLASSMATE: SceneDef = {
         },
       ],
       wrong: [
-        { ko: '네, {far} +(이에요).', trap: 'yes-no-polarity' },
+        { ko: '네, {far} +(이에요).', sk: 'Áno, je to {far}.', trap: 'yes-no-polarity' },
         { ko: '아니요, 의사 +가 아니예요.', trap: 'negation-form' },
         { ko: '아니요, {far} +(!이에요).', trap: 'ending-copula' },
       ],

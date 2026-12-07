@@ -5,7 +5,8 @@ import { castLabel } from '../../data/scenes/characters';
 import { SCENES } from '../../data/scenes';
 import { classifySegs } from '../exercises/known';
 import { normalize, render } from '../exercises/segments';
-import type { Seg } from '../exercises/types';
+import { exerciseStore, recordExerciseAnswer } from '../exercises/store';
+import { COMPREHENSION, type Seg, type TrapId } from '../exercises/types';
 import { seeded } from '../utils';
 import { expressionFor } from './expressions';
 import {
@@ -26,7 +27,7 @@ import {
   type Playthrough,
 } from './play';
 import type { AboutMe } from './store';
-import type { RAsk, RLine, SceneDef } from './types';
+import type { AskTurn, RAsk, RLine, SceneDef } from './types';
 
 const ABOUTS: AboutMe[] = [
   { name: '지수', country: '슬로바키아', job: '학생', city: '브라티슬라바', partner: 'f' },
@@ -50,7 +51,7 @@ const text = (segs: readonly Seg[]) => normalize(render(segs));
 const answerForms = (a: RAsk['answers'][number]) => [a.segs, ...a.variants, ...a.noted.map((n) => n.segs)];
 
 /** Deliberately wrong forms used in wrong options (not words, so the vocabulary check skips them). */
-const WRONG_FORMS = new Set(['마시요', '가아요', '사아요', '쇼핑하요', '구경하요', '공부하요', '하요', '아니예요', '운동하요', '왔어요']);
+const WRONG_FORMS = new Set(['마시요', '가아요', '사아요', '쇼핑하요', '구경하요', '공부하요', '하요', '아니예요', '운동하요', '왔어요', '사랑하요']);
 
 describe('scene data', () => {
   it('has unique ids and the scenes A–H', () => {
@@ -276,5 +277,106 @@ describe('jokes', () => {
 
   it('use the playful face', () => {
     expect(expressionFor({ kind: 'line', mood: 'playful' })).toBe('playful');
+  });
+});
+
+/** Traps whose wrong option says something else than the answer (yes ↔ no, stay ↔ go, this ↔ that …). */
+const MEANING_TRAPS = new Set<TrapId>(['yes-no-polarity', 'goodbye-stay-go', 'from-vs-live', 'distance', 'qw-who-what', 'position-word', 'copula-vs-itda', 'cue-mismatch']);
+const askTurns = (scene: SceneDef) => scene.turns.filter((t): t is AskTurn => t.kind === 'ask');
+
+describe('translations („Zobraziť preklad“)', () => {
+  it('gives every option that means something else its own Slovak meaning', () => {
+    for (const scene of SCENES)
+      for (const t of askTurns(scene))
+        for (const x of t.wrong) if (!x.trap || MEANING_TRAPS.has(x.trap)) expect(x.sk, `${scene.id} ${t.id}: ${x.ko}`).toBeTruthy();
+    // picture turns: the generated alternatives carry their meaning too
+    for (const p of ALL)
+      for (const a of asks(p))
+        for (const x of a.wrong) if (x.trap && MEANING_TRAPS.has(x.trap) && a.highlight) expect(x.sk, `${p.scene.id} ${a.id}: ${text(x.segs)}`).toBeTruthy();
+  });
+
+  it('shows every option with a translation, filled and never a placeholder', () => {
+    for (const p of ALL)
+      for (const a of asks(p))
+        a.answers.forEach((_, i) => {
+          for (const o of askChoices(a, i, seeded(`${a.key}-${i}`))) {
+            expect(o.sk, `${p.scene.id} ${a.id}`).toBeTruthy();
+            expect(o.sk).not.toMatch(/[{}]/);
+          }
+        });
+  });
+
+  it('names an intent for every answer of an open turn (Ľahšie never falls back to a translation)', () => {
+    for (const scene of SCENES) for (const t of askTurns(scene)) if (t.answers.length > 1) for (const a of t.answers) expect(a.intent, `${scene.id} ${t.id}`).toBeTruthy();
+  });
+});
+
+describe('misreadings (believing a joke)', () => {
+  it('explain the meaning, have no grammar trap and belong to a joke', () => {
+    let n = 0;
+    for (const scene of SCENES)
+      for (const t of askTurns(scene))
+        for (const x of t.wrong) {
+          if (x.misread) {
+            n++;
+            expect(x.trap, `${scene.id} ${t.id}`).toBeUndefined();
+            expect(x.note, `${scene.id} ${t.id}`).toBeTruthy();
+            expect(t.joke, `${scene.id} ${t.id}`).toBeTruthy();
+          }
+          // in a joke turn, an option without a grammar trap is a misreading
+          if (t.joke && !x.trap) expect(x.misread, `${scene.id} ${t.id}: ${x.ko}`).toBe(true);
+        }
+    expect(n).toBeGreaterThanOrEqual(5);
+  });
+
+  it('name who joked and the true fact („Momo žartovala – v skutočnosti je Japonka.“)', () => {
+    const momo = NAME_SETS.twice.find((m) => m.nationality === '일본')!;
+    let seen = 0;
+    for (const p of ALL)
+      for (const a of asks(p))
+        for (const x of a.wrong.filter((w) => w.misread)) {
+          expect(x.note).not.toMatch(/[{}|]/);
+          const m = p.cast[a.who]!;
+          if (a.id !== 'hundred') expect(x.note).toContain(m.female ? 'žartovala' : 'žartoval ');
+          if (a.id === 'joke-check' && m.name === momo.name) {
+            expect(x.note).toContain(`${m.sk} žartovala`);
+            expect(x.note).toContain('v skutočnosti je Japonka');
+            seen++;
+          }
+        }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('count under „Porozumenie“, never under a grammar trap – in Ľahšie and in Ťažšie', () => {
+    const p = ALL.find((x) => x.scene.id === 'town' && x.jokes.includes('money'))!;
+    const a = asks(p).find((x) => x.id === 'money')!;
+    const misread = a.wrong.find((x) => x.misread)!;
+    const option = askChoices(a, 0, seeded('m')).find((o) => o.misread);
+    const chose = checkAskChoice(a, option ?? { segs: misread.segs, end: '.', correct: false, sk: '', misread: true }, 0);
+    expect(chose).toMatchObject({ correct: false, misread: true });
+    expect(chose.trap).toBeUndefined();
+    const built = checkAskBuild(a, misread.segs.map((seg, i) => ({ key: `t${i}`, seg })));
+    expect(built).toMatchObject({ correct: false, misread: true });
+    expect(mistakeTopic(a, undefined, true)).toBe(COMPREHENSION);
+
+    exerciseStore.reset();
+    recordExerciseAnswer('s:town:money', false, undefined, COMPREHENSION);
+    expect(exerciseStore.get().traps).toEqual({});
+    expect(exerciseStore.get().comprehension?.n).toBe(1);
+    exerciseStore.reset();
+  });
+});
+
+describe('the fan cheer', () => {
+  it('accepts both 사랑해요! and 감사합니다! as the last line of scene A', () => {
+    const p = ALL.find((x) => x.scene.id === 'fanmeeting')!;
+    const all = asks(p);
+    const cheer = all[all.length - 1];
+    expect(cheer.id).toBe('cheer');
+    const tiles = askTiles(cheer, seeded('c'));
+    for (const want of ['사랑해요!', '감사합니다!']) {
+      const picked = tiles.filter((t) => t.seg.t === want);
+      expect(checkAskBuild(cheer, picked.slice(0, 1)).correct, want).toBe(true);
+    }
   });
 });

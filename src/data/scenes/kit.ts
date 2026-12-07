@@ -26,8 +26,8 @@ export const niceAsk = (who: RoleRef): AskTurn => ({
   topics: ['introductions'],
   answers: [{ ko: '저도_만나서_반가워요.', sk: 'Aj mňa teší.' }],
   wrong: [
-    { ko: '안녕히_가세요.', trap: 'goodbye-stay-go', note: 'Ešte sa nelúčite – práve ste sa zoznámili.' },
-    { ko: '감사합니다.', note: '감사합니다 = ďakujem. Na 만나서 반가워요 odpovieš 저도 만나서 반가워요 („aj mňa teší“).' },
+    { ko: '안녕히_가세요.', sk: 'Dovidenia (choď v pokoji).', trap: 'goodbye-stay-go', note: 'Ešte sa nelúčite – práve ste sa zoznámili.' },
+    { ko: '감사합니다.', sk: 'Ďakujem.', note: '감사합니다 = ďakujem. Na 만나서 반가워요 odpovieš 저도 만나서 반가워요 („aj mňa teší“).' },
   ],
 });
 
@@ -43,8 +43,8 @@ export const goAsk = (id: string, who: RoleRef, place: string, placeSk: string, 
     { ko: `아니요, ${place} +에 안 가요.`, sk: `Nie, nejdem ${placeSk}.`, intent: 'Nie', variants: ['아니요, 안 가요.'] },
   ],
   wrong: [
-    { ko: `네, ${place} +에 안 가요.`, trap: 'yes-no-polarity' },
-    { ko: `아니요, ${place} +에 가요.`, trap: 'yes-no-polarity' },
+    { ko: `네, ${place} +에 안 가요.`, sk: `Áno, nejdem ${placeSk}.`, trap: 'yes-no-polarity' },
+    { ko: `아니요, ${place} +에 가요.`, sk: `Nie, idem ${placeSk}.`, trap: 'yes-no-polarity' },
     { ko: `아니요, 안 ${place} +에 가요.`, trap: 'an-position', for: 1 },
     { ko: `네, ${place} +에서 가요.`, trap: 'e-vs-eseo', for: 0 },
     { ko: `네, ${place} +에 가아요.`, trap: 'verb-missing-contraction', for: 0 },
@@ -61,7 +61,7 @@ export const agreeAsk = (id: string, who: RoleRef, task = 'Súhlas.'): AskTurn =
   topics: ['introductions'],
   answers: [{ ko: '네, 좋아요!', sk: 'Áno, super!' }],
   wrong: [
-    { ko: '아니요, 좋아요!', trap: 'yes-no-polarity' },
-    { ko: '네, 안녕히_가세요.', trap: 'goodbye-stay-go', note: 'Ešte sa nelúčite.' },
+    { ko: '아니요, 좋아요!', sk: 'Nie, super!', trap: 'yes-no-polarity' },
+    { ko: '네, 안녕히_가세요.', sk: 'Áno, dovidenia (choď v pokoji).', trap: 'goodbye-stay-go', note: 'Ešte sa nelúčite.' },
   ],
 });

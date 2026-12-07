@@ -64,6 +64,10 @@ export default function ScenesPage() {
           {prefs.autoplay ? '🔊 ' : '🔈 '}
           {t.autoplay}
         </Chip>
+        <Chip on={prefs.translation} onClick={() => updatePrefs({ translation: !prefs.translation })} className="min-h-[44px] w-full sm:ml-2 sm:w-auto">
+          {t.translation}
+          <span className="block text-xs font-normal opacity-80">{t.translationHint}</span>
+        </Chip>
         {settings.exerciseNames === 'twice' && <p className="text-sm text-slate-600 dark:text-slate-400">{t.twiceOn}</p>}
       </section>
 

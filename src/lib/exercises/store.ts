@@ -6,6 +6,7 @@ import type { ExerciseStats } from './session.ts';
 import { convertLessonSetup, isLessonSetup } from './setup-migration.ts';
 import { ALL_WORDS_CHOICE } from './words.ts';
 import {
+  COMPREHENSION,
   EXERCISE_TYPES,
   PARTICLE_TYPES,
   SYLLABLE_LEVELS,
@@ -26,6 +27,8 @@ export interface ExerciseData extends ExerciseStats {
   setup: ExerciseSetup;
   /** Finished sessions. */
   sessions: number;
+  /** „Porozumenie“: misread situations in scenes (believing a joke) – not grammar, so not under a trap. */
+  comprehension?: { n: number; at: number };
 }
 
 export const DEFAULT_SETUP: ExerciseSetup = {
@@ -77,6 +80,9 @@ export function mergeExerciseData(defaults: ExerciseData, saved: Partial<Exercis
     traps: isObj(saved.traps) ? (saved.traps as ExerciseData['traps']) : defaults.traps,
     items: isObj(saved.items) ? (saved.items as ExerciseData['items']) : defaults.items,
     sessions: typeof saved.sessions === 'number' ? saved.sessions : 0,
+    ...(isObj(saved.comprehension) && typeof saved.comprehension.n === 'number' && saved.comprehension.n > 0
+      ? { comprehension: { n: saved.comprehension.n, at: typeof saved.comprehension.at === 'number' ? saved.comprehension.at : 0 } }
+      : {}),
   };
 }
 
@@ -87,12 +93,16 @@ export function saveSetup(setup: ExerciseSetup) {
   exerciseStore.set((d) => ({ ...d, setup }));
 }
 
-/** Records one answer; a mistake counts for its trap and for the topic it happened in. */
+/**
+ * Records one answer; a mistake counts for its trap and for the topic it happened in. A misreading (topic
+ * `COMPREHENSION`) counts under „Porozumenie“ and never under a grammar trap.
+ */
 export function recordExerciseAnswer(itemId: string, correct: boolean, trap?: TrapId, topicId?: string) {
   exerciseStore.set((d) => {
     const it = d.items[itemId];
     const next: ExerciseData = { ...d, items: { ...d.items, [itemId]: { c: (it?.c ?? 0) + (correct ? 1 : 0), t: (it?.t ?? 0) + 1 } } };
-    if (!correct && trap) {
+    if (!correct && topicId === COMPREHENSION) next.comprehension = { n: (d.comprehension?.n ?? 0) + 1, at: Date.now() };
+    else if (!correct && trap) {
       const prev = d.traps[trap];
       const topics = topicId ? { ...(prev?.topics ?? {}), [topicId]: (prev?.topics?.[topicId] ?? 0) + 1 } : prev?.topics;
       next.traps = { ...d.traps, [trap]: { n: (prev?.n ?? 0) + 1, at: Date.now(), ...(topics ? { topics } : {}) } };
@@ -107,7 +117,7 @@ export function recordExerciseSession() {
 
 /** Clears the mistake statistics, keeps the setup. */
 export function resetExerciseStats() {
-  exerciseStore.set((d) => ({ ...d, traps: {}, items: {}, sessions: 0 }));
+  exerciseStore.set((d) => ({ ...d, traps: {}, items: {}, sessions: 0, comprehension: undefined }));
 }
 
 /** Topics a trap's mistakes happened in, most frequent first (empty for data recorded before topics were kept). */

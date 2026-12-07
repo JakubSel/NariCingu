@@ -35,7 +35,7 @@ npm run import-vocabulary   # rebuild src/data/vocabulary.json from the course w
 | **Hangul** | consonants, vowels, diphthongs – pronunciation, Slovak equivalent, examples, quiz |
 | **Slovná zásoba** (Vocabulary) | the course word list by lesson: search, pronunciation (+ colloquial form), audio, rule chips, flashcards KR→SK / SK→KR, listening quizzes |
 | **Gramatika** (Grammar) | grammar of the course lessons: pattern, explanation, form tables, examples with pronunciation, common mistakes, class notes (“Doplnok z hodiny”); topics used across lessons are grouped as “Doplnky z hodín”; chapter **Častice** (은/는, 이/가, 을/를, 에서, 의, 도, 만, (으)로, …) with a glossary of terms, a particle picker and the “Rozober vetu” sentence breakdown; chapter **Slovesá** (stem, 아요/어요, 안, formal endings) with a verb conjugator |
-| **Cvičenia** (Exercises) | sentence exercises with traps: 8 types (is it correct?, fill the gap, pick the translation, near or far, build the sentence from tiles, find the mistake, read and answer with a picture, transform), chosen by lesson, vocabulary scope and type; feedback after every answer (why, pronunciation with rule chips, audio, grammar link), mistake statistics per trap; **Častice** = a particle-only drill with six more types; **Slovesá** = a verb drill with six more types; **Obrázky** (“Čo je na obrázku”) = questions about drawn pictures (where is it, what is there, near / far); **Scénky** = chat dialogues with animated characters, sympathy hearts, easy (choose) or hard (build) answers, optional TWICE role-play |
+| **Cvičenia** (Exercises) | sentence exercises with traps: 8 types (is it correct?, fill the gap, pick the translation, near or far, build the sentence from tiles, find the mistake, read and answer with a picture, transform), chosen by lesson, vocabulary scope and type; feedback after every answer (why, pronunciation with rule chips, audio, grammar link), mistake statistics per trap; **Častice** = a particle-only drill with six more types; **Slovesá** = a verb drill with six more types; **Obrázky** (“Čo je na obrázku”) = questions about drawn pictures (where is it, what is there, near / far); **Scénky** = chat dialogues with animated characters, sympathy hearts, easy (choose) or hard (build) answers, an optional Slovak translation, optional TWICE role-play |
 | **Pravidlá výslovnosti** (Pronunciation rules) | every sound-change rule with examples from the course, a “Vyskúšaj” input that transcribes any word |
 | **Precvičovanie** (Practice) | three sub-sections: pronunciation trainer (ㄱㄲㅋ, ㄷㄸㅌ …), listening training (5 types × 3 levels), handwriting |
 | **Príbehy** (Stories) | short Korean stories with a real voice: the current sentence is highlighted, click a sentence to jump, repeat a sentence, speed 0.75–1.25×, Slovak translation and pronunciation notes |
@@ -262,7 +262,8 @@ actually drawn (`src/lib/pictures/questions.ts`, one maker per `pic-*` type). Th
 1. Add the id to `LayoutId` (`src/lib/pictures/types.ts`) and a `Layout` to `layouts.ts`. Register it in `LAYOUTS`.
    Give it `place` (the Korean place word), its size, `objects`, `slots`, `items` per slot kind, `count`, and the
    `types` it supports. If a reference word is new, add it to `newWords` and give it a meaning in `extra-words.json`.
-2. Draw every new `shape` in `src/features/pictures/shapes.tsx` (`SHAPES`). Add an OpenMoji code for every new
+2. Draw every new `shape` in `src/features/pictures/shapes.tsx` (`SHAPES`). In a question maker, give an
+   alternative that says something else (another position, another thing, yes ↔ no) its Slovak meaning `sk`. Add an OpenMoji code for every new
    thing word (`PICTURES` in the exercise data). Add its Slovak name to `SK_NOUN` if the vocabulary meaning does not fit.
 3. Add the Slovak “v …” form of the place to `PLACE_SK` and absent-thing candidates to `ABSENT_EXTRA`.
 4. Run `npm test`. `pictures.test.ts` checks the rules that keep answers unambiguous:
@@ -297,7 +298,9 @@ and add it to `SCENES`. The `id` is stable: it keys the best result, the statist
     answer the turn is *open*: each answer has an `intent` (the Ľahšie mode first shows the intents) and may `set` a
     flag that later turns react to.
   - `wrong`: wrong options, each with a `trap` id from `src/data/exercises/traps.ts` and/or a `note`; `for: n` ties
-    one to answer `n`.
+    one to answer `n`. `sk` is the option's Slovak meaning, shown with „Zobraziť preklad“. A grammar slip means the
+    same as its answer and needs none. An option that says something else needs its own `sk` (the tests check this):
+    yes ↔ no, stay ↔ go, this ↔ that, live ↔ come from, 이에요 ↔ 있어요, or no trap.
   - `topics`: grammar topics for the statistics and the grammar link.
   - `hint`: a glossed word the learner needs.
 - `pic` – a picture question about the scene picture (`type`: where / what / has / two / this, an optional
@@ -316,6 +319,12 @@ placeholders:
 | `+(!이에요)` | the other form of the ending (for wrong options) |
 
 In Slovak text, `{country:g}` and `{d1:a}` choose a case, and `{country:ko}` gives the Korean value.
+`{@.country:nat}` gives a cast member's nationality (Japonka). `{@?žartoval|žartovala}` picks the form that fits
+the speaker's gender (`{@friend?…|…}` for another role).
+
+**Translations.** „Zobraziť preklad“ (`prefs.translation`, off by default) shows the Slovak translation under every
+character line and answer option. When it is off, nothing reveals it during a turn. Only the feedback after an answer
+may show the translation of the correct answer. `translation.test.tsx` renders every turn to check this.
 
 Turns can carry `when` conditions:
 
@@ -353,7 +362,11 @@ The tests also check:
 
 Run `npm test` after every change.
 
-**Adding a joke turn.** Give a `line` and the following `ask` (and the replies to it) the same `joke: '<id>'`. A
+**Adding a joke turn.** Give a `line` and the following `ask` (and the replies to it) the same `joke: '<id>'`.
+A wrong option that believes the joke is a *misreading*: `misread: true`, no `trap`, its own `sk`, and a `note`
+that explains the meaning, e.g. `'{@} {@?žartoval|žartovala} (농담이에요 = žartujem) – v skutočnosti je
+{@.country:nat}.'`. A misreading counts under „Porozumenie“ in the statistics, never under a grammar trap
+(`COMPREHENSION`, `ExerciseData.comprehension`). A
 joke appears in about half of the playthroughs (`sceneJokes`); when it does, all turns with that id are played and
 the others are skipped. The tests require that:
 
@@ -472,7 +485,7 @@ anglická časť (*Adding a course lesson*, *Exercises*, *Pronunciation engine*)
 | **Cvičenia** | vety s pascami; vyberáš, **čo chceš precvičiť** (témy podľa významu: byť a nebyť, mať a kde niečo je, častice, slovesá, vety a frázy – značka T8 = týždeň) a **ktoré slovíčka** (lekcie, druhy slov, len tie, ktoré už vieš / ešte nevieš); 9 typov cvičení (je veta správna?, doplň, vyber preklad, blízko alebo ďaleko, poskladaj vetu, nájdi chybu, prečítaj a odpovedz, premeň vetu, skladaj zo slabík) plus šesť typov na častice a šesť na slovesá; **Skladanie krok za krokom** – od slova zo slabík po celú vetu v piatich krokoch; po každej odpovedi vysvetlenie, výslovnosť, zvuk a odkaz na gramatiku; chyby a štatistika podľa tém; formálne tvary slovies sa zapínajú v Nastaveniach |
 | **Pravidlá výslovnosti** | všetky zvukové zmeny s príkladmi zo slovíčok kurzu, pole „Vyskúšaj“ pre ľubovoľné slovo |
 | **Precvičovanie** | tri časti: tréner výslovnosti (ㄱㄲㅋ, ㄷㄸㅌ …), tréning počúvania (5 typov × 3 úrovne), písanie rukou |
-| **Cvičenia – Obrázky a Scénky** | **Čo je na obrázku**: otázky o nakreslených obrázkoch (izba, trieda, ulica, kaviareň) – kde čo je, čo tam je, blízko / ďaleko; **Scénky**: rozhovory so smajlíkmi (fanmeeting, kaviareň, mesto, izba, trieda, trh, spolužiak, kdráma), sympatie ❤️, ľahšia (vyberáš) alebo ťažšia (skladáš) verzia, údaje „O mne“, s menami TWICE ako hranie rolí |
+| **Cvičenia – Obrázky a Scénky** | **Čo je na obrázku**: otázky o nakreslených obrázkoch (izba, trieda, ulica, kaviareň) – kde čo je, čo tam je, blízko / ďaleko; **Scénky**: rozhovory so smajlíkmi (fanmeeting, kaviareň, mesto, izba, trieda, trh, spolužiak, kdráma), sympatie ❤️, ľahšia (vyberáš) alebo ťažšia (skladáš) verzia, údaje „O mne“, slovenský preklad sa dá zapnúť („Zobraziť preklad“), s menami TWICE ako hranie rolí |
 | **Príbehy** | krátke kórejské príbehy s ozajstným hlasom: zvýraznená aktuálna veta, skok na vetu kliknutím, opakovanie vety, rýchlosť 0,75–1,25×, slovenský preklad a poznámky k výslovnosti |
 
 Kvízy sa prispôsobujú: zvuky, pri ktorých sa mýliš, sa objavujú častejšie. Po chybe sa automaticky

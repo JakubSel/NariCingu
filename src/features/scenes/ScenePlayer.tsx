@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import PlayButton from '../../components/PlayButton';
 import { SCENES, sceneById } from '../../data/scenes';
-import type { CharacterId } from '../../data/scenes/characters';
+import type { CastMember, CharacterId } from '../../data/scenes/characters';
 import { play as speak } from '../../lib/audio';
 import { ALL_COURSE_WORDS } from '../../lib/exercises/context';
 import { newWords } from '../../lib/exercises/known';
 import { render } from '../../lib/exercises/segments';
 import { recordExerciseAnswer } from '../../lib/exercises/store';
-import type { Choice, End, Seg, Tile } from '../../lib/exercises/types';
+import type { End, Seg, Tile } from '../../lib/exercises/types';
+import type { Placement } from '../../lib/pictures/types';
 import { ROUTES, scenePath } from '../../lib/routes';
 import { expressionFor, type Expression } from '../../lib/scenes/expressions';
 import {
@@ -25,6 +26,7 @@ import {
   reaction,
   sceneItemId,
   startScene,
+  type AskChoice,
   type AskResult,
   type PlayState,
   type Playthrough,
@@ -44,7 +46,7 @@ const t = sk.exercises.scenes;
 type Entry =
   | { kind: 'line'; id: string; who: CharacterId; segs: Seg[]; end: End; sk: string; face: Expression; prop?: Prop; note?: string; askKey?: string }
   | { kind: 'me'; id: string; segs: Seg[]; end: End; sk?: string; wrong: boolean }
-  | { kind: 'explain'; id: string; tone: 'wrong' | 'info'; trap?: string; note?: string; topicId?: string; reveal?: { segs: Seg[]; end: End; sk: string } };
+  | { kind: 'explain'; id: string; tone: 'wrong' | 'info'; trap?: string; note?: string; topicId?: string; misread?: boolean; reveal?: { segs: Seg[]; end: End; sk: string } };
 
 /** /cvicenia/scenky/:id – one scene as a chat. */
 export default function ScenePlayer() {
@@ -115,11 +117,13 @@ function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe
   const ask = phase === 'run' && !isFinished(play, ps) && play.turns[ps.index].kind === 'ask' ? (play.turns[ps.index] as RAsk) : null;
 
   const onAnswer = (a: RAsk, result: AskResult, given: { segs: Seg[]; end: End }, aim: number) => {
-    const trap = result.correct ? undefined : result.trap;
-    recordExerciseAnswer(sceneItemId(scene.id, a.id), result.correct, trap, mistakeTopic(a, trap));
+    const misread = !result.correct && !!result.misread;
+    // a misreading (believing a joke) is not a grammar mistake: it counts under „Porozumenie“
+    const trap = result.correct || misread ? undefined : result.trap;
+    const topicId = mistakeTopic(a, trap, misread);
+    recordExerciseAnswer(sceneItemId(scene.id, a.id), result.correct, trap, topicId);
     const { state, outcome } = applyAnswer(play, ps, result, given, aim);
     const entries: Entry[] = [{ kind: 'me', id: uid(), segs: given.segs, end: given.end, wrong: !result.correct, ...(result.correct ? { sk: a.answers[result.answer ?? aim].sk } : {}) }];
-    const topicId = mistakeTopic(a, trap);
     if (outcome === 'correct') {
       setFace(a.who, 'happy');
       const next = play.turns[nextIndex(play, ps.index, state.flags)];
@@ -132,11 +136,11 @@ function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe
       setFace(a.who, expressionFor({ kind: 'wrong', attempt: 1 }));
       const r = reaction('wrong', Math.random);
       entries.push({ kind: 'line', id: uid(), who: a.who, segs: r.segs, end: r.end, sk: r.sk, face: 'confused', ...(r.emoji ? { prop: { kind: 'emoji', text: r.emoji, label: t.puzzled } as Prop } : {}) });
-      entries.push({ kind: 'explain', id: uid(), tone: 'wrong', trap, note: result.note, topicId });
+      entries.push({ kind: 'explain', id: uid(), tone: 'wrong', trap, note: result.note, topicId, misread });
     } else {
       setFace(a.who, expressionFor({ kind: 'wrong', attempt: 2 }));
       const right = a.answers[aim] ?? a.answers[0];
-      entries.push({ kind: 'explain', id: uid(), tone: 'wrong', trap, note: [result.note, a.why].filter(Boolean).join(' '), topicId, reveal: { segs: right.segs, end: right.end, sk: right.sk } });
+      entries.push({ kind: 'explain', id: uid(), tone: 'wrong', trap, note: [result.note, a.why].filter(Boolean).join(' '), topicId, misread, reveal: { segs: right.segs, end: right.end, sk: right.sk } });
     }
     if (outcome !== 'retry' && a.highlight) setAnswered((x) => ({ ...x, [a.key]: a.highlight! }));
     setLog((l) => [...l, ...entries]);
@@ -178,25 +182,14 @@ function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe
 
       <div className="space-y-3" aria-live="polite">
         {log.map((entry) => {
-          if (entry.kind === 'line')
-            return (
-              <CharacterBubble
-                key={entry.id}
-                member={castOf(entry.who)}
-                expression={entry.face}
-                prop={entry.prop && <PropView prop={entry.prop} placement={play.placement} highlight={entry.askKey ? answered[entry.askKey] : undefined} />}
-              >
-                <BubbleText segs={entry.segs} end={entry.end} sk={entry.sk} translated={prefs.difficulty === 'easy'} />
-                {entry.note && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{entry.note}</p>}
-              </CharacterBubble>
-            );
+          if (entry.kind === 'line') return <LineBubble key={entry.id} line={entry} member={castOf(entry.who)} placement={play.placement} highlight={entry.askKey ? answered[entry.askKey] : undefined} />;
           if (entry.kind === 'me')
             return (
               <MyBubble key={entry.id} wrong={entry.wrong}>
-                <BubbleText segs={entry.segs} end={entry.end} sk={entry.sk} translated />
+                <BubbleText segs={entry.segs} end={entry.end} sk={entry.sk} />
               </MyBubble>
             );
-          return <Explanation key={entry.id} tone={entry.tone} trap={entry.trap} note={entry.note} topicId={entry.topicId} reveal={entry.reveal} />;
+          return <Explanation key={entry.id} tone={entry.tone} trap={entry.trap} note={entry.note} topicId={entry.topicId} misread={entry.misread} reveal={entry.reveal} />;
         })}
       </div>
 
@@ -206,8 +199,29 @@ function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe
   );
 }
 
+/** A character line: the Slovak translation only with „Zobraziť preklad“ (no toggle reveals it during a turn). */
+export function LineBubble({
+  line,
+  member,
+  placement,
+  highlight,
+}: {
+  line: { segs: Seg[]; end: End; sk: string; face: Expression; prop?: Prop; note?: string };
+  member: CastMember;
+  placement?: Placement;
+  highlight?: string[];
+}) {
+  const { prefs } = useSceneData();
+  return (
+    <CharacterBubble member={member} expression={line.face} prop={line.prop && <PropView prop={line.prop} placement={placement} highlight={highlight} />}>
+      <BubbleText segs={line.segs} end={line.end} sk={prefs.translation ? line.sk : undefined} />
+      {line.note && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{line.note}</p>}
+    </CharacterBubble>
+  );
+}
+
 /** The current user turn: the live face, the task, then options (Ľahšie) or tiles (Ťažšie). */
-function AskPanel({
+export function AskPanel({
   play,
   ask,
   face,
@@ -230,7 +244,7 @@ function AskPanel({
   const tiles = useMemo(() => askTiles(ask, Math.random), [ask]);
   const member = play.cast[ask.who]!;
 
-  const choose = (c: Choice) => onAnswer(ask, checkAskChoice(ask, c, intent ?? 0), { segs: c.segs, end: c.end }, intent ?? 0);
+  const choose = (c: AskChoice) => onAnswer(ask, checkAskChoice(ask, c, intent ?? 0), { segs: c.segs, end: c.end }, intent ?? 0);
   const build = (picked: Tile[]) => {
     const r = checkAskBuild(ask, picked);
     if (r.incomplete) return setIncomplete(true);
@@ -263,7 +277,7 @@ function AskPanel({
             <div className="grid gap-2 sm:grid-cols-2">
               {ask.answers.map((a, i) => (
                 <button key={i} type="button" className="btn-secondary min-h-[44px] justify-center" onClick={() => setIntent(i)}>
-                  {a.intent ?? a.sk}
+                  {a.intent}
                 </button>
               ))}
             </div>
@@ -278,6 +292,11 @@ function AskPanel({
                 className="min-h-[44px] w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-lg transition hover:border-indigo-300 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-900"
               >
                 <KoreanText segs={o.segs} end={o.end} scope={ALL_COURSE_WORDS} />
+                {prefs.translation && (
+                  <span data-translation className="mt-0.5 block text-sm text-slate-600 dark:text-slate-300">
+                    {o.sk}
+                  </span>
+                )}
               </button>
             ))}
             {open && (

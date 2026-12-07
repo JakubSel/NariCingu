@@ -72,6 +72,8 @@ export interface Sentence {
 export interface Alternative {
   segs: Seg[];
   trap: TrapId;
+  /** Slovak meaning of the sentence with this alternative, when it says something else (scenes: „Zobraziť preklad“). */
+  sk?: string;
   /** Item-specific explanation shown together with the trap explanation. */
   note?: string;
 }
@@ -282,6 +284,12 @@ export type Question =
   | PictureQuestion;
 
 /** Result of one answered question. */
+/**
+ * Statistics category „Porozumenie“: the learner misread the situation (believed a joke in a scene). Kept apart from
+ * the grammar traps.
+ */
+export const COMPREHENSION = 'comprehension';
+
 export interface AnswerResult {
   correct: boolean;
   /** Trap the learner fell into (if known). */

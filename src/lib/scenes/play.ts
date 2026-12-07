@@ -7,14 +7,14 @@ import { LAYOUTS } from '../../data/pictures/layouts.ts';
 import { TRAPS } from '../../data/exercises/traps.ts';
 import { wrongVariants } from '../exercises/questions.ts';
 import { normalize, render } from '../exercises/segments.ts';
-import type { AnswerResult, Choice, End, Seg, Tile, TrapId } from '../exercises/types.ts';
+import { COMPREHENSION, type AnswerResult, type Choice, type End, type Seg, type Tile, type TrapId } from '../exercises/types.ts';
 import { isInPicture, placeItems } from '../pictures/place.ts';
 import { PICTURE_TOPIC, pictureQuestionFor } from '../pictures/questions.ts';
 import type { PictureQuestion, Placement } from '../pictures/types.ts';
 import { shuffle } from '../utils.ts';
 import { fillKo, fillSk, type FillContext } from './fill.ts';
 import type { AboutMe } from './store.ts';
-import type { AskTurn, Condition, PicTurn, Prop, RAsk, RLine, RoleRef, RTurn, SceneDef, VarOption } from './types.ts';
+import type { AskTurn, Condition, PicTurn, Prop, RAsk, RLine, RoleRef, RTurn, RWrong, SceneDef, VarOption } from './types.ts';
 
 export const START_HEARTS = 2;
 export const MAX_HEARTS = 5;
@@ -132,7 +132,15 @@ function resolveAsk(t: AskTurn, key: string, who: CharacterId, ctx: FillContext,
     }),
     wrong: t.wrong.map((x) => {
       const f = ko(x.ko);
-      return { segs: f.segs, end: f.end, ...(x.trap ? { trap: x.trap } : {}), ...(x.note ? { note: fillSk(x.note, ctx) } : {}), ...(x.for !== undefined ? { for: x.for } : {}) };
+      return {
+        segs: f.segs,
+        end: f.end,
+        ...(x.sk ? { sk: fillSk(x.sk, ctx) } : {}),
+        ...(x.trap ? { trap: x.trap } : {}),
+        ...(x.misread ? { misread: true as const } : {}),
+        ...(x.note ? { note: fillSk(x.note, ctx) } : {}),
+        ...(x.for !== undefined ? { for: x.for } : {}),
+      };
     }),
     register: t.register ?? register,
     when,
@@ -151,7 +159,7 @@ function resolvePic(t: PicTurn, key: string, who: CharacterId, q: PictureQuestio
     hint: [],
     topics: [PICTURE_TOPIC[t.type]],
     answers: [{ segs: s.segs, end: s.end, variants: s.variants ?? [], noted: [], sk: q.item.sk }],
-    wrong: wrongVariants(s).map((v) => ({ segs: v.segs, end: s.end, trap: v.trap, ...(v.note ? { note: v.note } : {}) })),
+    wrong: wrongVariants(s).map((v) => ({ segs: v.segs, end: s.end, trap: v.trap, ...(v.alt.sk ? { sk: v.alt.sk } : {}), ...(v.note ? { note: v.note } : {}) })),
     register: q.item.register,
     highlight: q.highlight,
     why: q.item.why,
@@ -258,14 +266,29 @@ function wrongsFor(ask: RAsk, answer?: number) {
   });
 }
 
+/** An option of "Vyber odpoveď" with its Slovak meaning (shown with „Zobraziť preklad“). */
+export interface AskChoice extends Choice {
+  sk: string;
+  misread?: true;
+}
+
 /** "Vyber odpoveď": exactly one correct option (the chosen answer) and up to three trap options. */
-export function askChoices(ask: RAsk, answer: number, rnd: () => number): Choice[] {
+export function askChoices(ask: RAsk, answer: number, rnd: () => number): AskChoice[] {
   const a = ask.answers[answer];
   const wrongs = shuffle(wrongsFor(ask, answer), rnd);
   const byTrap = new Map<TrapId | undefined, (typeof wrongs)[number]>();
   for (const x of wrongs) if (!byTrap.has(x.trap)) byTrap.set(x.trap, x);
   const chosen = [...byTrap.values(), ...wrongs.filter((x) => byTrap.get(x.trap) !== x)].slice(0, 3);
-  return shuffle([{ segs: a.segs, end: a.end, correct: true }, ...chosen.map((x): Choice => ({ segs: x.segs, end: a.end, correct: false, ...(x.trap ? { trap: x.trap } : {}), ...(x.note ? { note: x.note } : {}) }))], rnd);
+  const wrong = (x: RWrong): AskChoice => ({
+    segs: x.segs,
+    end: a.end,
+    correct: false,
+    sk: x.sk ?? a.sk,
+    ...(x.trap ? { trap: x.trap } : {}),
+    ...(x.misread ? { misread: true as const } : {}),
+    ...(x.note ? { note: x.note } : {}),
+  });
+  return shuffle([{ segs: a.segs, end: a.end, correct: true, sk: a.sk }, ...chosen.map(wrong)], rnd);
 }
 
 /** "Poskladaj odpoveď": the tiles of every answer (open turns) plus up to three trap tiles. */
@@ -294,10 +317,12 @@ export function askTiles(ask: RAsk, rnd: () => number): Tile[] {
 export interface AskResult extends AnswerResult {
   /** The answer given (open turns: decides the next lines). */
   answer?: number;
+  /** The learner misread the situation (believed a joke): counts under „Porozumenie“, not under a grammar trap. */
+  misread?: true;
 }
 
-export function checkAskChoice(ask: RAsk, choice: Choice, answer: number): AskResult {
-  if (!choice.correct) return { correct: false, trap: choice.trap, ...(choice.note ? { note: choice.note } : {}) };
+export function checkAskChoice(ask: RAsk, choice: AskChoice, answer: number): AskResult {
+  if (!choice.correct) return { correct: false, trap: choice.trap, ...(choice.misread ? { misread: true } : {}), ...(choice.note ? { note: choice.note } : {}) };
   const note = ask.answers[answer].note;
   return { correct: true, answer, ...(note ? { note } : {}) };
 }
@@ -307,11 +332,21 @@ export function checkAskBuild(ask: RAsk, tiles: readonly Tile[]): AskResult {
   const hit = acceptedOf(ask).get(text);
   if (hit) return { correct: true, answer: hit.answer, ...(hit.note ? { note: hit.note } : {}) };
   const wrong = ask.wrong.find((x) => textOf(x.segs) === text);
-  if (wrong) return { correct: false, ...(wrong.trap ? { trap: wrong.trap } : {}), ...(wrong.note ? { note: wrong.note } : {}) };
+  if (wrong) return { correct: false, ...(wrong.trap ? { trap: wrong.trap } : {}), ...(wrong.misread ? { misread: true } : {}), ...(wrong.note ? { note: wrong.note } : {}) };
   const accepted = [...acceptedOf(ask).keys()];
   if (text && accepted.some((a) => a.startsWith(text))) return { correct: false, incomplete: true };
   const trapTile = tiles.find((t) => t.trap);
-  return { correct: false, trap: trapTile?.trap ?? 'word-order', ...(trapTile?.note ? { note: trapTile.note } : {}) };
+  if (trapTile) return { correct: false, trap: trapTile.trap, ...(trapTile.note ? { note: trapTile.note } : {}) };
+  // a tile that only a misreading option has (없어요 after "농담이에요"): a comprehension mistake
+  const misreadTile = tiles.find((t) => t.key.startsWith('d-') && misreadWords(ask).has(t.seg.t));
+  if (misreadTile) return { correct: false, misread: true, ...(misreadTile.note ? { note: misreadTile.note } : {}) };
+  return { correct: false, trap: 'word-order' };
+}
+
+/** Words of the misreading options that no answer uses. */
+function misreadWords(ask: RAsk): Set<string> {
+  const used = new Set(ask.answers.flatMap((a) => a.segs.map((s) => s.t)));
+  return new Set(ask.wrong.filter((x) => x.misread).flatMap((x) => x.segs.map((s) => s.t).filter((t) => !used.has(t))));
 }
 
 // ---------------------------------------------------------------------------
@@ -406,8 +441,12 @@ export const reactionTexts = () => [...CORRECT_REACTIONS, ...WRONG_REACTIONS].ma
 /** Statistics id of an ask turn. */
 export const sceneItemId = (sceneId: string, askId: string) => `s:${sceneId}:${askId}`;
 
-/** The topic a mistake counts under: the trap's own topic when the turn practises it, else the main topic. */
-export function mistakeTopic(ask: RAsk, trap?: TrapId): string {
+/**
+ * The topic a mistake counts under: „Porozumenie“ (`COMPREHENSION`) for a misreading, the trap's own topic when the
+ * turn practises it, else the main topic.
+ */
+export function mistakeTopic(ask: RAsk, trap?: TrapId, misread?: boolean): string {
+  if (misread) return COMPREHENSION;
   const own = trap ? TRAPS[trap]?.topicId : undefined;
   return own && ask.topics.includes(own) ? own : ask.topics[0];
 }

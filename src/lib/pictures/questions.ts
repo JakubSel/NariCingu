@@ -133,10 +133,12 @@ const whereQ: Maker = (layout, p, rnd, target) => {
   const [main, ...others] = locs;
   const segs = [...where(main.ref, main.pos), w('있어요')];
   const otherRefs = refWords(p).filter((r) => r !== thing && !locs.some((l) => l.ref === r));
+  // alternatives that say something else carry their own Slovak meaning (scenes: „Zobraziť preklad“)
+  const isAt = (ref: string, pos: string) => `${capitalize(isAre(thing))} ${placeSk(ref, pos)}.`;
   const slots: Slot[] = [
-    { at: 1, alts: OTHER_POS[main.pos].map((x) => ({ segs: [w(x)], trap: 'position-word' as const })) },
+    { at: 1, alts: OTHER_POS[main.pos].map((x) => ({ segs: [w(x)], trap: 'position-word' as const, sk: isAt(main.ref, x) })) },
     { at: 2, alts: [{ segs: [j('에서')], trap: 'location-e' }] },
-    { at: 0, alts: shuffle(otherRefs, rnd).slice(0, 2).map((r) => ({ segs: [word(r)], trap: 'cue-mismatch' as const })) },
+    { at: 0, alts: shuffle(otherRefs, rnd).slice(0, 2).map((r) => ({ segs: [word(r)], trap: 'cue-mismatch' as const, sk: isAt(r, main.pos) })) },
   ];
   const variants = [...underVariants(segs), ...others.map((l) => [...where(l.ref, l.pos), w('있어요')]), ...locs.map((l) => [word(thing), j(particle(thing, 'subject')), ...where(l.ref, l.pos), w('있어요')])];
   const it = item(
@@ -181,7 +183,7 @@ const whatQ: Maker = (layout, p, rnd, target) => {
       variants: [statement(o.word, o.ref, o.pos), ...underVariants(statement(o.word, o.ref, o.pos))],
       slots: [
         // another thing keeps its own correct particle: one mistake per option
-        { at: 0, len: 2, alts: shuffle(others, rnd).slice(0, 2).map((x) => ({ segs: [word(x), j(particle(x, 'subject'))], trap: 'cue-mismatch' as const })) },
+        { at: 0, len: 2, alts: shuffle(others, rnd).slice(0, 2).map((x) => ({ segs: [word(x), j(particle(x, 'subject'))], trap: 'cue-mismatch' as const, sk: `${capitalize(isAre(x))} tam ${skName(x)}.` })) },
         { at: 1, alts: [{ segs: [j(swappedParticle(o.word, 'subject'))], trap: 'ending-subject' }, { segs: [j(particle(o.word, 'object'))], trap: 'slovak-accusative-with-iss' }] },
       ],
     },
@@ -210,10 +212,12 @@ const hasQ: Maker = (layout, p, rnd, target) => {
   const verb = has(reg, present);
   const wrongVerb = has(reg, !present);
   const segs = [w(yes), w(verb)];
+  /** Slovak meaning of „네 / 아니요, 있어요 / 없어요“. */
+  const says = (saysYes: boolean, there: boolean) => `${saysYes ? 'Áno' : 'Nie'}, ${there ? '' : 'nie '}${isAre(thing)} tam.`;
   const slots: Slot[] = [
-    { at: 0, alts: [{ segs: [w(no)], trap: 'yes-no-polarity' }] },
-    { at: 1, alts: [{ segs: [w(wrongVerb)], trap: 'yes-no-polarity' }, ...(reg === 'formal' ? [{ segs: [w(politePresent(present ? '있다' : '없다'))], trap: 'register-mismatch' as const }] : [])] },
-    { at: 0, len: 2, alts: [{ segs: [w(no), w(wrongVerb)], trap: 'cue-mismatch' }] },
+    { at: 0, alts: [{ segs: [w(no)], trap: 'yes-no-polarity', sk: says(!present, present) }] },
+    { at: 1, alts: [{ segs: [w(wrongVerb)], trap: 'yes-no-polarity', sk: says(present, !present) }, ...(reg === 'formal' ? [{ segs: [w(politePresent(present ? '있다' : '없다'))], trap: 'register-mismatch' as const }] : [])] },
+    { at: 0, len: 2, alts: [{ segs: [w(no), w(wrongVerb)], trap: 'cue-mismatch', sk: says(!present, !present) }] },
   ];
   const it = item(
     {
@@ -260,7 +264,7 @@ const twoQ: Maker = (layout, p, rnd) => {
       variants,
       slots: [
         { at: 1, alts: [{ segs: [j(swappedParticle(a, 'and'))], trap: 'ending-and' }] },
-        { at: 2, len: 2, alts: [{ segs: [word(absent), j(particle(absent, 'subject'))], trap: 'cue-mismatch' }] },
+        { at: 2, len: 2, alts: [{ segs: [word(absent), j(particle(absent, 'subject'))], trap: 'cue-mismatch', sk: `Je tam ${skName(a)} a ${skName(absent)}.` }] },
         { at: 3, alts: [{ segs: [j(particle(b, 'object'))], trap: 'slovak-accusative-with-iss' }, { segs: [j(swappedParticle(b, 'subject'))], trap: 'ending-subject' }] },
       ],
     },
@@ -334,7 +338,7 @@ const describeQ: Maker = (layout, p, rnd) => {
       end: '.',
       variants: [...underVariants(segs), subjectFirst, ...underVariants(subjectFirst)],
       slots: [
-        { at: 1, alts: OTHER_POS[o.pos].slice(0, 2).map((x) => ({ segs: [w(x)], trap: 'position-word' as const })) },
+        { at: 1, alts: OTHER_POS[o.pos].slice(0, 2).map((x) => ({ segs: [w(x)], trap: 'position-word' as const, sk: statementSk(o.word, o.ref, x) })) },
         { at: 2, alts: [{ segs: [j('에서')], trap: 'location-e' }] },
         { at: 4, alts: [{ segs: [j(particle(o.word, 'object'))], trap: 'slovak-accusative-with-iss' }] },
       ],
@@ -367,7 +371,7 @@ const thisQ: Maker = (layout, p, rnd, distance) => {
       segs: [word(target), j('입니다')],
       end: '.',
       slots: [
-        { at: 0, alts: [{ segs: [word(other)], trap: 'distance', note: isNear ? `${skName(other)} je ďaleko – na to by učiteľ povedal 저것.` : `${skName(other)} je pri učiteľovi – na to by povedal 이것.` }] },
+        { at: 0, alts: [{ segs: [word(other)], trap: 'distance', sk: `${isNear ? 'Toto' : 'Tamto'} je ${skName(other)}.`, note: isNear ? `${skName(other)} je ďaleko – na to by učiteľ povedal 저것.` : `${skName(other)} je pri učiteľovi – na to by povedal 이것.` }] },
         { at: 1, alts: [{ segs: [j(particle(target, 'copula'))], trap: 'register-mismatch' }, { segs: [j('입니까')], trap: 'imnida-question' }] },
       ],
     },

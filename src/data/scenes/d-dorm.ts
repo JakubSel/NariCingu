@@ -47,7 +47,7 @@ export const DORM: SceneDef = {
       answers: [{ ko: '{@} 씨 옆 +에 있어요.', sk: 'Je vedľa teba, {@}.', variants: ['휴대폰 +이 {@} 씨 옆 +에 있어요.', '{@} 씨 옆 +에 있어요!'] }],
       wrong: [
         { ko: '{@} 씨 옆 +에서 있어요.', trap: 'location-e' },
-        { ko: '{@} 씨 위 +에 있어요.', trap: 'position-word' },
+        { ko: '{@} 씨 위 +에 있어요.', sk: 'Je na tebe, {@}.', trap: 'position-word' },
         { ko: '옆 {@} 씨 +에 있어요.', trap: 'position-order' },
       ],
     },
@@ -65,7 +65,7 @@ export const DORM: SceneDef = {
       ],
       wrong: [
         { ko: '아니요, 매일 안 운동해요.', trap: 'an-hada-split', for: 1 },
-        { ko: '네, 매일 운동 안 해요.', trap: 'yes-no-polarity' },
+        { ko: '네, 매일 운동 안 해요.', sk: 'Áno, necvičím každý deň.', trap: 'yes-no-polarity' },
         { ko: '네, 매일 운동하요.', trap: 'verb-haeyo', for: 0 },
       ],
     },
@@ -84,8 +84,8 @@ export const DORM: SceneDef = {
       topics: ['present-ayo-eoyo'],
       answers: [{ ko: '네, 잘 지내요.', sk: 'Áno, mám sa dobre.' }],
       wrong: [
-        { ko: '아니요, 잘 지내요.', trap: 'yes-no-polarity' },
-        { ko: '네, 잘 안 지내요.', trap: 'yes-no-polarity' },
+        { ko: '아니요, 잘 지내요.', sk: 'Nie, mám sa dobre.', trap: 'yes-no-polarity' },
+        { ko: '네, 잘 안 지내요.', sk: 'Áno, nemám sa dobre.', trap: 'yes-no-polarity' },
       ],
     },
     { kind: 'line', who: 'roommate', ko: '좋아요! 만나서_반가워요!', sk: 'Super! Teší ma!', mood: 'happy', reply: true },
