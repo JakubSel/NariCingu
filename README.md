@@ -116,7 +116,10 @@ Pure logic lives in `src/lib/exercises/`, data in `src/data/exercises/`, UI in `
 - **Setup** (`context.ts` `ExerciseSetup`, stored per device in `naricingu:exercises:v1`): the learner picks
   *topics* (“Čo chcem precvičiť”) and *words* (“Ktoré slovíčka”: lessons × word groups × “viem / ešte neviem”),
   independently of lesson numbers. `GenContext.words` is the resulting set of word refs; the `Picker` draws only from
-  it, so a topic never silently falls back to other words.
+  it, so a topic never silently falls back to other words. The page shows three numbered sections (topics, words,
+  exercise types) – steps with Späť / Ďalej on phones, all three on wide screens – and a sticky bar with the summary
+  and Začať. Collapsed sections and topic groups are remembered per device in `naricingu:exercises:ui`
+  (`setup-ui.ts`).
 - **Sessions** (`session.ts`): `topicPool` collects main items, particle items and verb items of the selected topics;
   `drawQuestions` rotates evenly over the topics, prefers the exercise type used least so far, and weights items by
   the learner's mistakes per trap and per item. Practice-only verbs stay at most 30 % of the verb items.
@@ -156,7 +159,10 @@ back to the nearest step the item supports). Distractors come from the item's gr
 (받침, similar vowels) and other words, and pass `safeDistractors`: no accepted answer (variants, nuance forms,
 synonyms in `SYNONYMS`) may be buildable with them. Progression: 3 correct in a row → next step, a mistake keeps the
 step (`advance`). “Skladanie krok za krokom” is a session of this type only, without a length, that ends after
-3 correct in a row on step 5 or with “Ukončiť”.
+3 correct in a row on step 5 or with “Ukončiť”. From step 2 on the question shows the item's situation and Korean
+context. Spelling traps link to the Hangul page (`?s=batchim` – the 받침 section, `?g=vowels`); the trap
+`syllable-sound` catches answers built from the pronounced syllables (우사니 for 우산이, `soundWords`), shows how the
+word is written and pronounced and links the pronunciation rule.
 
 How to add …
 
@@ -196,9 +202,11 @@ checks in `src/lib/exercises/particles.ts`, the sentence breakdown in `src/lib/g
 - Particle topics are chips in the “Častice” group; preset “Iba častice” selects them all. Each generator is
   registered in `PARTICLE_GENERATORS` with its topic and needed word groups. Wrong forms only use particles the
   course has introduced (`PARTICLE_LESSON`).
-- Wrong forms of 은/는, 이/가, 을/를 are added automatically. 은/는 ↔ 이/가 and 을/를 → 은/는 are grammatical, so they are
-  wrong only in “Podľa situácie” items, where the context decides. In tile building they are accepted and explained
-  (`src/lib/exercises/nuance.ts`).
+- Wrong forms of 은/는, 이/가, 을/를 are added automatically. 은/는 ↔ 이/가 on the same word (also 저는 / 제가,
+  이건 / 이게) and 을/를 → 은/는 are grammatical, so they are a mistake only where the item *shows* what decides it: a
+  situation or a Korean question (`contextDecides` in `src/lib/exercises/nuance.ts`). `topicPool` drops such wrong
+  forms from every other item (`withoutNuanceTraps`), and tile building accepts them with a short note
+  (`itemNuanceNote`). A test checks every generated choice question for this.
 
 To add another particle (e.g. 도):
 

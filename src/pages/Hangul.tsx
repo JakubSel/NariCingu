@@ -130,7 +130,10 @@ export default function Hangul() {
 
   const section = params.get('s');
   useEffect(() => {
-    if (section === 'batchim') document.getElementById('batchim')?.scrollIntoView({ block: 'start' });
+    if (section !== 'batchim') return;
+    // after the layout's scroll to the top on navigation
+    const t = setTimeout(() => document.getElementById('batchim')?.scrollIntoView({ block: 'start' }), 60);
+    return () => clearTimeout(t);
   }, [section]);
 
   useEffect(() => {
