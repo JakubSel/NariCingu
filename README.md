@@ -35,7 +35,7 @@ npm run import-vocabulary   # rebuild src/data/vocabulary.json from the course w
 | **Hangul** | consonants, vowels, diphthongs – pronunciation, Slovak equivalent, examples, quiz |
 | **Slovná zásoba** (Vocabulary) | the course word list by lesson: search, pronunciation (+ colloquial form), audio, rule chips, flashcards KR→SK / SK→KR, listening quizzes |
 | **Gramatika** (Grammar) | grammar of the course lessons: pattern, explanation, form tables, examples with pronunciation, common mistakes, class notes (“Doplnok z hodiny”); topics used across lessons are grouped as “Doplnky z hodín”; chapter **Častice** (은/는, 이/가, 을/를, 에서, 의, 도, 만, (으)로, …) with a glossary of terms, a particle picker and the “Rozober vetu” sentence breakdown; chapter **Slovesá** (stem, 아요/어요, 안, formal endings) with a verb conjugator |
-| **Cvičenia** (Exercises) | sentence exercises with traps: 8 types (is it correct?, fill the gap, pick the translation, near or far, build the sentence from tiles, find the mistake, read and answer with a picture, transform), chosen by lesson, vocabulary scope and type; feedback after every answer (why, pronunciation with rule chips, audio, grammar link), mistake statistics per trap; **Častice** = a particle-only drill with six more types; **Slovesá** = a verb drill with six more types |
+| **Cvičenia** (Exercises) | sentence exercises with traps: 8 types (is it correct?, fill the gap, pick the translation, near or far, build the sentence from tiles, find the mistake, read and answer with a picture, transform), chosen by lesson, vocabulary scope and type; feedback after every answer (why, pronunciation with rule chips, audio, grammar link), mistake statistics per trap; **Častice** = a particle-only drill with six more types; **Slovesá** = a verb drill with six more types; **Obrázky** (“Čo je na obrázku”) = questions about drawn pictures (where is it, what is there, near / far); **Scénky** = chat dialogues with animated characters, sympathy hearts, easy (choose) or hard (build) answers, optional TWICE role-play |
 | **Pravidlá výslovnosti** (Pronunciation rules) | every sound-change rule with examples from the course, a “Vyskúšaj” input that transcribes any word |
 | **Precvičovanie** (Practice) | three sub-sections: pronunciation trainer (ㄱㄲㅋ, ㄷㄸㅌ …), listening training (5 types × 3 levels), handwriting |
 | **Príbehy** (Stories) | short Korean stories with a real voice: the current sentence is highlighted, click a sentence to jump, repeat a sentence, speed 0.75–1.25×, Slovak translation and pronunciation notes |
@@ -249,6 +249,131 @@ tests are in `conjugate.test.ts`. Slovak names of rules, steps and forms are in 
   “Formálne tvary slovies” (`formalVerbs`, off by default). Topics in `VERB_DRILL_TOPICS` (`generators.ts`) produce
   formal items only when it is on.
 
+### Pictures (Čo je na obrázku)
+
+A picture is data, not an image: `src/data/pictures/layouts.ts` describes fixed objects (furniture, buildings) with
+boxes and *slots* where small things can be put (object + position word 위 / 밑 / 앞 / 뒤 / 옆). `placeItems`
+(`src/lib/pictures/place.ts`) fills the slots at random, and every question and answer is computed from what is
+actually drawn (`src/lib/pictures/questions.ts`, one maker per `pic-*` type). The drawing is
+`src/features/pictures/PictureView.tsx` with the shapes in `shapes.tsx`; the things use OpenMoji images.
+
+**Adding a layout**
+
+1. Add the id to `LayoutId` (`src/lib/pictures/types.ts`) and a `Layout` to `layouts.ts`. Register it in `LAYOUTS`.
+   Give it `place` (the Korean place word), its size, `objects`, `slots`, `items` per slot kind, `count`, and the
+   `types` it supports. If a reference word is new, add it to `newWords` and give it a meaning in `extra-words.json`.
+2. Draw every new `shape` in `src/features/pictures/shapes.tsx` (`SHAPES`). Add an OpenMoji code for every new
+   thing word (`PICTURES` in the exercise data). Add its Slovak name to `SK_NOUN` if the vocabulary meaning does not fit.
+3. Add the Slovak “v …” form of the place to `PLACE_SK` and absent-thing candidates to `ABSENT_EXTRA`.
+4. Run `npm test`. `pictures.test.ts` checks the rules that keep answers unambiguous:
+   - one slot per (reference, position);
+   - unique reference words;
+   - 옆 slots on a free side and 뒤 slots partly hidden;
+   - every type can be generated;
+   - every word is known or listed in `newWords`.
+
+### Scenes (Scénky)
+
+Chat dialogues with animated smiley characters. The learner answers either by choosing (Ľahšie) or by building
+from tiles (Ťažšie). Data is in `src/data/scenes/` (one file per scene, listed in `index.ts`), the engine in
+`src/lib/scenes/`, and the UI in `src/features/scenes/`. Sympathy (hearts) starts at 2, with a maximum of 5:
+
+| Answer | Hearts |
+| --- | --- |
+| correct on the first try | +1 |
+| correct on the second try | +0 |
+| wrong twice | the answer is shown and the scene goes on |
+
+The best result per scene, the „O mne“ data and the preferences are stored in `naricingu:scenes:v1`.
+
+**Adding a scene.** Create `src/data/scenes/<letter>-<name>.ts` exporting a `SceneDef` (`src/lib/scenes/types.ts`)
+and add it to `SCENES`. The `id` is stable: it keys the best result, the statistics and the URL. A scene has
+`roles`, a `register` (polite / formal), optional `vars`, an optional `picture` and a list of `turns`:
+
+- `line` – the character says something (`ko`, `sk`, `mood`). Set `reply: true` when it reacts to the previous
+  answer, so no generic reaction comes before it. A `prop` shows the scene picture, a thing, an emoji or people.
+- `ask` – the learner answers:
+  - `answers`: every correct answer, with its `variants` and with `noted` (accepted with a note). With more than one
+    answer the turn is *open*: each answer has an `intent` (the Ľahšie mode first shows the intents) and may `set` a
+    flag that later turns react to.
+  - `wrong`: wrong options, each with a `trap` id from `src/data/exercises/traps.ts` and/or a `note`; `for: n` ties
+    one to answer `n`.
+  - `topics`: grammar topics for the statistics and the grammar link.
+  - `hint`: a glossed word the learner needs.
+- `pic` – a picture question about the scene picture (`type`: where / what / has / two / this, an optional
+  `target`).
+
+Korean text uses the `parseSegs` notation (`+` = written together, `_` = space inside one tile) and these
+placeholders:
+
+| Placeholder | Meaning |
+| --- | --- |
+| `{name}`, `{country}`, `{job}`, `{city}` | the learner's „O mne“ data |
+| `{@}`, `{@barista}` | the name of the speaker / of a role |
+| `{@.country}`, `{@friend.job}` | true facts of a cast member |
+| `{d1}` | a scene variable |
+| `+(이에요)`, `+(은)`, `+(이)`, `+(을)`, `+(과)` | the ending that fits the previous word (from `forms.ts`) |
+| `+(!이에요)` | the other form of the ending (for wrong options) |
+
+In Slovak text, `{country:g}` and `{d1:a}` choose a case, and `{country:ko}` gives the Korean value.
+
+Turns can carry `when` conditions:
+
+| Condition | True when |
+| --- | --- |
+| `flag` / `!flag` | an earlier answer set the flag (or did not) |
+| `twice` | the speaker is played by a TWICE member |
+| `joke:id` | the joke is part of this playthrough |
+| `pic:word` | the word is in the scene picture |
+| `job:학생` | the learner's job is this word |
+| `samecountry` | the learner and the speaker come from the same country |
+| `var:far:의사` | a scene variable has this value |
+| `coin:leave` | a coin flipped once per playthrough came up |
+
+Shared turns (name, “nice to meet you”, “are you going to …?”) are in `kit.ts`; variable pools are in `pools.ts`.
+
+**The vocabulary rule** (enforced by `scenes.test.ts` over many seeded playthroughs, in both modes):
+
+- Every Korean token is one of these:
+  - a course word up to the lesson of the scene's topics;
+  - a taught word (`taught.ts`), a taught phrase or an ending;
+  - a glossed extra word (`extra-words.json`);
+  - a name or the learner's personal data.
+- Answers use only known words. The one exception is a new word that a line, a `hint` or the picture's
+  `newWords` introduced first.
+- Deliberate wrong forms that are not words (가아요) go to `WRONG_FORMS` in the test.
+
+The tests also check:
+
+- every ask has exactly one correct option;
+- the tiles can build every answer;
+- open turns lead to different reactions;
+- endings are right with and without 받침;
+- the number of asks is 6–9.
+
+Run `npm test` after every change.
+
+**Adding a joke turn.** Give a `line` and the following `ask` (and the replies to it) the same `joke: '<id>'`. A
+joke appears in about half of the playthroughs (`sceneJokes`); when it does, all turns with that id are played and
+the others are skipped. The tests require that:
+
+- a joke is resolved within 1–2 lines;
+- a user turn follows it;
+- its line uses the `playful` mood.
+
+Keep it optional: the scene must make sense without it.
+
+**Adding a character.** Add a `CharacterId` and an entry to `CHARACTERS` in `src/data/scenes/characters.ts`:
+
+- `role`: the Slovak feminine and masculine forms and the feminine accusative (“hrá baristku”);
+- `accessory`, and `face` colours for the light and the dark theme;
+- the textbook person (`name`, `sk`, `female`);
+- `twice`: whether a TWICE member may play the role.
+
+For a new accessory, extend `Accessory`, draw it in `src/features/scenes/Smiley.tsx` and add its colour classes
+(`.acc-*`, with a `.dark` variant) to `src/index.css`. TWICE members play roles with their true facts. The K-drama
+partners (`partner-m` / `partner-f`) are always fictional (`twice: false`).
+
 ### Pronunciation engine
 
 `src/lib/pronunciation/` turns Hangul into a Slovak-friendly transcription (`학생` → `hak-sseŋ`) and reports which
@@ -277,7 +402,8 @@ pronounce('은행'); // { pronunciation: 'ŭn-heŋ', alt: 'ŭ-neŋ', hangul: '�
 ### Progress
 
 Stored in `localStorage` (`naricingu:progress:v1`, `naricingu:settings`, `naricingu:stories:v1` for stories,
-`naricingu:exercises:v1` for the exercise setup and mistake statistics). In Settings you can download
+`naricingu:exercises:v1` for the exercise setup and mistake statistics, `naricingu:scenes:v1` for „O mne“, the scene
+preferences and the best sympathy per scene). In Settings you can download
 a backup, load it on another device, or reset your progress.
 
 Storage is versioned (`naricingu:schemaVersion`). `src/lib/storage/migrate.ts` runs once before any store loads
@@ -289,8 +415,9 @@ words) to existing settings without overwriting anything (snapshot `naricingu:ba
 `naricingu:backup:pre-v4`), schema 5 adds the verb options to the setup and `formalVerbs: false` to the settings
 (snapshot `naricingu:backup:pre-v5`), schema 6 turns the lesson-based exercise setup into topics + words: the topics
 of the selected lessons (plus the particle / verb topics if those options were on) and the words of those lessons
-(`setup-migration.ts`, snapshot `naricingu:backup:pre-v6`; mistake statistics are kept). Backups (format 7)
-include the legacy data and the exercise statistics; older backup files are migrated on import. Old routes
+(`setup-migration.ts`, snapshot `naricingu:backup:pre-v6`; mistake statistics are kept), schema 7 adds the picture
+question types to the setup (all on) and starts the scenes store empty (snapshot `naricingu:backup:pre-v7`). Backups (format 8) include the legacy data, the exercise statistics and the scene
+data; older backup files are migrated on import. Old routes
 (`#/trener`, `#/asimilacia/…`, `#/slovicka`, …) redirect to the new tabs.
 
 ### License
@@ -345,6 +472,7 @@ anglická časť (*Adding a course lesson*, *Exercises*, *Pronunciation engine*)
 | **Cvičenia** | vety s pascami; vyberáš, **čo chceš precvičiť** (témy podľa významu: byť a nebyť, mať a kde niečo je, častice, slovesá, vety a frázy – značka T8 = týždeň) a **ktoré slovíčka** (lekcie, druhy slov, len tie, ktoré už vieš / ešte nevieš); 9 typov cvičení (je veta správna?, doplň, vyber preklad, blízko alebo ďaleko, poskladaj vetu, nájdi chybu, prečítaj a odpovedz, premeň vetu, skladaj zo slabík) plus šesť typov na častice a šesť na slovesá; **Skladanie krok za krokom** – od slova zo slabík po celú vetu v piatich krokoch; po každej odpovedi vysvetlenie, výslovnosť, zvuk a odkaz na gramatiku; chyby a štatistika podľa tém; formálne tvary slovies sa zapínajú v Nastaveniach |
 | **Pravidlá výslovnosti** | všetky zvukové zmeny s príkladmi zo slovíčok kurzu, pole „Vyskúšaj“ pre ľubovoľné slovo |
 | **Precvičovanie** | tri časti: tréner výslovnosti (ㄱㄲㅋ, ㄷㄸㅌ …), tréning počúvania (5 typov × 3 úrovne), písanie rukou |
+| **Cvičenia – Obrázky a Scénky** | **Čo je na obrázku**: otázky o nakreslených obrázkoch (izba, trieda, ulica, kaviareň) – kde čo je, čo tam je, blízko / ďaleko; **Scénky**: rozhovory so smajlíkmi (fanmeeting, kaviareň, mesto, izba, trieda, trh, spolužiak, kdráma), sympatie ❤️, ľahšia (vyberáš) alebo ťažšia (skladáš) verzia, údaje „O mne“, s menami TWICE ako hranie rolí |
 | **Príbehy** | krátke kórejské príbehy s ozajstným hlasom: zvýraznená aktuálna veta, skok na vetu kliknutím, opakovanie vety, rýchlosť 0,75–1,25×, slovenský preklad a poznámky k výslovnosti |
 
 Kvízy sa prispôsobujú: zvuky, pri ktorých sa mýliš, sa objavujú častejšie. Po chybe sa automaticky
@@ -379,7 +507,7 @@ Skript skopíruje každý JSON aj s MP3 (vynechá `demo.*` a príbehy so štítk
 ### Pokrok
 
 Ukladá sa v `localStorage` (`naricingu:progress:v1`, `naricingu:settings`, pri príbehoch `naricingu:stories:v1`,
-pri cvičeniach `naricingu:exercises:v1`). V Nastaveniach sa dá stiahnuť záloha, načítať ju na inom zariadení alebo
+pri cvičeniach `naricingu:exercises:v1`, pri scénkach `naricingu:scenes:v1` – „O mne“, nastavenia a najlepšie sympatie). V Nastaveniach sa dá stiahnuť záloha, načítať ju na inom zariadení alebo
 pokrok vymazať.
 
 Obrázky v cvičeniach sú z projektu [OpenMoji](https://openmoji.org/) (licencia CC BY-SA 4.0).
