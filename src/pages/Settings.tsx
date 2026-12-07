@@ -6,6 +6,7 @@ import { koreanVoices, onVoicesChanged, ttsSupported } from '../lib/audio';
 import { storiesStore } from '../features/stories/lib/store';
 import type { NameSet } from '../data/exercises/names';
 import { exerciseStore } from '../lib/exercises/store';
+import { sceneStore } from '../lib/scenes/store';
 import { sk } from '../strings/sk';
 import { progressStore, type Progress } from '../lib/progress';
 import { addLegacy, getLegacy, migrateImportedProgress } from '../lib/storage';
@@ -27,14 +28,15 @@ export default function Settings() {
   const t = sk.settings;
 
   function exportProgress() {
-    // v7: exercise setup by topics and words (older setups are converted on import); v6: + verb options in the exercise setup; v5: + particle options in the exercise setup; v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
+    // v8: + Scénky and Obrázky („O mne“, best hearts, preferences); v7: exercise setup by topics and words (older setups are converted on import); v6: + verb options in the exercise setup; v5: + particle options in the exercise setup; v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
     const backup = {
       app: 'naricingu',
-      backup: 7,
+      backup: 8,
       progress: progressStore.get(),
       stories: storiesStore.get(),
       legacy: getLegacy(),
       exercises: exerciseStore.get(),
+      scenes: sceneStore.get(),
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -47,13 +49,14 @@ export default function Settings() {
   async function importProgress(file: File) {
     try {
       const data = JSON.parse(await file.text());
-      // backup v2–v7 { progress, stories, legacy?, exercises? } or v1, which is the progress object itself
-      const version = [2, 3, 4, 5, 6, 7].includes(data?.backup) ? (data.backup as number) : 1;
+      // backup v2–v8 { progress, stories, legacy?, exercises?, scenes? } or v1, which is the progress object itself
+      const version = [2, 3, 4, 5, 6, 7, 8].includes(data?.backup) ? (data.backup as number) : 1;
       const wrapped = version >= 2;
       const progress = (wrapped ? data.progress : data) as Progress;
       if (progress?.v !== 1 || typeof progress.sounds !== 'object') throw new Error();
       if (version >= 3 && data.legacy && typeof data.legacy === 'object') addLegacy(data.legacy);
       if (version >= 4 && data.exercises && typeof data.exercises === 'object') exerciseStore.replace(data.exercises);
+      if (version >= 8 && data.scenes && typeof data.scenes === 'object') sceneStore.replace(data.scenes);
       // older backups use the old vocabulary keys and routes
       progressStore.replace(migrateImportedProgress(progress));
       if (wrapped && data.stories && typeof data.stories === 'object') storiesStore.replace(data.stories);
@@ -231,6 +234,7 @@ export default function Settings() {
                   progressStore.reset();
                   storiesStore.reset();
                   exerciseStore.reset();
+                  sceneStore.reset();
                   setConfirmReset(false);
                   setMsg('Pokrok bol vymazaný.');
                 }}

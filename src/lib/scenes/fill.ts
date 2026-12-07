@@ -103,9 +103,11 @@ export const jobSk = (job: string) => (lexByKorean(job)?.meaning ?? job).replace
 export const citySk = (city: string) => lexByKorean(city)?.meaning ?? city;
 export const countrySk = (country: string, form: 'n' | 'g' = 'n') => COUNTRY_SK[country]?.[form] ?? country;
 
-/** Slovak text with placeholders: {name} {country:g} {job} {city} {@} {@friend} {@.country:g} {d1:a}. */
+/** Slovak text with placeholders: {name} {country:g} {job} {city} {@} {@friend} {@.country:g} {d1:a}; `:ko` gives the Korean value. */
 export function fillSk(text: string, ctx: FillContext): string {
-  return text.replace(/\{([^}:]+)(?::(\w+))?\}/g, (_, key: string, form?: string) => {
+  const out = text.replace(/\{([^}:]+)(?::(\w+))?\}/g, (_, key: string, form?: string) => {
+    // {country:ko}: the Korean value inside a Slovak note ("{country:ko}에서 왔어요")
+    if (form === 'ko') return koValue(key, ctx).t;
     const a = ctx.about;
     if (key === 'name') return a.name;
     if (key === 'country') return countrySk(a.country, form === 'g' ? 'g' : 'n');
@@ -123,4 +125,6 @@ export function fillSk(text: string, ctx: FillContext): string {
     if (!v) throw new Error(`Scene placeholder: unknown variable {${key}}`);
     return v.sk[form ?? 'n'] ?? v.sk.n;
   });
+  // a sentence may start with a variable ("{d1:a} a {d2:a}, prosím.")
+  return out.charAt(0).toUpperCase() + out.slice(1);
 }

@@ -34,7 +34,8 @@ export default function KoreanText({
       parts.push(<span key={i}>{gap}</span>);
       return;
     }
-    const lex = s.ref && !known.has(i) && isOutOfScope(s.ref, scope) ? lexByRef(s.ref) : undefined;
+    // names and the learner's own data („O mne“) are never new words
+    const lex = s.ref && !s.tag && !known.has(i) && isOutOfScope(s.ref, scope) ? lexByRef(s.ref) : undefined;
     parts.push(lex ? <WordPopover key={i} text={s.t} lex={lex} /> : <span key={i}>{s.t}</span>);
   });
   return (

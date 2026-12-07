@@ -36,7 +36,7 @@ export const CAFE_SCENE: SceneDef = {
     // TWICE role-play: the member is a singer, today she plays a barista
     { kind: 'line', who: 'barista', ko: '저 +는 {@.job} +(이에요). 오늘 +은 바리스타 +예요!', sk: 'Som speváčka. Dnes som baristka!', mood: 'playful', reply: true, when: ['twice'] },
     // joke: the wrong order
-    { kind: 'line', who: 'barista', ko: '여기_있어요. 차 +예요!', sk: 'Nech sa páči. Čaj!', mood: 'playful', joke: 'order', prop: { kind: 'emoji', text: '🍵', label: 'čaj' } },
+    { kind: 'line', who: 'barista', ko: '여기_있어요. 차 +예요!', sk: 'Nech sa páči. Čaj!', mood: 'playful', reply: true, joke: 'order', prop: { kind: 'emoji', text: '🍵', label: 'čaj' } },
     {
       kind: 'ask',
       id: 'order-fix',
@@ -52,7 +52,7 @@ export const CAFE_SCENE: SceneDef = {
       ],
     },
     { kind: 'line', who: 'barista', ko: '하하, 농담이에요! 여기_있어요.', sk: 'Haha, žartujem! Nech sa páči.', mood: 'playful', reply: true, joke: 'order' },
-    { kind: 'line', who: 'barista', ko: '여기_있어요.', sk: 'Nech sa páči.', mood: 'happy', when: ['!joke:order'] },
+    { kind: 'line', who: 'barista', ko: '여기_있어요.', sk: 'Nech sa páči.', mood: 'happy', reply: true, when: ['!joke:order'] },
     {
       kind: 'ask',
       id: 'thanks',

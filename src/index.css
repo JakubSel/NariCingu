@@ -172,3 +172,11 @@
 @media (prefers-reduced-motion: reduce) {
   .smiley-breathe, .smiley-in, .smiley-bounce, .smiley-laugh, .smiley-bubble { animation: none; }
 }
+
+/* Rain of the K-drama scene (static under reduced motion). */
+.rain-drop { position: absolute; top: -60px; width: 2px; height: 44px; border-radius: 2px; background: linear-gradient(to bottom, transparent, rgb(99 102 241 / 0.45)); animation: rain-fall 1s linear infinite; }
+.dark .rain-drop { background: linear-gradient(to bottom, transparent, rgb(165 180 252 / 0.4)); }
+@keyframes rain-fall { from { top: -60px; } to { top: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .rain-drop { animation: none; top: var(--top); opacity: 0.6; }
+}

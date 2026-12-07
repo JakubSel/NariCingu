@@ -180,6 +180,9 @@ describe('answers', () => {
     const job = (about: AboutMe) => text(asks(startScene(SCENES[6], { about, twice: false, jokes: 'none', rnd: seeded('e') })).find((a) => a.id === 'job')!.answers[0].segs);
     expect(job(ABOUTS[0])).toBe('학생이에요');
     expect(job(ABOUTS[2])).toBe('의사예요');
+    // Korean values inside Slovak notes
+    const country = asks(startScene(SCENES[0], { about: ABOUTS[0], twice: false, jokes: 'none', rnd: seeded('e') })).find((a) => a.id === 'country')!;
+    expect(country.wrong.map((w) => w.note).join(' ')).toContain('슬로바키아에서 왔어요');
   });
 
   it('runs the sympathy meter: start 2, +1 on the first try, +0 on the second, never below 0 or above 5', () => {

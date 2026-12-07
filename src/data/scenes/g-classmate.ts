@@ -22,7 +22,7 @@ export const CLASSMATE: SceneDef = {
       topics: ['introductions'],
       answers: [{ ko: '{country} +에서 왔어요.', sk: 'Som z krajiny {country}.', variants: ['저 +는 {country} +에서 왔어요.'] }],
       wrong: [
-        { ko: '{country} +에 왔어요.', trap: 'from-vs-live', note: '에서 = odkiaľ: {country}에서 왔어요.' },
+        { ko: '{country} +에 왔어요.', trap: 'from-vs-live', note: '에서 = odkiaľ: {country:ko}에서 왔어요.' },
         { ko: '{country} +에 살아요.', trap: 'from-vs-live' },
         { ko: '{country} +(이에요).', trap: 'nationality' },
       ],

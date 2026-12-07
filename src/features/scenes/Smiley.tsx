@@ -235,20 +235,22 @@ export interface SmileyProps {
   beat?: number;
   /** Extra props drawn next to the face (e.g. the roommate's phone). */
   prop?: ReactNode;
+  /** No idle animation (small avatars of older chat bubbles). */
+  still?: boolean;
   className?: string;
 }
 
-export default function Smiley({ expression: e, name, female, accessory: acc, face, beat = 0, prop, className }: SmileyProps) {
+export default function Smiley({ expression: e, name, female, accessory: acc, face, beat = 0, prop, still, className }: SmileyProps) {
   const reduced = useReducedMotion();
-  const { blink, glance } = useIdle(reduced);
+  const { blink, glance } = useIdle(reduced || !!still);
   const parts = acc ? accessory(acc) : {};
   const style = { '--face-light': face[0], '--face-dark': face[1] } as CSSProperties;
   const tilt = e === 'confused' ? 'rotate(-8 60 100)' : e === 'shy' ? 'rotate(4 60 100)' : undefined;
 
   return (
     <svg viewBox="0 0 120 120" role="img" aria-label={expressionLabel(name, e, female)} className={cn('smiley block h-auto w-full overflow-visible', className)} style={style}>
-      <g className="smiley-breathe">
-        <g key={`${e}-${beat}`} className={cn('smiley-in', e === 'happy' && 'smiley-bounce', e === 'playful' && 'smiley-laugh')}>
+      <g className={cn(!still && 'smiley-breathe')}>
+        <g key={`${e}-${beat}`} className={cn(!still && 'smiley-in', !still && e === 'happy' && 'smiley-bounce', !still && e === 'playful' && 'smiley-laugh')}>
           <g transform={tilt}>
             {parts.back}
             <circle cx={60} cy={62} r={40} className="smiley-face" />
