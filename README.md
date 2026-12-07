@@ -111,17 +111,58 @@ Pure logic lives in `src/lib/exercises/`, data in `src/data/exercises/`, UI in `
   (word orders, 이건 / 이것은, 뭐 / 무엇 …), and tests make sure no wrong option equals an accepted one.
 - **Forms** are never hardcoded: particles, copula, demonstrative contractions and verb endings come from
   `src/lib/grammar/forms.ts` (also used by the particle helper in Gramatika).
-- **Generators** (`generators.ts`) build sentences per topic from templates, the vocabulary in the chosen scope and
-  the selected names, in both registers (해요체 / 합쇼체) where the topic has them. `TOPIC_TEMPLATES` maps topic ids
-  to templates.
-- **Sessions** (`session.ts`): topics come from the selected lessons (+ “Doplnky z hodín”); exercise types rotate;
-  items are weighted by the learner's mistakes per trap and per item (`naricingu:exercises:v1`).
+- **Generators** (`generators.ts`) build sentences per topic from templates, the selected words and the selected
+  names, in both registers (해요체 / 합쇼체) where the topic has them. `TOPIC_TEMPLATES` maps topic ids to templates.
+- **Setup** (`context.ts` `ExerciseSetup`, stored per device in `naricingu:exercises:v1`): the learner picks
+  *topics* (“Čo chcem precvičiť”) and *words* (“Ktoré slovíčka”: lessons × word groups × “viem / ešte neviem”),
+  independently of lesson numbers. `GenContext.words` is the resulting set of word refs; the `Picker` draws only from
+  it, so a topic never silently falls back to other words.
+- **Sessions** (`session.ts`): `topicPool` collects main items, particle items and verb items of the selected topics;
+  `drawQuestions` rotates evenly over the topics, prefers the exercise type used least so far, and weights items by
+  the learner's mistakes per trap and per item. Practice-only verbs stay at most 30 % of the verb items.
+  `missingTopics` lists selected topics that would produce nothing with the chosen words – the setup shows them
+  with “Doplniť potrebné slovíčka” (`fillWords` in `words.ts`) and never starts an empty session.
+
+#### Choosing what to practise
+
+- **Topic chips** are data: `src/data/exercises/topic-menu.ts` (groups, Slovak label, Korean pattern). The `T8`
+  tag is the week of the topic's lesson (week = lesson + 3, `sk.lesson.tag`). A chip's `topicId` is a grammar topic
+  id; every topic with exercise items needs a chip (a test checks it).
+- **Word groups** (Miesta, Predmety, Jedlo a nápoje, Ľudia a povolania, Krajiny, Slovesá, Ostatné) come from the
+  vocabulary type and the lexicon tags (`wordCategory` in `context.ts`). Only course words count; extra words follow
+  the setting “Neznáme slová v cvičeniach”.
+- **“Viem”** (`words.ts` `isKnownWord`): at least 2 flashcard answers, ≥ 80 % correct and the last answer not wrong.
+
+**How a generator declares its topic and the words it needs** – this drives the missing-words check and
+“Doplniť potrebné slovíčka”:
+
+- a main template: `TemplateDef.needs` (word groups it draws from; `[]` = names / numbers only) and its key in
+  `TOPIC_TEMPLATES` (= the topic);
+- a particle generator: an entry in `PARTICLE_GENERATORS` (`particles.ts`) with `topicId` and `needs`;
+- verb topics (`VERB_POOL_TOPICS`) need `verbs`;
+- topics with hand-written items only: `topicNeeds` takes the groups of the item that needs the fewest. A
+  hand-written item is used only when **all** its content words are selected (`fitsWords`); function words, names
+  and numbers never block it.
+
+Tests in `topics.test.ts` check that the declared groups alone really feed each topic.
+
+#### “Skladaj zo slabík”
+
+`src/lib/exercises/syllables.ts` (pure) and `SyllableQuestion.tsx`. Five steps built from the same sentence items:
+1 word from syllables, 2 word + particle / ending (into a gap), 3 short phrase from words, 4 whole sentence from
+words (accepted word orders as in “Poskladaj vetu”), 5 whole sentence from syllables, checked ignoring spaces (a
+spacing difference is a note, not a mistake). Tasks are made lazily for the current step (`resolveSyllables` falls
+back to the nearest step the item supports). Distractors come from the item's grammar slots, look-alike syllables
+(받침, similar vowels) and other words, and pass `safeDistractors`: no accepted answer (variants, nuance forms,
+synonyms in `SYNONYMS`) may be buildable with them. Progression: 3 correct in a row → next step, a mistake keeps the
+step (`advance`). “Skladanie krok za krokom” is a session of this type only, without a length, that ends after
+3 correct in a row on step 5 or with “Ukončiť”.
 
 How to add …
 
-- **a grammar topic for exercises**: add the topic to `topics.ts` (see above), then a template in `generators.ts`
-  (use `SB.withParticle` and the helpers in `forms.ts`; set slots with trap ids) and register it in
-  `TOPIC_TEMPLATES`. Hand-written items alone are enough for a start.
+- **a grammar topic for exercises**: add the topic to `topics.ts` (see above), a chip to `topic-menu.ts`, then a
+  template in `generators.ts` (use `SB.withParticle` and the helpers in `forms.ts`; set slots with trap ids;
+  declare `needs`) and register it in `TOPIC_TEMPLATES`. Hand-written items alone are enough for a start.
 - **hand-written items**: `src/data/exercises/items.ts`. Compact notation: tokens separated by spaces, `+` = written
   together with the previous token, `_` = a space inside one tile:
   ```ts
@@ -152,9 +193,9 @@ glossary (term → particle → Korean name → rough Slovak case) is `glossary`
 popovers. Particle items are in `src/data/exercises/particle-items.ts` (ids `p:<slug>`), the generators, questions and
 checks in `src/lib/exercises/particles.ts`, the sentence breakdown in `src/lib/grammar/breakdown.ts`.
 
-- Lesson sessions contain at most 30 % particle items (`PARTICLE_SHARE`), only with particles introduced by the
-  selected lessons (`PARTICLE_LESSON`). Notes-only sessions use the latest `knownFrom` of the notes topics –
-  set it on every new `lesson: null` topic outside a chapter. With “Častice” on, the session has nothing else.
+- Particle topics are chips in the “Častice” group; preset “Iba častice” selects them all. Each generator is
+  registered in `PARTICLE_GENERATORS` with its topic and needed word groups. Wrong forms only use particles the
+  course has introduced (`PARTICLE_LESSON`).
 - Wrong forms of 은/는, 이/가, 을/를 are added automatically. 은/는 ↔ 이/가 and 을/를 → 은/는 are grammatical, so they are
   wrong only in “Podľa situácie” items, where the context decides. In tile building they are accepted and explained
   (`src/lib/exercises/nuance.ts`).
@@ -194,8 +235,8 @@ tests are in `conjugate.test.ts`. Slovak names of rules, steps and forms are in 
 - **Practice verbs** (from class examples, not in the vocabulary) are in `src/data/exercises/practice-verbs.ts` with
   their meaning in `extra-words.json`; they never count towards progress and make at most 30 % of the drill
   (`PRACTICE_SHARE`).
-- **Exercises**: `src/lib/exercises/verbs.ts` (pool, six `v-*` types, checks). Lesson sessions from lesson 7 on
-  contain at most 30 % verb items (`VERB_SHARE`; 25 % + 25 % when particles are mixed in too).
+- **Exercises**: `src/lib/exercises/verbs.ts` (pool, six `v-*` types, checks). Verb items come with the chips of
+  the “Slovesá” group (and the 에서 / 에 가요 topics); preset “Iba slovesá” selects the group.
 - **Formal forms** (-ㅂ니다 / -습니다 of other verbs than 이다 / 있다 / 없다) are a class addition behind the setting
   “Formálne tvary slovies” (`formalVerbs`, off by default). Topics in `VERB_DRILL_TOPICS` (`generators.ts`) produce
   formal items only when it is on.
@@ -238,7 +279,9 @@ be mapped to `naricingu:legacy` – nothing is deleted. Migrations run step by s
 only on success: schema 2 is the course restructure above, schema 3 adds the exercise settings (name set, unknown
 words) to existing settings without overwriting anything (snapshot `naricingu:backup:pre-v3`), schema 4 adds the particle options to the exercise setup (snapshot
 `naricingu:backup:pre-v4`), schema 5 adds the verb options to the setup and `formalVerbs: false` to the settings
-(snapshot `naricingu:backup:pre-v5`). Backups (format 6)
+(snapshot `naricingu:backup:pre-v5`), schema 6 turns the lesson-based exercise setup into topics + words: the topics
+of the selected lessons (plus the particle / verb topics if those options were on) and the words of those lessons
+(`setup-migration.ts`, snapshot `naricingu:backup:pre-v6`; mistake statistics are kept). Backups (format 7)
 include the legacy data and the exercise statistics; older backup files are migrated on import. Old routes
 (`#/trener`, `#/asimilacia/…`, `#/slovicka`, …) redirect to the new tabs.
 
@@ -291,7 +334,7 @@ anglická časť (*Adding a course lesson*, *Exercises*, *Pronunciation engine*)
 | **Hangul** | spoluhlásky, samohlásky, dvojhlásky – výslovnosť, slovenský ekvivalent, príklady, kvíz |
 | **Slovná zásoba** | slovíčka kurzu podľa lekcií: vyhľadávanie, výslovnosť (aj hovorová), zvuk, pravidlá výslovnosti, kartičky KR→SK / SK→KR, kvízy počúvania |
 | **Gramatika** | gramatika z lekcií kurzu: vzor, vysvetlenie, tabuľky tvarov, príklady s výslovnosťou, časté chyby, doplnky z hodín; kapitola **Častice** (은/는, 이/가, 을/를, 에서, 의, 도, 만, (으)로, …) so slovníčkom pojmov, pomocníkom a rozborom viet; kapitola **Slovesá** s časovaním slovies |
-| **Cvičenia** | vety s pascami: 8 typov cvičení (je veta správna?, doplň, vyber preklad, blízko alebo ďaleko, poskladaj vetu, nájdi chybu, prečítaj a odpovedz, premeň vetu) podľa lekcií, slovnej zásoby a typu; po každej odpovedi vysvetlenie, výslovnosť, zvuk a odkaz na gramatiku; štatistika najčastejších chýb; voľba **Častice** = len cvičenia na častice (šesť ďalších typov); voľba **Slovesá** = cvičenia na časovanie (šesť typov), formálne tvary sa zapínajú v Nastaveniach |
+| **Cvičenia** | vety s pascami; vyberáš, **čo chceš precvičiť** (témy podľa významu: byť a nebyť, mať a kde niečo je, častice, slovesá, vety a frázy – značka T8 = týždeň) a **ktoré slovíčka** (lekcie, druhy slov, len tie, ktoré už vieš / ešte nevieš); 9 typov cvičení (je veta správna?, doplň, vyber preklad, blízko alebo ďaleko, poskladaj vetu, nájdi chybu, prečítaj a odpovedz, premeň vetu, skladaj zo slabík) plus šesť typov na častice a šesť na slovesá; **Skladanie krok za krokom** – od slova zo slabík po celú vetu v piatich krokoch; po každej odpovedi vysvetlenie, výslovnosť, zvuk a odkaz na gramatiku; chyby a štatistika podľa tém; formálne tvary slovies sa zapínajú v Nastaveniach |
 | **Pravidlá výslovnosti** | všetky zvukové zmeny s príkladmi zo slovíčok kurzu, pole „Vyskúšaj“ pre ľubovoľné slovo |
 | **Precvičovanie** | tri časti: tréner výslovnosti (ㄱㄲㅋ, ㄷㄸㅌ …), tréning počúvania (5 typov × 3 úrovne), písanie rukou |
 | **Príbehy** | krátke kórejské príbehy s ozajstným hlasom: zvýraznená aktuálna veta, skok na vetu kliknutím, opakovanie vety, rýchlosť 0,75–1,25×, slovenský preklad a poznámky k výslovnosti |
