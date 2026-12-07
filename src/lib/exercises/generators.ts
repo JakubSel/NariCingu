@@ -1,4 +1,4 @@
-// Sentence generators per grammar topic: templates + vocabulary in scope + names.
+// Sentence generators per grammar topic: templates + selected vocabulary + names.
 // All particles and endings come from lib/grammar/forms.ts – never hardcode a 받침-dependent form here.
 
 import { CONTAINERS, PICTURES } from '../../data/exercises/lexicon.ts';
@@ -33,7 +33,7 @@ import {
   type ParticleKind,
 } from '../grammar/forms.ts';
 import { hasBatchim } from '../pronunciation/jamo.ts';
-import { lexByKorean, lexByRef, Picker, type GenContext, type Lex } from './context.ts';
+import { lexByKorean, lexByRef, Picker, type GenContext, type Lex, type WordCategory } from './context.ts';
 import { j, render, w } from './segments.ts';
 import type { Alternative, AnswerItem, End, Item, Register, Seg, Sentence, SentenceItem, Slot, TransformItem, TransformKind } from './types.ts';
 
@@ -207,8 +207,14 @@ function subject(pk: Picker, filter?: (p: Person) => boolean) {
 
 type Template = (ctx: GenContext, reg: Register) => Item | null | undefined;
 
+/**
+ * A sentence generator. It practises the topic it is listed under in TOPIC_TEMPLATES and declares the word
+ * groups it needs (`needs`): with only these groups selected (from any lessons) it must be able to make items.
+ * "Doplniť potrebné slovíčka" adds them when the selected words cannot feed a selected topic.
+ */
 interface TemplateDef {
   name: string;
+  needs: WordCategory[];
   registers: Register[];
   make: Template;
 }
@@ -220,6 +226,7 @@ const FORMAL: Register[] = ['formal'];
 /** "(X는) 의사예요." – copula after a profession. */
 const copulaJob: TemplateDef = {
   name: 'job',
+  needs: ['people'],
   registers: POLITE,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -246,6 +253,7 @@ const copulaJob: TemplateDef = {
 /** "미나는 의사예요." / "미나는 일본 사람이에요." – topic particle after a name. */
 const topicIdentity: TemplateDef = {
   name: 'identity',
+  needs: ['people'],
   registers: POLITE,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -300,6 +308,7 @@ function identitySentence(parts: NonNullable<ReturnType<typeof identityParts>>, 
 
 const formalIdentity: TemplateDef = {
   name: 'identity',
+  needs: ['people'],
   registers: FORMAL,
   make: (ctx, reg) => {
     const parts = identityParts(ctx);
@@ -322,6 +331,7 @@ const formalIdentity: TemplateDef = {
 
 const formalTransform: TemplateDef = {
   name: 'transform',
+  needs: ['people'],
   registers: FORMAL,
   make: (ctx, reg) => {
     const parts = identityParts(ctx);
@@ -348,6 +358,7 @@ const formalTransform: TemplateDef = {
 /** "미나는 일본 사람이에요." – nationality = country + 사람. */
 const nationality: TemplateDef = {
   name: 'nationality',
+  needs: ['countries'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -370,6 +381,7 @@ const nationality: TemplateDef = {
 /** "미나는 일본에서 왔어요." vs "…에 살아요". */
 const fromCountry: TemplateDef = {
   name: 'from',
+  needs: ['countries'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -393,6 +405,7 @@ const fromCountry: TemplateDef = {
 /** "저는 서울에 살아요." */
 const liveIn: TemplateDef = {
   name: 'live',
+  needs: [],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -425,6 +438,7 @@ function negativeSentence(head: Seg, headKind: 'topic', noun: Seg[], last: strin
 
 const negation: TemplateDef = {
   name: 'negation',
+  needs: ['people'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -454,6 +468,7 @@ const negation: TemplateDef = {
 /** "이것은 우산이에요." → "이것은 우산이 아니에요." (objects – no facts about people involved). */
 const negationTransform: TemplateDef = {
   name: 'transform',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -496,6 +511,7 @@ function possession(pk: Picker, reg: Register, has: boolean, opts: { slots: bool
 
 const have: TemplateDef = {
   name: 'have',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -528,6 +544,7 @@ function containerParts(pk: Picker, picture = false) {
 
 const inContainer: TemplateDef = {
   name: 'container',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -554,6 +571,7 @@ const inContainer: TemplateDef = {
 /** "미나 씨는 우산이 있어요?" + picture ✓/✗ → "아니요, 미나 씨는 우산이 없어요." */
 const haveQuestion: TemplateDef = {
   name: 'have-qa',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -597,6 +615,7 @@ const haveQuestion: TemplateDef = {
 /** 있어요 → 없어요, polite → formal, statement → question. */
 const haveTransform: TemplateDef = {
   name: 'transform',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -643,6 +662,7 @@ const haveTransform: TemplateDef = {
 /** "요리사가 도서관에 있어요." (+ word order variant). */
 const location: TemplateDef = {
   name: 'location',
+  needs: ['places'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -672,6 +692,7 @@ const location: TemplateDef = {
 /** "요리사가 어디에 있어요?" + picture of a place → "요리사는 도서관에 있어요." */
 const locationQuestion: TemplateDef = {
   name: 'location-qa',
+  needs: ['places'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -701,6 +722,7 @@ const locationQuestion: TemplateDef = {
 /** "커피 (좀) 주세요." */
 const juseyo: TemplateDef = {
   name: 'juseyo',
+  needs: ['food'],
   registers: POLITE,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -745,6 +767,7 @@ function joined(a: Lex, b2: Lex, useHago: boolean): { segs: Seg[]; slot: Slot; v
 
 const hago: TemplateDef = {
   name: 'hago',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -801,6 +824,7 @@ const hago: TemplateDef = {
 /** Course verb phrases: "미나는 영화를 봐요." */
 const present: TemplateDef = {
   name: 'present',
+  needs: ['verbs'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -837,6 +861,7 @@ const present: TemplateDef = {
 /** "미나는 커피를 마셔요." / "우산을 사요." */
 const objectParticle: TemplateDef = {
   name: 'object',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -889,6 +914,7 @@ function pushPhraseObject(b: SB, phrase: string): string {
 /** "저는 고기를 안 먹어요." / "저는 공부 안 해요." */
 const negationAn: TemplateDef = {
   name: 'an',
+  needs: ['verbs'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -918,12 +944,13 @@ const negationAn: TemplateDef = {
 /** "미나는 도서관에서 책을 읽어요." */
 const placeEseo: TemplateDef = {
   name: 'eseo',
+  needs: ['places', 'verbs'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
     const inScope = (phrase: string) => {
       const l = lexByKorean(phrase);
-      return !!l && !l.extra && ctx.scope.has(l.lesson as number) && !!VERB_SK[phrase];
+      return !!l && !l.extra && ctx.words.has(l.ref) && !!VERB_SK[phrase];
     };
     const place = pk.word('place', (l) => !!LOCATIVE_SK[l.korean] && (ACTIVITIES_AT[l.korean] ?? []).some(inScope));
     const s = subject(pk);
@@ -947,6 +974,7 @@ const placeEseo: TemplateDef = {
 /** "미나는 약국에 가요." */
 const destination: TemplateDef = {
   name: 'destination',
+  needs: ['places'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -971,6 +999,7 @@ const destination: TemplateDef = {
 /** "가방이 책상 위에 있어요." / "은행은 우체국 옆에 있어요." */
 const position: TemplateDef = {
   name: 'position',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -1005,6 +1034,7 @@ const DISTANCES: Distance[] = ['near', 'listener', 'far'];
 
 const demonstrativeScene: TemplateDef = {
   name: 'scene',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -1056,6 +1086,7 @@ function distanceWhy(d: Distance) {
 
 const questionWords: TemplateDef = {
   name: 'qw',
+  needs: ['things'],
   registers: BOTH,
   make: (ctx, reg) => {
     const pk = new Picker(ctx);
@@ -1162,13 +1193,16 @@ export const TOPIC_TEMPLATES: Record<string, TemplateDef[]> = {
   'position-nouns': [position],
 };
 
-/** Up to `count` distinct generated items for a topic (both registers where the template supports them). */
+/** Word groups the first (main) generator of a topic needs; undefined for topics without generators. */
+export const templateNeeds = (topicId: string): WordCategory[] | undefined => TOPIC_TEMPLATES[topicId]?.[0]?.needs;
+
 /** Topics that drill verb conjugation: their formal items need the "Formálne tvary slovies" setting. */
 export const VERB_DRILL_TOPICS = new Set(['present-ayo-eoyo', 'negation-an', 'place-eseo', 'destination-e-gayo']);
 
 export const registerAllowed = (topicId: string, register: Register, ctx: Pick<GenContext, 'formalVerbs'>) =>
   register === 'polite' || ctx.formalVerbs || !VERB_DRILL_TOPICS.has(topicId);
 
+/** Up to `count` distinct generated items for a topic (both registers where the template supports them). */
 export function generateItems(topicId: string, ctx: GenContext, count: number): Item[] {
   const templates = TOPIC_TEMPLATES[topicId] ?? [];
   const out = new Map<string, Item>();

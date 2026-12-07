@@ -1,5 +1,5 @@
 // Practice-only verbs: the contraction examples of the week 10 handout that are not course vocabulary.
-// Used only in the "Slovesá" drill (at most PRACTICE_SHARE of its items), never counted in vocabulary progress.
+// Used only by the verb topics (at most PRACTICE_SHARE of the verb items), never counted in vocabulary progress.
 // Each verb must also be in src/data/extra-words.json (Slovak meaning for the word popover).
 
 export const PRACTICE_VERBS: readonly string[] = [

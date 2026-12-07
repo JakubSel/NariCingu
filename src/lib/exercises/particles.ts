@@ -8,7 +8,7 @@ import type { TrapId } from '../../data/exercises/traps.ts';
 import { breakdown, particleRole, SENTENCE_ROLES, type SentenceRole } from '../grammar/breakdown.ts';
 import { attach, formalPresent, particle, politePresent, QUESTION_WORDS, swappedParticle } from '../grammar/forms.ts';
 import { shuffle } from '../utils.ts';
-import { Picker, withRefs, type GenContext, type Lex } from './context.ts';
+import { Picker, withRefs, type GenContext, type Lex, type WordCategory } from './context.ts';
 import { dropUnknownSlots, ending, lessonsOf } from './generators.ts';
 import { handItem } from './hand.ts';
 import { buildQuestion, gapChoices, gapSlots, judgeQuestion, mergedSlot, wrongVariants } from './questions.ts';
@@ -149,7 +149,7 @@ const copula = (word: string, reg: Register) => (reg === 'polite' ? particle(wor
 
 const pickJob = (pk: Picker, p: Person, positive: boolean) => pk.word('job', (l) => !!JOB_SK[l.korean]?.[p.female ? 1 : 0] && jobClaimOk(p, l.korean, positive), course);
 
-const GENERATORS: Record<string, Gen> = {
+const GENERATORS = {
   identity: (pk, reg) => {
     const p = pk.person();
     const job = p && pickJob(pk, p, true);
@@ -240,7 +240,26 @@ const GENERATORS: Record<string, Gen> = {
       why: '이/가 = neutrálne tvrdenie, 은/는 = protiklad.',
     }, 'gen');
   },
+} satisfies Record<string, Gen>;
+
+/**
+ * What each particle generator practises and the word groups it needs (see TemplateDef in generators.ts).
+ * A test checks that the generated items carry the declared topic.
+ */
+export const PARTICLE_GENERATORS: Record<keyof typeof GENERATORS, { topicId: string; needs: WordCategory[] }> = {
+  identity: { topicId: 'topic-eun-neun', needs: ['people'] },
+  negation: { topicId: 'subject-i-ga', needs: ['people'] },
+  have: { topicId: 'particle-contractions', needs: ['things'] },
+  container: { topicId: 'subject-i-ga', needs: ['things'] },
+  object: { topicId: 'object-eul-reul', needs: ['food'] },
+  'sit-what': { topicId: 'topic-or-subject', needs: ['things'] },
+  'sit-intro': { topicId: 'topic-or-subject', needs: ['people'] },
+  'sit-pair': { topicId: 'topic-or-subject', needs: ['things'] },
+  contrast: { topicId: 'topic-or-subject', needs: ['things'] },
 };
+
+/** Word groups of the first particle generator of a topic. */
+export const particleNeeds = (topicId: string): WordCategory[] | undefined => Object.values(PARTICLE_GENERATORS).find((g) => g.topicId === topicId)?.needs;
 
 /** Only particles introduced by `known` may appear, also among the wrong forms. */
 export function limitToLesson(item: SentenceItem, known: number): SentenceItem {

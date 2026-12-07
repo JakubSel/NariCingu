@@ -5,6 +5,8 @@ export type Area = 'pronunciation' | 'listening' | 'assimilation' | 'vocabulary'
 export interface Counter {
   c: number; // correct
   t: number; // spolu
+  /** Result of the most recent answer (1 = correct); missing in data recorded before it was added. */
+  l?: 0 | 1;
 }
 
 export interface SessionStat {
@@ -63,6 +65,7 @@ export function dayKey(d = new Date()) {
 const inc = (c: Counter | undefined, ok: boolean): Counter => ({
   c: (c?.c ?? 0) + (ok ? 1 : 0),
   t: (c?.t ?? 0) + 1,
+  l: ok ? 1 : 0,
 });
 
 export interface AnswerRecord {

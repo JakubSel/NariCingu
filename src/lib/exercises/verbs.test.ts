@@ -9,12 +9,14 @@ import { COURSE_LESSONS, makeContext, type ExerciseSetup } from './context.ts';
 import { correctSentence, isVerbItemQuestion } from './questions.ts';
 import { render, w } from './segments.ts';
 import { buildSession } from './session.ts';
+import { menuTopics } from '../../data/exercises/topic-menu.ts';
+import { ALL_WORDS_CHOICE } from './words.ts';
 import { EXERCISE_TYPES, PARTICLE_TYPES, VERB_TYPES, type Question, type Tile, type VerbItem } from './types.ts';
-import { checkVerbBuild, decisiveRule, makeVerbQuestion, PRACTICE_SHARE, VERB_SHARE, verbPool, verbTypes, verbWhy, type VerbPoolItem } from './verbs.ts';
+import { checkVerbBuild, decisiveRule, makeVerbQuestion, PRACTICE_SHARE, verbPool, verbTypes, verbWhy, type VerbPoolItem } from './verbs.ts';
 
 const ALL = [...COURSE_LESSONS];
 const ctx = (opts: { lessons?: number[]; formal?: boolean; seed?: string } = {}) =>
-  makeContext({ setup: { lessons: opts.lessons ?? ALL, scope: 'all' }, names: 'textbook', unknownWords: true, formalVerbs: opts.formal ?? false, rnd: seeded(opts.seed ?? 'v') });
+  makeContext({ knownLesson: Math.max(...(opts.lessons ?? ALL)), names: 'textbook', unknownWords: true, formalVerbs: opts.formal ?? false, rnd: seeded(opts.seed ?? 'v') });
 const pool = (opts: Parameters<typeof ctx>[0] = {}, practice = true) => {
   const p = verbPool(ctx(opts), { practice });
   return [...p.course, ...p.practice];
@@ -182,16 +184,14 @@ describe('Poskladaj tvar', () => {
 });
 
 describe('verb sessions', () => {
-  const base: ExerciseSetup = {
-    lessons: ALL, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], particles: false, particleTypes: [], verbs: false, verbTypes: [...VERB_TYPES], length: 20,
-  };
+  const base: ExerciseSetup = { topics: menuTopics(false, 'verbs'), words: ALL_WORDS_CHOICE, types: [], particleTypes: [], verbTypes: [...VERB_TYPES], length: 20, startLevel: 1 };
   const session = (s: ExerciseSetup, seed: string, formal = false) =>
-    buildSession({ setup: s, ctx: makeContext({ setup: s, names: 'textbook', unknownWords: true, formalVerbs: formal, rnd: seeded(seed) }), stats: { traps: {}, items: {} } });
+    buildSession({ setup: s, ctx: makeContext({ names: 'textbook', unknownWords: true, formalVerbs: formal, rnd: seeded(seed) }), stats: { traps: {}, items: {} } });
   const isVerbQ = (q: Question) => q.type.startsWith('v-');
 
-  it('the drill has only verb questions, practice verbs at most their share', () => {
+  it('"Iba slovesá" with only verb types: verb questions, practice verbs at most 30 % of verb items', () => {
     for (const seed of ['a', 'b', 'c']) {
-      const qs = session({ ...base, verbs: true }, seed);
+      const qs = session({ ...base, topics: ['present-ayo-eoyo'] }, seed);
       expect(qs.length).toBe(20);
       expect(qs.every(isVerbQ)).toBe(true);
       const practice = qs.filter((q) => q.item.verb?.practice);
@@ -199,34 +199,30 @@ describe('verb sessions', () => {
     }
   });
 
-  it('drill with particles: both halves', () => {
-    const qs = session({ ...base, verbs: true, particles: true, particleTypes: [...PARTICLE_TYPES] }, 'mix');
-    expect(qs.filter(isVerbQ).length).toBe(10);
-    expect(qs.filter((q) => q.type.startsWith('p-')).length).toBe(10);
-  });
-
-  it('lesson sessions: verb items at most 30 % (25 % next to particles), none before lesson 7', () => {
-    for (const length of [10, 15, 20] as const) {
-      const qs = session({ ...base, lessons: [7], length }, `l${length}`);
-      expect(qs.filter(isVerbQ).length).toBeGreaterThan(0);
-      expect(qs.filter(isVerbQ).length).toBeLessThanOrEqual(Math.floor(length * VERB_SHARE));
-      const mixed = session({ ...base, lessons: [7], length, particleTypes: [...PARTICLE_TYPES] }, `m${length}`);
-      expect(mixed.filter(isVerbQ).length).toBeLessThanOrEqual(Math.floor(length * 0.25));
-      expect(mixed.filter((q) => q.type.startsWith('p-')).length).toBeLessThanOrEqual(Math.floor(length * 0.25));
-    }
-    expect(session({ ...base, lessons: [3, 4, 5] }, 'early').filter(isVerbQ)).toEqual([]);
+  it('the verb topics share the session evenly', () => {
+    const qs = session({ ...base, types: [...EXERCISE_TYPES], particleTypes: [...PARTICLE_TYPES] }, 'mix');
+    const a = qs.filter((q) => q.item.topicId === 'present-ayo-eoyo').length;
+    const b = qs.filter((q) => q.item.topicId === 'negation-an').length;
+    expect(a + b).toBe(20);
+    expect(Math.abs(a - b)).toBeLessThanOrEqual(1);
   });
 
   it('with the formal setting off, no formal verb drilling anywhere (입니다 / 있습니다 items stay)', () => {
     for (const seed of ['f1', 'f2', 'f3']) {
-      const qs = [...session({ ...base, verbs: true }, seed), ...session({ ...base, lessons: [5, 6, 7] }, seed)];
+      const qs = [...session(base, seed), ...session({ ...base, topics: ['itda-eopda', 'present-ayo-eoyo', 'negation-an'], types: [...EXERCISE_TYPES] }, seed)];
       for (const q of qs) {
         if (q.item.verb) expect(q.item.register, q.item.id).toBe('polite');
-        if (q.item.topicId === 'present-ayo-eoyo') expect(q.item.register, q.item.id).toBe('polite');
+        if (q.item.topicId === 'present-ayo-eoyo' || q.item.topicId === 'negation-an') expect(q.item.register, q.item.id).toBe('polite');
       }
     }
-    const formal = session({ ...base, lessons: [5] }, 'itda');
+    const formal = session({ ...base, topics: ['itda-eopda'], types: [...EXERCISE_TYPES] }, 'itda');
     expect(formal.some((q) => q.item.register === 'formal')).toBe(true);
+  });
+
+  it('with the formal setting on, "Formálne tvary" drills formal verb forms', () => {
+    const qs = session({ ...base, topics: ['verbs-formal'] }, 'formal', true);
+    expect(qs.length).toBe(20);
+    expect(qs.every((q) => q.item.register === 'formal')).toBe(true);
   });
 
   it('explains the steps in "why"', () => {

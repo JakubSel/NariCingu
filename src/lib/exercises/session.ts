@@ -1,38 +1,149 @@
-// Building a session: topics from the setup, item pool (hand-written + generated), weighted by weak traps.
+// Building a session: items of the selected topics (hand-written + generated, normal + particle + verb items)
+// that fit the selected words, drawn evenly over the topics and weighted by weak traps.
 
 import { HAND_ITEMS } from '../../data/exercises/items.ts';
-import { GRAMMAR_TOPICS } from '../../data/grammar/topics.ts';
-import type { ExerciseSetup, GenContext } from './context.ts';
-import { generateItems, registerAllowed } from './generators.ts';
+import { categoryOf } from './words.ts';
+import { lexByRef, isContentWord, type ExerciseSetup, type GenContext, type WordCategory } from './context.ts';
+import { generateItems, registerAllowed, templateNeeds, TOPIC_TEMPLATES } from './generators.ts';
 import { itemTraps, makeQuestion, supportedTypes } from './questions.ts';
-import { makeParticleQuestion, particlePool, particleTypes } from './particles.ts';
-import type { AnyExerciseType, ContrastItem, Item, Question, VerbItem, VerbType } from './types.ts';
-import { makeVerbQuestion, PRACTICE_SHARE, VERB_LESSON, VERB_SHARE, verbPool, verbTypes, type VerbPoolItem } from './verbs.ts';
+import { HAND_PARTICLE_ITEMS, makeParticleQuestion, particleNeeds, particlePool, particleTypes, PARTICLE_GENERATORS } from './particles.ts';
+import { syllableLevels } from './syllables.ts';
+import {
+  EXERCISE_TYPES,
+  PARTICLE_TYPES,
+  VERB_TYPES,
+  type AnyExerciseType,
+  type ContrastItem,
+  type ExerciseType,
+  type Item,
+  type ParticleType,
+  type Question,
+  type Seg,
+  type SyllableLevel,
+  type VerbItem,
+  type VerbType,
+} from './types.ts';
+import { makeVerbQuestion, PRACTICE_SHARE, verbPool, verbTypes as verbTypesOf, type VerbPoolItem } from './verbs.ts';
 import { shuffle } from '../utils.ts';
 
 export interface ExerciseStats {
-  /** Mistakes per trap id. */
-  traps: Record<string, { n: number; at: number }>;
+  /** Mistakes per trap id; `topics` counts the topics the mistakes happened in. */
+  traps: Record<string, { n: number; at: number; topics?: Record<string, number> }>;
   /** Answers per item id. */
   items: Record<string, { c: number; t: number }>;
 }
 
-/** Grammar topics of the selected lessons (+ "Doplnky z hodín" when chosen). */
-export function sessionTopics(setup: Pick<ExerciseSetup, 'lessons' | 'supplement'>) {
-  return GRAMMAR_TOPICS.filter((t) => (t.lesson === null ? setup.supplement && !t.chapter : setup.lessons.includes(t.lesson)));
+export type DrawItem = Item | ContrastItem | VerbItem;
+
+/** Where an item comes from: its exercise types depend on it. `practice` = practice-only verbs. */
+export type Origin = 'main' | 'particle' | 'verb' | 'practice';
+
+export interface PoolEntry {
+  item: DrawItem;
+  origin: Origin;
 }
 
-const usesExtraWord = (item: Item) => {
-  const segs = item.kind === 'sentence' ? item.sentence.segs : item.kind === 'answer' ? item.answer.segs : item.target.segs;
-  return segs.some((s) => s.ref?.startsWith('x:'));
-};
+/** Topics whose items are made by the verb pool. */
+export const VERB_POOL_TOPICS = new Set(['present-ayo-eoyo', 'verbs-formal']);
+/** Topics with particle items (hand-written or generated). */
+export const PARTICLE_POOL_TOPICS = new Set([...HAND_PARTICLE_ITEMS.map((i) => i.topicId), ...Object.values(PARTICLE_GENERATORS).map((g) => g.topicId)]);
 
-/** All items available for the setup. */
-export function itemPool(setup: ExerciseSetup, ctx: GenContext, perTopic = 14): Item[] {
-  const topics = new Set(sessionTopics(setup).map((t) => t.id));
-  const hand = HAND_ITEMS.filter((i) => topics.has(i.topicId) && (ctx.unknownWords || !usesExtraWord(i)) && registerAllowed(i.topicId, i.register, ctx));
-  const generated = [...topics].flatMap((t) => generateItems(t, ctx, perTopic));
-  return [...hand, ...generated];
+/** All segment lists of an item (sentence, context, question, sentence pair). */
+function segListsOf(item: DrawItem): Seg[][] {
+  switch (item.kind) {
+    case 'sentence':
+      return [item.sentence.segs, item.context?.segs ?? []];
+    case 'answer':
+      return [item.question.segs, item.answer.segs];
+    case 'transform':
+      return [item.from.segs, item.target.segs];
+    case 'contrast':
+      return item.pair.map((p) => p.segs);
+    case 'verb':
+      return [[{ t: item.verb.dictionary, ref: item.ref }]];
+  }
+}
+
+/**
+ * Does a hand-written item fit the word choice? All its content words (course words with a tag, verbs) must be
+ * selected; function words (저, 사람, 어디 …) never block. Extra words only with "Neznáme slová".
+ */
+export function fitsWords(item: DrawItem, ctx: Pick<GenContext, 'words' | 'unknownWords'>): boolean {
+  for (const segs of segListsOf(item))
+    for (const s of segs) {
+      const l = s.ref ? lexByRef(s.ref) : undefined;
+      if (!l) continue;
+      if (l.extra) {
+        if (!ctx.unknownWords) return false;
+      } else if (isContentWord(l) && !ctx.words.has(l.ref)) return false;
+    }
+  return true;
+}
+
+/**
+ * All items of the given topics. Generated items use only the selected words (the Picker draws from them);
+ * hand-written items are kept only when they fit the words (fitsWords).
+ */
+export function topicPool(topics: readonly string[], ctx: GenContext, perTopic = 14): PoolEntry[] {
+  const set = new Set(topics);
+  const out: PoolEntry[] = [];
+  const hand = (i: DrawItem) => i.source !== 'hand' || fitsWords(i, ctx);
+
+  for (const i of HAND_ITEMS) if (set.has(i.topicId) && hand(i) && registerAllowed(i.topicId, i.register, ctx)) out.push({ item: i, origin: 'main' });
+  for (const t of set) if (TOPIC_TEMPLATES[t]) for (const i of generateItems(t, ctx, perTopic)) out.push({ item: i, origin: 'main' });
+
+  if ([...set].some((t) => PARTICLE_POOL_TOPICS.has(t)))
+    for (const i of particlePool(ctx)) if (set.has(i.topicId) && hand(i)) out.push({ item: i, origin: 'particle' });
+
+  if ([...set].some((t) => VERB_POOL_TOPICS.has(t))) {
+    const pool = verbPool(ctx, { practice: true });
+    for (const i of pool.course) if (set.has(i.topicId)) out.push({ item: i, origin: 'verb' });
+    for (const i of pool.practice) if (set.has(i.topicId)) out.push({ item: i, origin: 'practice' });
+  }
+  return out;
+}
+
+/** Selected topics that get no item from the selected words. */
+export function missingTopics(topics: readonly string[], ctx: GenContext): string[] {
+  const pool = topicPool(topics, ctx, 4);
+  const covered = new Set(pool.map((e) => e.item.topicId));
+  return topics.filter((t) => !covered.has(t));
+}
+
+/**
+ * Word groups a topic needs: declared by its first generator (generators.ts, particles.ts); for topics with
+ * hand-written items only, the groups of the item that needs the fewest.
+ */
+export function topicNeeds(topicId: string): WordCategory[] {
+  const declared = templateNeeds(topicId) ?? particleNeeds(topicId) ?? (VERB_POOL_TOPICS.has(topicId) ? (['verbs'] as WordCategory[]) : undefined);
+  if (declared) return declared;
+  const hand = [...HAND_ITEMS, ...HAND_PARTICLE_ITEMS].filter((i) => i.topicId === topicId);
+  const groups = hand.map((i) => [
+    ...new Set(
+      segListsOf(i)
+        .flat()
+        .map((s) => (s.ref ? lexByRef(s.ref) : undefined))
+        .filter((l) => !!l && isContentWord(l))
+        .map((l) => categoryOf(l!)),
+    ),
+  ]);
+  groups.sort((a, b) => a.length - b.length);
+  return groups[0] ?? [];
+}
+
+/** Exercise types of a pool entry allowed by the setup. */
+export function entryTypes(e: PoolEntry, setup: Pick<ExerciseSetup, 'types' | 'particleTypes' | 'verbTypes'>): AnyExerciseType[] {
+  const syllables: AnyExerciseType[] = setup.types.includes('syllables') && e.item.kind === 'sentence' && syllableLevels(e.item).length ? ['syllables'] : [];
+  const item = e.item;
+  if (e.origin === 'main') {
+    if (item.kind === 'contrast' || item.kind === 'verb') return syllables;
+    return [...supportedTypes(item).filter((t) => setup.types.includes(t)), ...syllables];
+  }
+  if (e.origin === 'particle') {
+    if (item.kind !== 'sentence' && item.kind !== 'contrast') return [];
+    return [...particleTypes(item).filter((t) => setup.particleTypes.includes(t)), ...syllables];
+  }
+  return [...verbTypesOf(item as VerbPoolItem).filter((t) => setup.verbTypes.includes(t)), ...syllables];
 }
 
 /** Weight: weak traps (recent mistakes) and items answered wrongly come more often. */
@@ -53,113 +164,121 @@ function weightedPick<T>(arr: readonly T[], weight: (x: T) => number, rnd: () =>
   return arr[arr.length - 1];
 }
 
-/** Share of particle items in a lesson session. */
-export const PARTICLE_SHARE = 0.3;
-/** Share of particle items and of verb items when a lesson session gets both. */
-export const EXTRA_SHARE_BOTH = 0.25;
+const isExerciseType = (t: AnyExerciseType): t is ExerciseType => (EXERCISE_TYPES as readonly string[]).includes(t);
+const isParticleType = (t: AnyExerciseType): t is ParticleType => (PARTICLE_TYPES as readonly string[]).includes(t);
+const isVerbType = (t: AnyExerciseType): t is VerbType => (VERB_TYPES as readonly string[]).includes(t);
+const isVerbOrigin = (e: PoolEntry) => e.origin === 'verb' || e.origin === 'practice';
 
-type DrawItem = Item | ContrastItem | VerbItem;
+/** A question of the given type from a pool entry (null when the item cannot make it). */
+export function makeEntryQuestion(e: PoolEntry, type: AnyExerciseType, rnd: () => number, verbItems: readonly VerbPoolItem[] = []): Question | null {
+  const item = e.item;
+  if (type === 'syllables') return item.kind === 'sentence' ? { type, item } : null;
+  if (isVerbOrigin(e) && isVerbType(type)) return makeVerbQuestion(item as VerbPoolItem, type, rnd, verbItems);
+  if (e.origin === 'particle' && isParticleType(type) && (item.kind === 'sentence' || item.kind === 'contrast')) return makeParticleQuestion(item, type, rnd);
+  if (isExerciseType(type) && item.kind !== 'contrast' && item.kind !== 'verb') return makeQuestion(item, type, rnd);
+  return null;
+}
 
-/** Draws up to `count` questions: types rotate (shuffled), items never repeat and are weighted. */
-function draw<T extends AnyExerciseType, I extends DrawItem>(opts: {
-  pool: I[];
-  types: readonly T[];
-  count: number;
-  typesOf: (i: I) => T[];
-  make: (i: I, t: T) => Question | null;
-  stats: ExerciseStats;
-  rnd: () => number;
-}): Question[] {
-  const { pool, types, count, stats, rnd } = opts;
-  const byType = new Map<T, I[]>();
-  for (const item of pool) for (const t of opts.typesOf(item)) if (types.includes(t)) byType.set(t, [...(byType.get(t) ?? []), item]);
-
-  const usedItems = new Set<string>();
+/**
+ * Draws up to `count` questions: topics rotate (shuffled cycles, so every selected topic gets a fair share),
+ * within a topic the least used exercise type comes first (ties: the type fewer topics offer), items never repeat
+ * and are weighted by weak traps.
+ * Practice-only verbs stay at most PRACTICE_SHARE of the verb items.
+ */
+export function drawQuestions(opts: { pool: PoolEntry[]; setup: Pick<ExerciseSetup, 'types' | 'particleTypes' | 'verbTypes'>; count: number; stats: ExerciseStats; rnd: () => number }): Question[] {
+  const { count, stats, rnd } = opts;
+  const types = new Map<PoolEntry, AnyExerciseType[]>();
+  const byTopic = new Map<string, PoolEntry[]>();
+  for (const e of opts.pool) {
+    const t = entryTypes(e, opts.setup);
+    if (!t.length) continue;
+    types.set(e, t);
+    byTopic.set(e.item.topicId, [...(byTopic.get(e.item.topicId) ?? []), e]);
+  }
+  const verbItems = opts.pool.filter(isVerbOrigin).map((e) => e.item as VerbPoolItem);
+  // how many topics offer each type: rare types (Blízko alebo ďaleko, Čo sa zmení?) win ties
+  const offeredBy = new Map<AnyExerciseType, number>();
+  for (const list of byTopic.values()) for (const t of new Set(list.flatMap((e) => types.get(e)!))) offeredBy.set(t, (offeredBy.get(t) ?? 0) + 1);
+  const used = new Set<string>();
+  const typeUse = new Map<AnyExerciseType, number>();
+  let verbCount = 0;
+  let practiceCount = 0;
   const out: Question[] = [];
-  let order: T[] = [];
+  let order: string[] = [];
+
+  const candidatesOf = (topic: string) =>
+    (byTopic.get(topic) ?? []).filter(
+      (e) => !used.has(e.item.id) && types.get(e)!.length > 0 && (e.origin !== 'practice' || practiceCount + 1 <= PRACTICE_SHARE * (verbCount + 1) + 1e-9),
+    );
+
   let guard = 0;
-  while (out.length < count && guard++ < count * 20) {
-    const available = [...byType.keys()].filter((t) => byType.get(t)!.some((i) => !usedItems.has(i.id)));
-    if (!available.length) break;
-    if (!order.length) order = shuffle(available, rnd);
-    const type = order.shift()!;
-    if (!available.includes(type)) continue;
-    const candidates = byType.get(type)!.filter((i) => !usedItems.has(i.id));
-    const item = weightedPick(candidates, (i) => itemWeight(i, stats), rnd);
-    if (!item) continue;
-    const q = opts.make(item, type);
+  while (out.length < count && guard++ < count * 40) {
+    const open = [...byTopic.keys()].filter((t) => candidatesOf(t).length > 0);
+    if (!open.length) break;
+    if (!order.length) order = shuffle(open, rnd);
+    const topic = order.shift()!;
+    const candidates = candidatesOf(topic);
+    if (!candidates.length) continue;
+    const available = [...new Set(candidates.flatMap((e) => types.get(e)!))];
+    const least = Math.min(...available.map((t) => typeUse.get(t) ?? 0));
+    const unused = available.filter((t) => (typeUse.get(t) ?? 0) === least);
+    const rarest = Math.min(...unused.map((t) => offeredBy.get(t) ?? 0));
+    const typeChoices = unused.filter((t) => (offeredBy.get(t) ?? 0) === rarest);
+    const type = typeChoices[Math.floor(rnd() * typeChoices.length)];
+    const entry = weightedPick(
+      candidates.filter((e) => types.get(e)!.includes(type)),
+      (e) => itemWeight(e.item, stats),
+      rnd,
+    );
+    if (!entry) continue;
+    const q = makeEntryQuestion(entry, type, rnd, verbItems);
     if (!q) {
-      byType.set(type, byType.get(type)!.filter((i) => i !== item));
+      types.set(entry, types.get(entry)!.filter((t) => t !== type));
       continue;
     }
-    usedItems.add(item.id);
+    used.add(entry.item.id);
+    typeUse.set(type, (typeUse.get(type) ?? 0) + 1);
+    if (isVerbOrigin(entry)) verbCount++;
+    if (entry.origin === 'practice') practiceCount++;
     out.push(q);
   }
   return out;
 }
 
-/**
- * Lesson that limits the particles of a session: the latest selected lesson, or for notes-only sessions
- * the latest lesson the notes topics assume. 0 = no particle items.
- */
-export function particleLesson(setup: Pick<ExerciseSetup, 'lessons' | 'supplement'>): number {
-  if (setup.lessons.length) return Math.max(...setup.lessons);
-  return Math.max(0, ...sessionTopics(setup).map((t) => t.knownFrom ?? 0));
+/** A mixed session of `setup.length` questions from the selected topics and words. */
+export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stats: ExerciseStats; pool?: PoolEntry[] }): Question[] {
+  const { setup, ctx, stats } = opts;
+  return drawQuestions({ pool: opts.pool ?? topicPool(setup.topics, ctx), setup, count: setup.length, stats, rnd: ctx.rnd });
 }
 
 /**
- * Mixed-type session.
- * - Drills: with "Častice" and/or "Slovesá" on, only drill items (both on: half and half).
- * - Lesson sessions: items of the selected topics, plus particle items (introduced by then, see particleLesson) and
- *   verb items (from lesson VERB_LESSON on), each at most PARTICLE_SHARE / VERB_SHARE of the session; when both
- *   are added, at most EXTRA_SHARE_BOTH each.
+ * "Skladanie krok za krokom": questions are made one by one for the current step. Topics rotate; items repeat
+ * only when all items for the step were used.
  */
-export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stats: ExerciseStats; pool?: Item[] }): Question[] {
-  const { setup, ctx, stats } = opts;
-  const rnd = ctx.rnd;
-  const particles = (count: number, c: GenContext = ctx) =>
-    count === 0
-      ? []
-      : draw({ pool: particlePool(c), types: setup.particleTypes, count, typesOf: particleTypes, make: (i, t) => makeParticleQuestion(i, t, rnd), stats, rnd });
-  const verbs = (count: number, c: GenContext, drill: boolean) => {
-    if (count === 0 || !setup.verbTypes.length) return [];
-    const pool = verbPool(c, { practice: drill });
-    const all = [...pool.course, ...pool.practice];
-    const make = (i: VerbPoolItem, t: VerbType) => makeVerbQuestion(i, t, rnd, all);
-    const course = draw({ pool: pool.course, types: setup.verbTypes, count: count - Math.floor(count * PRACTICE_SHARE), typesOf: verbTypes, make, stats, rnd });
-    // practice verbs fill up, but never above their share (course verbs first)
-    const practice = draw({ pool: pool.practice, types: setup.verbTypes, count: Math.min(count - course.length, Math.floor(count * PRACTICE_SHARE)), typesOf: verbTypes, make, stats, rnd });
-    return shuffle([...course, ...practice], rnd);
+export function stepSource(opts: { pool: PoolEntry[]; stats: ExerciseStats; rnd: () => number }) {
+  const { stats, rnd } = opts;
+  const entries = opts.pool.flatMap((e) => (e.item.kind === 'sentence' && syllableLevels(e.item).length > 0 ? [{ ...e, levels: syllableLevels(e.item) }] : []));
+  const used = new Set<string>();
+  let order: string[] = [];
+  return {
+    size: entries.length,
+    next(level: SyllableLevel): Question | null {
+      const fits = (e: (typeof entries)[number]) => e.levels.includes(level);
+      let pool = entries.filter(fits);
+      if (!pool.length) pool = entries;
+      if (!pool.length) return null;
+      if (pool.every((e) => used.has(e.item.id))) for (const e of pool) used.delete(e.item.id);
+      const open = [...new Set(pool.filter((e) => !used.has(e.item.id)).map((e) => e.item.topicId))];
+      order = order.filter((t) => open.includes(t));
+      if (!order.length) order = shuffle(open, rnd);
+      const topic = order.shift()!;
+      const entry = weightedPick(
+        pool.filter((e) => e.item.topicId === topic && !used.has(e.item.id)),
+        (e) => itemWeight(e.item, stats),
+        rnd,
+      )!;
+      used.add(entry.item.id);
+      return makeEntryQuestion(entry, 'syllables', rnd);
+    },
   };
-
-  if (setup.particles || setup.verbs) {
-    if (!setup.particles) return verbs(setup.length, ctx, true);
-    if (!setup.verbs) return particles(setup.length);
-    const v = verbs(Math.ceil(setup.length / 2), ctx, true);
-    return shuffle([...v, ...particles(setup.length - v.length)], rnd);
-  }
-
-  const known = particleLesson(setup);
-  const verbCtx = { ...ctx, knownLesson: known };
-  const withVerbs = known >= VERB_LESSON && setup.verbTypes.length > 0 && verbPool(verbCtx, { practice: false }).course.length > 0;
-  const withParticles = known > 0 && setup.particleTypes.length > 0;
-  const both = withVerbs && withParticles;
-  const pShare = both ? EXTRA_SHARE_BOTH : PARTICLE_SHARE;
-  const vShare = both ? EXTRA_SHARE_BOTH : VERB_SHARE;
-  const extraP = withParticles ? particles(Math.floor(setup.length * pShare), { ...ctx, knownLesson: known }) : [];
-  const extraV = withVerbs ? verbs(Math.floor(setup.length * vShare), verbCtx, false) : [];
-  const main = draw({
-    pool: opts.pool ?? itemPool(setup, ctx),
-    types: setup.types,
-    count: setup.length - extraP.length - extraV.length,
-    typesOf: supportedTypes,
-    make: (i, t) => makeQuestion(i, t, rnd),
-    stats,
-    rnd,
-  });
-  // keep the shares also when there are too few lesson items
-  const rest = 1 - (withParticles ? pShare : 0) - (withVerbs ? vShare : 0);
-  const cap = (share: number) => Math.floor((main.length * share) / rest + 1e-9);
-  const extra = [...extraP.slice(0, cap(pShare)), ...extraV.slice(0, cap(vShare))];
-  return extra.length ? shuffle([...main, ...extra], rnd) : main;
 }

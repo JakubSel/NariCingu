@@ -6,44 +6,41 @@ describe('exercise store', () => {
 
   it('falls back to defaults for a missing or broken setup', () => {
     expect(sanitizeSetup(undefined)).toEqual(DEFAULT_SETUP);
-    expect(sanitizeSetup({ lessons: 'x', scope: 'nope', types: ['judge', 'unknown'], length: 13 })).toEqual({
-      ...DEFAULT_SETUP,
-      types: ['judge'],
-    });
+    expect(sanitizeSetup({ topics: 'x', words: 3, types: ['judge', 'unknown'], length: 13, startLevel: 9 })).toEqual({ ...DEFAULT_SETUP, types: ['judge'] });
   });
 
-  it('drops lessons and types that no longer exist but keeps valid choices', () => {
-    expect(sanitizeSetup({ lessons: [5, 99], supplement: false, scope: 'only', types: [], length: 20 })).toEqual({
-      lessons: [5],
-      supplement: false,
-      scope: 'only',
-      types: DEFAULT_SETUP.types,
-      particles: false,
-      particleTypes: DEFAULT_SETUP.particleTypes,
-      verbs: false,
-      verbTypes: DEFAULT_SETUP.verbTypes,
+  it('drops topics, lessons and types that no longer exist but keeps valid choices', () => {
+    const s = sanitizeSetup({
+      topics: ['itda-eopda', 'nope', 'particles-intro'],
+      words: { lessons: [5, 99], categories: ['food', 'cars'], known: 'unknown' },
+      types: [],
+      particleTypes: ['p-fill', 'nope'],
+      verbTypes: ['v-rule'],
       length: 20,
+      startLevel: 3,
     });
-  });
-
-  it('keeps valid verb options', () => {
-    expect(sanitizeSetup({ verbs: true, verbTypes: ['v-rule', 'nope'] })).toMatchObject({ verbs: true, verbTypes: ['v-rule'] });
-    expect(sanitizeSetup({}).verbs).toBe(false);
-  });
-
-  it('keeps valid particle options', () => {
-    expect(sanitizeSetup({ particles: true, particleTypes: ['p-fill', 'nope'] })).toMatchObject({ particles: true, particleTypes: ['p-fill'] });
+    expect(s).toEqual({
+      topics: ['itda-eopda'],
+      words: { lessons: [5], categories: ['food'], known: 'unknown' },
+      types: DEFAULT_SETUP.types,
+      particleTypes: ['p-fill'],
+      verbTypes: ['v-rule'],
+      length: 20,
+      startLevel: 3,
+    });
+    // an empty selection ("Vymazať výber") is kept
+    expect(sanitizeSetup({ ...DEFAULT_SETUP, topics: [] }).topics).toEqual([]);
   });
 
   it('keeps saved statistics', () => {
-    const saved = { setup: { ...DEFAULT_SETUP, lessons: [7] }, traps: { 'ending-topic': { n: 3, at: 1 } }, items: { a: { c: 1, t: 2 } }, sessions: 4 };
+    const saved = { setup: { ...DEFAULT_SETUP, topics: ['juseyo'] }, traps: { 'ending-topic': { n: 3, at: 1, topics: { juseyo: 2 } } }, items: { a: { c: 1, t: 2 } }, sessions: 4 };
     expect(mergeExerciseData(defaults, saved)).toEqual({ v: 1, ...saved });
   });
 
   it('lists the most frequent traps', () => {
     expect(topTraps({ traps: { 'ending-topic': { n: 3, at: 1 }, distance: { n: 5, at: 1 }, 'ending-and': { n: 0, at: 1 } } })).toEqual([
-      { id: 'distance', n: 5 },
-      { id: 'ending-topic', n: 3 },
+      { id: 'distance', n: 5, topics: [] },
+      { id: 'ending-topic', n: 3, topics: [] },
     ]);
   });
 });

@@ -1,23 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { HAND_ITEMS } from '../../data/exercises/items.ts';
-import { PICTURES, WORD_TAGS } from '../../data/exercises/lexicon.ts';
+import { PICTURES, SYNONYMS, WORD_TAGS } from '../../data/exercises/lexicon.ts';
 import { NAME_SETS, type NameSet } from '../../data/exercises/names.ts';
 import { TRAP_IDS, TRAPS } from '../../data/exercises/traps.ts';
 import { classNote } from '../../data/grammar/notes.ts';
 import { grammarTopic } from '../../data/grammar/topics.ts';
 import { particle, type ParticleKind } from '../grammar/forms.ts';
 import { seeded } from '../utils.ts';
-import { isOutOfScope, LEXICON, lexByKorean, makeContext, Picker, scopeLessons, type ExerciseSetup } from './context.ts';
+import { ALL_COURSE_WORDS, isOutOfScope, LEXICON, lexByKorean, makeContext, Picker, type ExerciseSetup } from './context.ts';
 import { generateItems, TOPIC_TEMPLATES } from './generators.ts';
 import { checkBuild, checkChoice, checkError, checkJudge, makeQuestion, supportedTypes, wrongVariants } from './questions.ts';
 import { acceptedTexts, normalize, parseSegs, render } from './segments.ts';
-import { buildSession, itemPool, itemWeight, type ExerciseStats } from './session.ts';
+import { buildSession, itemWeight, topicPool, type ExerciseStats } from './session.ts';
+import { ALL_WORDS_CHOICE, selectedWords, wordScope } from './words.ts';
 import { EXERCISE_TYPES, type Item, type Seg, type Sentence } from './types.ts';
 
 const ALL_LESSONS = [1, 2, 3, 4, 5, 6, 7];
 
 function generateAll(names: NameSet, unknownWords: boolean, seed: string, perTopic = 25): Item[] {
-  const ctx = makeContext({ setup: { lessons: ALL_LESSONS, scope: 'all' }, names, unknownWords, rnd: seeded(seed) });
+  const ctx = makeContext({ knownLesson: Math.max(...(ALL_LESSONS)), names, unknownWords, rnd: seeded(seed) });
   return Object.keys(TOPIC_TEMPLATES).flatMap((t) => generateItems(t, ctx, perTopic));
 }
 
@@ -144,16 +145,16 @@ describe('generators', () => {
     for (const item of off) for (const { segs } of allSentences(item)) for (const s of segs) expect(s.ref?.startsWith('x:') ?? false, item.id).toBe(false);
   });
 
-  it('respect the vocabulary scope', () => {
-    const ctx = makeContext({ setup: { lessons: [5], scope: 'only' }, names: 'textbook', unknownWords: false, rnd: seeded('scope') });
+  it('use only the selected words', () => {
+    const words = wordScope(selectedWords({ ...ALL_WORDS_CHOICE, lessons: [5] }));
+    const ctx = makeContext({ words, names: 'textbook', unknownWords: false, rnd: seeded('scope') });
     for (let i = 0; i < 200; i++) {
       const l = new Picker(ctx).word('thing');
       if (l) expect(l.lesson, l.korean).toBe(5);
     }
-    expect([...scopeLessons({ lessons: [3, 5], scope: 'upTo' })]).toEqual([1, 2, 3, 4, 5]);
-    expect([...scopeLessons({ lessons: [3, 5], scope: 'only' })]).toEqual([3, 5]);
-    expect(isOutOfScope('v:lesson-7:시장', new Set([5]))).toBe(true);
-    expect(isOutOfScope('x:공원', new Set(ALL_LESSONS))).toBe(true);
+    expect(isOutOfScope('v:lesson-7:시장', words)).toBe(true);
+    expect(isOutOfScope('v:lesson-5:우유', words)).toBe(false);
+    expect(isOutOfScope('x:공원', ALL_COURSE_WORDS)).toBe(true);
   });
 });
 
@@ -244,37 +245,46 @@ describe('items and questions', () => {
 });
 
 describe('session', () => {
-  const setup: ExerciseSetup = { lessons: ALL_LESSONS, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], particles: false, particleTypes: [], verbs: false, verbTypes: [], length: 20 };
+  const MAIN_TOPICS = Object.keys(TOPIC_TEMPLATES);
+  const setup: ExerciseSetup = { topics: MAIN_TOPICS, words: ALL_WORDS_CHOICE, types: [...EXERCISE_TYPES], particleTypes: [], verbTypes: [], length: 20, startLevel: 1 };
 
   it('mixes the selected types and never repeats an item', () => {
     for (let k = 0; k < 15; k++) {
-      const short: ExerciseSetup = { ...setup, length: 10 };
-      const ctx = makeContext({ setup: short, names: k % 2 ? 'twice' : 'textbook', unknownWords: true, rnd: seeded(`s${k}`) });
-      const qs = buildSession({ setup: short, ctx, stats: { traps: {}, items: {} } });
-      expect(qs).toHaveLength(10);
-      expect(new Set(qs.map((q) => q.item.id)).size).toBe(10);
-      // 8 types in 10 questions: every type appears
+      const ctx = makeContext({ names: k % 2 ? 'twice' : 'textbook', unknownWords: true, rnd: seeded(`s${k}`) });
+      const qs = buildSession({ setup, ctx, stats: { traps: {}, items: {} } });
+      expect(qs).toHaveLength(20);
+      expect(new Set(qs.map((q) => q.item.id)).size).toBe(20);
+      // 9 types in 20 questions over 17 topics: every type appears
       expect(new Set(qs.map((q) => q.type)).size, `seed ${k}`).toBe(EXERCISE_TYPES.length);
     }
   });
 
-  it('uses only the selected lessons, types and the supplement switch', () => {
-    const only: ExerciseSetup = { ...setup, lessons: [5], supplement: false, types: ['judge', 'fill'], length: 10 };
-    const ctx = makeContext({ setup: only, names: 'twice', unknownWords: true, rnd: seeded('s2') });
+  it('uses only the selected topics and types', () => {
+    const only: ExerciseSetup = { ...setup, topics: ['itda-eopda', 'location-eodi-e'], types: ['judge', 'fill'], length: 10 };
+    const ctx = makeContext({ names: 'twice', unknownWords: true, rnd: seeded('s2') });
     const qs = buildSession({ setup: only, ctx, stats: { traps: {}, items: {} } });
     expect(qs.length).toBe(10);
     for (const q of qs) {
       expect(['itda-eopda', 'location-eodi-e']).toContain(q.item.topicId);
       expect(['judge', 'fill']).toContain(q.type);
     }
-    const supp: ExerciseSetup = { ...setup, lessons: [], supplement: true, length: 10 };
-    const qs2 = buildSession({ setup: supp, ctx: makeContext({ setup: supp, names: 'textbook', unknownWords: true, rnd: seeded('s3') }), stats: { traps: {}, items: {} } });
+    const notes: ExerciseSetup = { ...setup, topics: ['demonstratives', 'question-words'], length: 10 };
+    const qs2 = buildSession({ setup: notes, ctx: makeContext({ names: 'textbook', unknownWords: true, rnd: seeded('s3') }), stats: { traps: {}, items: {} } });
     for (const q of qs2) expect(['demonstratives', 'question-words']).toContain(q.item.topicId);
   });
 
+  it('rotates evenly over the selected topics', () => {
+    for (let k = 0; k < 10; k++) {
+      const s: ExerciseSetup = { ...setup, topics: ['copula-ieyo', 'itda-eopda', 'juseyo', 'destination-e-gayo'], length: 20 };
+      const qs = buildSession({ setup: s, ctx: makeContext({ names: 'textbook', unknownWords: true, rnd: seeded(`even${k}`) }), stats: { traps: {}, items: {} } });
+      const per = s.topics.map((t) => qs.filter((q) => q.item.topicId === t).length);
+      expect(Math.max(...per) - Math.min(...per), `${per}`).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('shows weak traps more often', () => {
-    const ctx = makeContext({ setup, names: 'textbook', unknownWords: true, rnd: seeded('w') });
-    const pool = itemPool(setup, ctx);
+    const ctx = makeContext({ names: 'textbook', unknownWords: true, rnd: seeded('w') });
+    const pool = topicPool(setup.topics, ctx);
     const weak: ExerciseStats = { traps: { 'ending-and': { n: 5, at: 1 } }, items: {} };
     const count = (stats: ExerciseStats) => {
       let n = 0;
@@ -285,7 +295,7 @@ describe('session', () => {
       return n;
     };
     expect(count(weak)).toBeGreaterThan(count({ traps: {}, items: {} }));
-    const andItem = pool.find((i) => JSON.stringify(i).includes('"ending-and"'))!;
+    const andItem = pool.find((e) => JSON.stringify(e.item).includes('"ending-and"'))!.item;
     expect(itemWeight(andItem, weak)).toBeGreaterThan(itemWeight(andItem, { traps: {}, items: {} }));
   });
 });
@@ -302,7 +312,7 @@ describe('exercise data', () => {
   });
 
   it('tagged and pictured words exist in the course or extra vocabulary', () => {
-    for (const w of [...Object.keys(WORD_TAGS), ...Object.keys(PICTURES)]) expect(lexByKorean(w), w).toBeDefined();
+    for (const w of [...Object.keys(WORD_TAGS), ...Object.keys(PICTURES), ...SYNONYMS.flat()]) expect(lexByKorean(w), w).toBeDefined();
     expect(LEXICON.filter((l) => l.extra).length).toBeGreaterThan(8);
   });
 

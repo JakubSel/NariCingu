@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { isOutOfScope, lexByRef } from '../../lib/exercises/context';
+import { isOutOfScope, lexByRef, type WordScope } from '../../lib/exercises/context';
 import type { End, Seg } from '../../lib/exercises/types';
 import { cn } from '../../lib/utils';
 import WordPopover from './WordPopover';
@@ -18,7 +18,7 @@ export default function KoreanText({
 }: {
   segs: readonly Seg[];
   end?: End;
-  scope: Set<number>;
+  scope: WordScope;
   gapAt?: number;
   gap?: ReactNode;
   className?: string;

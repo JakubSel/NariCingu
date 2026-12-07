@@ -14,12 +14,14 @@ import { nuanceNote } from './nuance.ts';
 import { checkContrast, checkRoles, HAND_PARTICLE_ITEMS, makeParticleQuestion, PARTICLE_LESSON, particlePool, particleTypes, type ParticleItem } from './particles.ts';
 import { checkBuild, wrongVariants } from './questions.ts';
 import { acceptedTexts, applyAlt, normalize, parseSegs, render } from './segments.ts';
-import { buildSession, PARTICLE_SHARE, particleLesson, sessionTopics } from './session.ts';
+import { buildSession } from './session.ts';
+import { menuTopics } from '../../data/exercises/topic-menu.ts';
+import { ALL_WORDS_CHOICE } from './words.ts';
 import { EXERCISE_TYPES, PARTICLE_TYPES, type SentenceItem, type Seg, type Tile } from './types.ts';
 
 const ALL = [1, 2, 3, 4, 5, 6, 7];
 const pool = (names: NameSet, seed: string, lessons = ALL, unknownWords = true) =>
-  particlePool(makeContext({ setup: { lessons, scope: 'all' }, names, unknownWords, rnd: seeded(seed) }), 30);
+  particlePool(makeContext({ knownLesson: Math.max(...lessons), names, unknownWords, rnd: seeded(seed) }), 30);
 
 const ITEMS: ParticleItem[] = [...HAND_PARTICLE_ITEMS, ...['a', 'b', 'c'].flatMap((s) => [...pool('textbook', s), ...pool('twice', s)])];
 const SENTENCES = ITEMS.filter((i): i is SentenceItem => i.kind === 'sentence');
@@ -110,7 +112,7 @@ describe('particle items', () => {
 
 describe('particle correctness rules', () => {
   it('a sentence marked wrong is never merely a nuance (outside situations)', () => {
-    const ctx = makeContext({ setup: { lessons: ALL, scope: 'all' }, names: 'textbook', unknownWords: true, rnd: seeded('n') });
+    const ctx = makeContext({ knownLesson: Math.max(...(ALL)), names: 'textbook', unknownWords: true, rnd: seeded('n') });
     const others = [...HAND_ITEMS, ...Object.keys(TOPIC_TEMPLATES).flatMap((t) => generateItems(t, ctx, 30))].filter((i): i is SentenceItem => i.kind === 'sentence');
     for (const i of [...SENTENCES.filter((x) => x.gap === undefined), ...others])
       for (const v of wrongVariants(i.sentence)) expect(nuanceNote(i.sentence, v.segs), `${i.id}: ${render(v.segs)}`).toBeUndefined();
@@ -182,40 +184,9 @@ describe('particle correctness rules', () => {
 });
 
 describe('particle sessions', () => {
-  const setup: ExerciseSetup = { lessons: ALL, supplement: true, scope: 'all', types: [...EXERCISE_TYPES], particles: false, particleTypes: [...PARTICLE_TYPES], verbs: false, verbTypes: [], length: 20 };
+  const setup: ExerciseSetup = { topics: menuTopics(false, 'particles'), words: ALL_WORDS_CHOICE, types: [...EXERCISE_TYPES], particleTypes: [...PARTICLE_TYPES], verbTypes: [], length: 20, startLevel: 1 };
   const session = (s: ExerciseSetup, seed: string) =>
-    buildSession({ setup: s, ctx: makeContext({ setup: s, names: 'textbook', unknownWords: true, rnd: seeded(seed) }), stats: { traps: {}, items: {} } });
-
-  it('lesson sessions contain at most 30 % particle items', () => {
-    for (const length of [10, 15, 20] as const)
-      for (const lessons of [ALL, [5], [2], [7]]) {
-        const qs = session({ ...setup, length, lessons }, `${length}${lessons}`);
-        const n = qs.filter((q) => q.item.particle).length;
-        expect(n).toBeGreaterThan(0);
-        expect(n).toBeLessThanOrEqual(qs.length * PARTICLE_SHARE);
-        expect(new Set(qs.map((q) => q.item.id)).size).toBe(qs.length);
-      }
-    expect(session({ ...setup, lessons: [1] }, 'l1').some((q) => q.item.particle)).toBe(false);
-  });
-
-  it('notes-only sessions contain particle items up to the latest lesson of the notes, with the same cap', () => {
-    const notes = { ...setup, lessons: [] };
-    for (const t of sessionTopics(notes)) expect(t.knownFrom, t.id).toBeGreaterThan(0);
-    expect(particleLesson(notes)).toBe(5);
-    expect(particleLesson({ lessons: [2], supplement: true })).toBe(2);
-    for (let k = 0; k < 20; k++) {
-      const qs = session(notes, `notes${k}`);
-      const ps = qs.filter((q) => q.item.particle);
-      expect(ps.length).toBeGreaterThan(0);
-      expect(ps.length).toBeLessThanOrEqual(qs.length * PARTICLE_SHARE);
-      for (const q of ps) {
-        expect(q.item.particle!.minLesson).toBeLessThanOrEqual(5);
-        expect(q.item.particle!.roles).not.toContain('object');
-        if ('options' in q && q.type !== 'v-rule') for (const o of q.options) for (const s of o.segs) expect(['을', '를']).not.toContain(s.t);
-      }
-    }
-    expect(session({ ...notes, supplement: false }, 'none')).toEqual([]);
-  });
+    buildSession({ setup: s, ctx: makeContext({ names: 'textbook', unknownWords: true, rnd: seeded(seed) }), stats: { traps: {}, items: {} } });
 
   it('only particles introduced by the selected lessons appear, also among the options', () => {
     for (const last of [2, 4, 5, 6])
@@ -229,12 +200,22 @@ describe('particle sessions', () => {
       }
   });
 
-  it('"Častice" works alone and with lessons and uses all six types', () => {
-    for (const lessons of [[], ALL, [4]]) {
-      const qs = session({ ...setup, particles: true, supplement: false, lessons }, `d${lessons}`);
+  it('"Iba častice" uses only particle topics; the core particle topics use all six particle types', () => {
+    const particleTopics = new Set(setup.topics);
+    const core = ['topic-eun-neun', 'subject-i-ga', 'object-eul-reul', 'topic-or-subject', 'particle-contractions'];
+    for (const seed of ['d1', 'd2', 'd3']) {
+      const qs = session({ ...setup, types: [] }, seed);
       expect(qs).toHaveLength(20);
-      expect(qs.every((q) => q.item.particle)).toBe(true);
-      if (lessons.length !== 1) expect(new Set(qs.map((q) => q.type))).toEqual(new Set(PARTICLE_TYPES));
+      for (const q of qs) expect(particleTopics.has(q.item.topicId), q.item.topicId).toBe(true);
+      const coreQs = session({ ...setup, topics: core, types: [] }, seed);
+      expect(new Set(coreQs.map((q) => q.type))).toEqual(new Set(PARTICLE_TYPES));
     }
+  });
+
+  it('a mixed selection draws particle items only for the selected particle topics', () => {
+    const qs = session({ ...setup, topics: ['itda-eopda', 'object-eul-reul'] }, 'mix');
+    expect(qs.length).toBe(20);
+    for (const q of qs) expect(['itda-eopda', 'object-eul-reul']).toContain(q.item.topicId);
+    expect(qs.some((q) => q.type.startsWith('p-'))).toBe(true);
   });
 });

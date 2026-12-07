@@ -1,31 +1,41 @@
-// Exercise setup, vocabulary scope and the word pool the generators draw from.
+// Exercise setup, word groups and the word pool the generators draw from.
 
 import extraWords from '../../data/extra-words.json';
 import { WORD_TAGS, type WordTag } from '../../data/exercises/lexicon.ts';
 import { NAME_SETS, type NameSet, type Person } from '../../data/exercises/names.ts';
 import vocabulary from '../../data/vocabulary.json';
-import type { ExerciseType, ParticleType, Seg, VerbType } from './types.ts';
+import type { ExerciseType, ParticleType, Seg, SyllableLevel, VerbType } from './types.ts';
 
-export type VocabScope = 'all' | 'upTo' | 'only';
 export const SESSION_LENGTHS = [10, 15, 20] as const;
 export type SessionLength = (typeof SESSION_LENGTHS)[number];
 
-export interface ExerciseSetup {
-  /** Selected course lessons. */
+/** Word groups of the "Ktoré slovíčka" setup, derived from the vocabulary type and the lexicon tags. */
+export const WORD_CATEGORIES = ['places', 'things', 'food', 'people', 'countries', 'verbs', 'other'] as const;
+export type WordCategory = (typeof WORD_CATEGORIES)[number];
+
+/** "Moje slovíčka": all words, only the ones I know, only the ones I do not know yet (flashcard progress). */
+export const KNOWN_FILTERS = ['all', 'known', 'unknown'] as const;
+export type KnownFilter = (typeof KNOWN_FILTERS)[number];
+
+export interface WordChoice {
   lessons: number[];
-  /** Include the "Doplnky z hodín" topics. */
-  supplement: boolean;
-  scope: VocabScope;
+  categories: WordCategory[];
+  known: KnownFilter;
+}
+
+export interface ExerciseSetup {
+  /** Selected grammar topic ids ("Čo chcem precvičiť"). */
+  topics: string[];
+  /** Selected course words ("Ktoré slovíčka"). */
+  words: WordChoice;
   types: ExerciseType[];
-  /** "Častice": a session made only of particle items. */
-  particles: boolean;
-  /** Particle exercise types (drill, and the particle part of lesson sessions). */
+  /** Particle exercise types (used for items of particle topics). */
   particleTypes: ParticleType[];
-  /** "Slovesá": a session made only of verb items (with "Častice" too: both drills mixed). */
-  verbs: boolean;
-  /** Verb exercise types (drill, and the verb part of lesson sessions). */
+  /** Verb exercise types (used for items of verb topics). */
   verbTypes: VerbType[];
   length: SessionLength;
+  /** First step of "Skladaj zo slabík". */
+  startLevel: SyllableLevel;
 }
 
 /** A word usable in exercise sentences. */
@@ -51,7 +61,8 @@ interface VocabRow {
   head?: string;
 }
 
-const COURSE = (vocabulary.entries as VocabRow[]).map(
+/** Course words (all lessons). */
+export const COURSE: Lex[] = (vocabulary.entries as VocabRow[]).map(
   (e): Lex => ({
     korean: e.korean,
     meaning: e.meaning,
@@ -86,46 +97,56 @@ export function withRefs(segs: Seg[]): Seg[] {
 
 export const COURSE_LESSONS = [...new Set(COURSE.map((e) => e.lesson as number))].sort((a, b) => a - b);
 
-/** Lessons whose words are allowed by the vocabulary scope. */
-export function scopeLessons(setup: Pick<ExerciseSetup, 'lessons' | 'scope'>): Set<number> {
-  if (setup.scope === 'all' || setup.lessons.length === 0) return new Set(COURSE_LESSONS);
-  if (setup.scope === 'only') return new Set(setup.lessons);
-  const max = Math.max(...setup.lessons);
-  return new Set(COURSE_LESSONS.filter((l) => l <= max));
+const TYPE_OF = new Map((vocabulary.entries as VocabRow[]).map((e) => [`v:${e.id}`, e.type]));
+
+/** Word group of a course word. Tags decide first, so the groups always match what the generators can use. */
+export function wordCategory(l: Lex): WordCategory {
+  const type = TYPE_OF.get(l.ref);
+  const has = (...tags: WordTag[]) => tags.some((t) => l.tags.includes(t));
+  if (type === 'verb' || type === 'adjective' || has('verb')) return 'verbs';
+  if (type === 'country' || has('country')) return 'countries';
+  if (type === 'profession' || has('job', 'person')) return 'people';
+  if (has('food')) return 'food';
+  if (has('place', 'room', 'city')) return 'places';
+  if (has('thing', 'furniture', 'wallet')) return 'things';
+  return 'other';
 }
 
-/** Is the word outside the chosen vocabulary (extra word, or course word from another lesson)? */
-export function isOutOfScope(ref: string | undefined, scope: Set<number>): boolean {
+/** Words that decide whether an item fits the word choice: course words with a semantic tag (or verbs). */
+export const isContentWord = (l: Lex) => !l.extra && l.tags.length > 0;
+
+/** Selected course words as a set of refs (`v:<vocab id>`). */
+export type WordScope = ReadonlySet<string>;
+export const ALL_COURSE_WORDS: WordScope = new Set(COURSE.map((l) => l.ref));
+
+/** Is the word outside the chosen vocabulary (extra word, or course word that is not selected)? */
+export function isOutOfScope(ref: string | undefined, words: WordScope): boolean {
   if (!ref) return false;
   const l = lexByRef(ref);
   if (!l) return false;
-  return l.extra || !scope.has(l.lesson as number);
+  return l.extra || !words.has(ref);
 }
 
 export interface GenContext {
   rnd: () => number;
   people: Person[];
   unknownWords: boolean;
-  scope: Set<number>;
+  /** Selected course words: generators pick only these. */
+  words: WordScope;
   /** Highest lesson the learner is assumed to know (grammar of earlier lessons may appear in sentences). */
   knownLesson: number;
   /** Setting "Formálne tvary slovies": formal verb forms (-ㅂ니다 / -습니다) in verb exercises. */
   formalVerbs: boolean;
 }
 
-export function makeContext(opts: {
-  setup: Pick<ExerciseSetup, 'lessons' | 'scope'>;
-  names: NameSet;
-  unknownWords: boolean;
-  formalVerbs?: boolean;
-  rnd?: () => number;
-}): GenContext {
+export function makeContext(opts: { words?: WordScope; names: NameSet; unknownWords: boolean; formalVerbs?: boolean; knownLesson?: number; rnd?: () => number }): GenContext {
   return {
     rnd: opts.rnd ?? Math.random,
     people: NAME_SETS[opts.names],
     unknownWords: opts.unknownWords,
-    scope: scopeLessons(opts.setup),
-    knownLesson: opts.setup.lessons.length ? Math.max(...opts.setup.lessons) : Math.max(...COURSE_LESSONS),
+    words: opts.words ?? ALL_COURSE_WORDS,
+    // the setup is chosen by topic, not by lesson: the learner knows the grammar of all lessons in the app
+    knownLesson: opts.knownLesson ?? Math.max(...COURSE_LESSONS),
     formalVerbs: opts.formalVerbs ?? false,
   };
 }
@@ -147,7 +168,7 @@ export class Picker {
   /** A word with `tag` (null = any tag) that passes `filter`. */
   word(tag: WordTag | null, filter: (l: Lex) => boolean = () => true, opts: { allowExtra?: boolean } = {}): Lex | undefined {
     const ok = (l: Lex) => (tag === null || l.tags.includes(tag)) && !this.used.has(l.korean) && filter(l);
-    const course = COURSE.filter((l) => ok(l) && this.ctx.scope.has(l.lesson as number));
+    const course = COURSE.filter((l) => ok(l) && this.ctx.words.has(l.ref));
     const extraAllowed = (opts.allowExtra ?? true) && this.ctx.unknownWords && !this.extraUsed;
     const extra = extraAllowed ? EXTRA.filter(ok) : [];
     const useExtra = extra.length > 0 && (course.length === 0 || this.ctx.rnd() < EXTRA_CHANCE);

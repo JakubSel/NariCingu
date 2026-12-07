@@ -7,7 +7,7 @@ import { chapterById } from '../../data/grammar/chapters';
 import { grammarTopic, GRAMMAR_TOPICS, topicGroup } from '../../data/grammar/topics';
 import { notesForTopic } from '../../data/grammar/notes';
 import type { ClassNote, FormTable, GrammarExample } from '../../data/grammar/types';
-import { COURSE_LESSONS, withRefs } from '../../lib/exercises/context';
+import { ALL_COURSE_WORDS, withRefs } from '../../lib/exercises/context';
 import { parseSegs } from '../../lib/exercises/segments';
 import { pronounce } from '../../lib/pronunciation';
 import { markSeen, visit } from '../../lib/progress';
@@ -21,7 +21,7 @@ import ParticlePicker from './ParticlePicker';
 import SentenceBreakdown from './SentenceBreakdown';
 
 /** Grammar pages mark only words outside the whole course. */
-const COURSE_SCOPE = new Set(COURSE_LESSONS);
+const COURSE_SCOPE = ALL_COURSE_WORDS;
 
 function Table({ table }: { table: FormTable }) {
   return (

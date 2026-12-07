@@ -11,6 +11,7 @@ import type { AnswerResult, Question } from '../../lib/exercises/types';
 import { pronounce } from '../../lib/pronunciation';
 import { grammarPath } from '../../lib/routes';
 import { cn } from '../../lib/utils';
+import type { WordScope } from '../../lib/exercises/context';
 import { sk } from '../../strings/sk';
 import { ClassNoteBox } from '../grammar/GrammarTopicPage';
 import SentenceBreakdown from '../grammar/SentenceBreakdown';
@@ -22,12 +23,14 @@ import { stepSk, verbSk } from '../../strings/verbs';
 const f = sk.exercises.feedback;
 
 /** Explanation of one answer: why (trap or rule), pronunciation with rule chips, audio, links. */
-export default function Feedback({ q, result, scope }: { q: Question; result: AnswerResult; scope: Set<number> }) {
+export default function Feedback({ q, result, scope }: { q: Question; result: AnswerResult; scope: WordScope }) {
   // "Čo sa zmení?" has two correct sentences
   const sentences = q.type === 'p-contrast' ? q.item.pair : [correctSentence(q)];
   const trap = !result.correct && result.trap ? TRAPS[result.trap] : undefined;
   const topic = grammarTopic(trap && q.item.particle ? trap.topicId : q.item.topicId);
-  const note = classNote(trap?.noteId ?? q.item.noteId ?? '');
+  // step 1 builds a single word: the sentence's grammar does not apply to it
+  const wordOnly = q.type === 'syllables' && q.task?.level === 1;
+  const note = wordOnly ? undefined : classNote(trap?.noteId ?? q.item.noteId ?? '');
 
   return (
     <section
@@ -55,29 +58,49 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
                 <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />
                 {'sk' in sentence && <div className="text-sm text-slate-600 dark:text-slate-400">{sentence.sk as string}</div>}
                 <RuleChips rules={p.rules.filter((r) => r !== 'voicing')} className="mt-1.5" />
-                {q.item.particle && <SentenceBreakdown segs={sentence.segs} className="mt-3" />}
+                {q.item.particle && q.type !== 'syllables' && <SentenceBreakdown segs={sentence.segs} className="mt-3" />}
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-4">
-        <div className="label mb-1">{f.why}</div>
-        {trap && (
-          <p className="ko mb-1.5 text-sm leading-relaxed">
-            <span className="font-semibold">
-              {f.trap}: {trap.title}.
-            </span>{' '}
-            {trap.explain}
-            {result.note && <> {result.note}</>}
-          </p>
-        )}
-        {result.correct && result.note && <p className="ko mb-1.5 text-sm leading-relaxed">{result.note}</p>}
-        <p className="ko text-sm leading-relaxed text-slate-700 dark:text-slate-300">{q.item.why}</p>
-      </div>
+      {result.spacing && (
+        <p className="mt-3 rounded-xl bg-sky-50 px-3 py-2 text-sm dark:bg-sky-500/10">
+          <span className="font-semibold">{sk.exercises.syllables.spacing}</span> {sk.exercises.syllables.spacingNote} <span className="ko font-semibold">{result.spacing}</span>
+        </p>
+      )}
 
-      {q.item.verb && <VerbSteps verb={q.item.verb} />}
+      {q.type === 'syllables' && q.task && q.task.level >= 3 && (
+        <div className="mt-4">
+          {render(q.task.target, q.task.end) !== render(q.item.sentence.segs, q.item.sentence.end) && (
+            <KoreanText segs={q.item.sentence.segs} end={q.item.sentence.end} scope={scope} className="block text-base font-semibold" />
+          )}
+          <div className="text-sm text-slate-600 dark:text-slate-400">{q.item.sk}</div>
+          <SentenceBreakdown segs={q.item.sentence.segs} className="mt-2" />
+        </div>
+      )}
+
+      {result.incomplete && <p className="mt-3 text-sm">{sk.exercises.syllables.incomplete}</p>}
+
+      {(!wordOnly || trap || result.note) && (
+        <div className="mt-4">
+          <div className="label mb-1">{f.why}</div>
+          {trap && (
+            <p className="ko mb-1.5 text-sm leading-relaxed">
+              <span className="font-semibold">
+                {f.trap}: {trap.title}.
+              </span>{' '}
+              {trap.explain}
+              {result.note && <> {result.note}</>}
+            </p>
+          )}
+          {result.correct && result.note && <p className="ko mb-1.5 text-sm leading-relaxed">{result.note}</p>}
+          {!wordOnly && <p className="ko text-sm leading-relaxed text-slate-700 dark:text-slate-300">{q.item.why}</p>}
+        </div>
+      )}
+
+      {q.item.verb && !wordOnly && <VerbSteps verb={q.item.verb} />}
 
       {note && (
         <div className="mt-3">
@@ -85,7 +108,7 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
         </div>
       )}
 
-      {topic && (
+      {topic && !wordOnly && (
         <p className="mt-3 text-sm">
           {f.topic}{' '}
           <Link to={grammarPath(topic.id)} className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">

@@ -27,10 +27,10 @@ export default function Settings() {
   const t = sk.settings;
 
   function exportProgress() {
-    // v6: + verb options in the exercise setup; v5: + particle options in the exercise setup; v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
+    // v7: exercise setup by topics and words (older setups are converted on import); v6: + verb options in the exercise setup; v5: + particle options in the exercise setup; v4: + exercise setup and statistics (v3: progress, stories and legacy; v2: progress + stories; v1: the progress object only)
     const backup = {
       app: 'naricingu',
-      backup: 6,
+      backup: 7,
       progress: progressStore.get(),
       stories: storiesStore.get(),
       legacy: getLegacy(),
@@ -47,8 +47,8 @@ export default function Settings() {
   async function importProgress(file: File) {
     try {
       const data = JSON.parse(await file.text());
-      // backup v2–v6 { progress, stories, legacy?, exercises? } or v1, which is the progress object itself
-      const version = [2, 3, 4, 5, 6].includes(data?.backup) ? (data.backup as number) : 1;
+      // backup v2–v7 { progress, stories, legacy?, exercises? } or v1, which is the progress object itself
+      const version = [2, 3, 4, 5, 6, 7].includes(data?.backup) ? (data.backup as number) : 1;
       const wrapped = version >= 2;
       const progress = (wrapped ? data.progress : data) as Progress;
       if (progress?.v !== 1 || typeof progress.sounds !== 'object') throw new Error();

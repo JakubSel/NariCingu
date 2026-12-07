@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { checkBuild, checkChoice, checkError, checkJudge } from '../../lib/exercises/questions';
 import type { AnswerResult, BuildQuestion, Choice, ErrorQuestion, Question, Tile } from '../../lib/exercises/types';
 import { cn } from '../../lib/utils';
+import type { WordScope } from '../../lib/exercises/context';
 import { sk } from '../../strings/sk';
 import { NAME_SETS } from '../../data/exercises/names';
 import KoreanText from './KoreanText';
@@ -9,12 +10,13 @@ import { ContrastQuestion, RolesQuestion } from './ParticleQuestions';
 import { PictureCue, Scene } from './Scene';
 import { optionClass, Options } from './Options';
 import { VerbBackQuestion, VerbBuildQuestion, VerbFormQuestion, VerbRuleQuestion } from './VerbQuestions';
+import SyllableQuestion from './SyllableQuestion';
 
 const e = sk.exercises;
 
 interface Props {
   q: Question;
-  scope: Set<number>;
+  scope: WordScope;
   result?: AnswerResult;
   onAnswer: (r: AnswerResult) => void;
 }
@@ -27,7 +29,7 @@ function Meaning({ text }: { text: string }) {
   );
 }
 
-function Context({ q, scope }: { q: Question; scope: Set<number> }) {
+function Context({ q, scope }: { q: Question; scope: WordScope }) {
   if (q.item.kind !== 'sentence' || !q.item.context) return null;
   const c = q.item.context;
   return (
@@ -235,6 +237,9 @@ export default function QuestionView(props: Props) {
       break;
     case 'v-build':
       body = <VerbBuildQuestion q={q} result={result} onAnswer={onAnswer} />;
+      break;
+    case 'syllables':
+      body = q.task ? <SyllableQuestion task={q.task} sk={q.item.sk} scope={scope} result={result} onAnswer={onAnswer} /> : null;
       break;
     case 'transform':
       body = (

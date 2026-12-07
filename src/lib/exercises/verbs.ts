@@ -15,8 +15,7 @@ import type { AnswerResult, Choice, Question, Register, RuleChoice, Seg, Sentenc
 
 /** Lesson of the polite present (아요 / 어요): verb items need it. */
 export const VERB_LESSON = 7;
-/** Share of verb items in a lesson session, and of practice verbs among the verb items of the drill. */
-export const VERB_SHARE = 0.3;
+/** Practice-only verbs make at most this share of the verb items in a session. */
 export const PRACTICE_SHARE = 0.3;
 
 export type VerbPoolItem = VerbItem | SentenceItem;
@@ -48,11 +47,11 @@ interface VerbSource {
   phrase?: Lex;
 }
 
-/** Course verbs in scope (one per head) and the practice verbs. */
+/** Selected course verbs (one per head) and the practice verbs. */
 function verbSources(ctx: GenContext): { course: VerbSource[]; practice: VerbSource[] } {
   const course = new Map<string, VerbSource>();
   for (const l of LEXICON)
-    if (!l.extra && l.head && ctx.scope.has(l.lesson as number) && !course.has(l.head))
+    if (!l.extra && l.head && ctx.words.has(l.ref) && !course.has(l.head))
       course.set(l.head, { dictionary: l.head, meaning: l.meaning, ref: l.ref, lesson: l.lesson, practice: false, phrase: l });
   const practice = PRACTICE_VERBS.filter((v) => !course.has(v)).flatMap((v) => {
     const l = lexByKorean(v);

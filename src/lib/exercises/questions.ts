@@ -186,6 +186,7 @@ export const isVerbItemQuestion = (q: Question): q is VerbItemQuestion => q.item
 /** The correct sentence of a question (shown in the feedback). */
 export function correctSentence(q: Question): { segs: Seg[]; end: Sentence['end'] } {
   if (isVerbItemQuestion(q)) return { segs: [w(verbAnswer(q.item, q.type), q.item.ref)], end: '' };
+  if (q.type === 'syllables' && q.task) return { segs: q.task.target, end: q.task.end };
   if (q.type === 'answer') return { segs: q.item.answer.segs, end: q.item.answer.end };
   if (q.type === 'transform') return { segs: q.item.target.segs, end: q.item.target.end };
   if (q.type === 'p-contrast') return q.item.pair[0];

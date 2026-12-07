@@ -6,7 +6,7 @@ import { render } from './segments.ts';
 import type { Item, SentenceItem } from './types.ts';
 
 const ctx = (lessons: number[], formalVerbs = true, seed = 'l8') =>
-  makeContext({ setup: { lessons, scope: 'all' }, names: 'textbook', unknownWords: true, formalVerbs, rnd: seeded(seed) });
+  makeContext({ knownLesson: Math.max(...lessons), names: 'textbook', unknownWords: true, formalVerbs, rnd: seeded(seed) });
 const L8 = [1, 2, 3, 4, 5, 6, 7, 8];
 const items = (topic: string, c = ctx(L8)) => generateItems(topic, c, 40) as SentenceItem[];
 const text = (i: Item) => (i.kind === 'sentence' ? render(i.sentence.segs, i.sentence.end) : '');

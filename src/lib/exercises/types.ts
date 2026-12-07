@@ -12,7 +12,7 @@ import type { VerbForm, VerbRuleId } from '../verbs/conjugate.ts';
 
 export type { TrapId };
 
-export const EXERCISE_TYPES = ['judge', 'fill', 'translate', 'distance', 'build', 'error', 'answer', 'transform'] as const;
+export const EXERCISE_TYPES = ['judge', 'fill', 'translate', 'distance', 'build', 'error', 'answer', 'transform', 'syllables'] as const;
 export type ExerciseType = (typeof EXERCISE_TYPES)[number];
 
 /** Particle exercises ("Častice") – same item model, separate type list. */
@@ -23,6 +23,10 @@ export type ParticleType = (typeof PARTICLE_TYPES)[number];
 export const VERB_TYPES = ['v-form', 'v-build', 'v-rule', 'v-back', 'v-fill', 'v-error'] as const;
 export type VerbType = (typeof VERB_TYPES)[number];
 export type AnyExerciseType = ExerciseType | ParticleType | VerbType;
+
+/** Steps of "Skladaj zo slabík": word from syllables → word + ending → short phrase → sentence from words → sentence from syllables. */
+export const SYLLABLE_LEVELS = [1, 2, 3, 4, 5] as const;
+export type SyllableLevel = (typeof SYLLABLE_LEVELS)[number];
 
 export type ParticleRole = 'topic' | 'subject' | 'object';
 
@@ -190,6 +194,8 @@ export interface Tile {
   seg: Seg;
   /** Distractor tiles carry the trap they test. */
   trap?: TrapId;
+  /** Item-specific explanation of the distractor. */
+  note?: string;
 }
 
 export interface JudgeQuestion {
@@ -208,6 +214,27 @@ export interface ErrorQuestion {
   trap: TrapId;
   note?: string;
 }
+/** One concrete "Skladaj zo slabík" task, made from a sentence item for one step. */
+export interface SyllableTask {
+  level: SyllableLevel;
+  /** Slovak meaning to build (word meaning on step 1, sentence meaning otherwise). */
+  sk: string;
+  /** Word with a picture (step 1). */
+  picture?: string;
+  /** Sentence shown with a gap (steps 2 and 3): the target replaces segments [from, to). */
+  frame?: { segs: Seg[]; from: number; to: number; end: End };
+  /** The correct answer as segments (feedback, pronunciation). */
+  target: Seg[];
+  end: End;
+  tiles: Tile[];
+  /** Tiles are syllables; answers are compared without spaces (steps 1 and 5). */
+  syllables: boolean;
+  /** Step 5: the learner may insert spaces. */
+  spaces: boolean;
+  /** Accepted answers: tile texts in order (several for other word orders and nuance forms). */
+  accepted: { tiles: string[]; text: string; note?: string }[];
+}
+
 export interface BuildQuestion {
   type: 'build' | 'p-build';
   item: SentenceItem;
@@ -227,7 +254,9 @@ export type Question =
   | { type: 'v-form'; item: VerbItem; options: Choice[] }
   | { type: 'v-back'; item: VerbItem; options: Choice[] }
   | { type: 'v-rule'; item: VerbItem; options: RuleChoice[] }
-  | { type: 'v-build'; item: VerbItem; tiles: Tile[] };
+  | { type: 'v-build'; item: VerbItem; tiles: Tile[] }
+  /** "Skladaj zo slabík": the task is made when the question is shown, for the current step. */
+  | { type: 'syllables'; item: SentenceItem; task?: SyllableTask };
 
 /** Result of one answered question. */
 export interface AnswerResult {
@@ -235,4 +264,8 @@ export interface AnswerResult {
   /** Trap the learner fell into (if known). */
   trap?: TrapId;
   note?: string;
+  /** "Skladaj zo slabík", step 5: correct, but the spaces differ – the correctly spaced sentence (not a mistake). */
+  spacing?: string;
+  /** Tile tasks: a correct beginning of the answer, the rest is missing (no trap). */
+  incomplete?: boolean;
 }

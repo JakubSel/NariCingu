@@ -1,8 +1,21 @@
-// Per-device storage of the exercises: last setup and mistake statistics (per trap and per item).
+// Per-device storage of the exercises: last setup and mistake statistics (per trap, with topics, and per item).
 
-import { COURSE_LESSONS, SESSION_LENGTHS, type ExerciseSetup } from './context.ts';
+import { menuTopics, TOPIC_CHIPS } from '../../data/exercises/topic-menu.ts';
+import { COURSE_LESSONS, KNOWN_FILTERS, SESSION_LENGTHS, WORD_CATEGORIES, type ExerciseSetup, type KnownFilter, type WordCategory } from './context.ts';
 import type { ExerciseStats } from './session.ts';
-import { EXERCISE_TYPES, PARTICLE_TYPES, VERB_TYPES, type ExerciseType, type ParticleType, type TrapId, type VerbType } from './types.ts';
+import { convertLessonSetup, isLessonSetup } from './setup-migration.ts';
+import { ALL_WORDS_CHOICE } from './words.ts';
+import {
+  EXERCISE_TYPES,
+  PARTICLE_TYPES,
+  SYLLABLE_LEVELS,
+  VERB_TYPES,
+  type ExerciseType,
+  type ParticleType,
+  type SyllableLevel,
+  type TrapId,
+  type VerbType,
+} from './types.ts';
 import { EXERCISES_KEY } from '../storage/migrate.ts';
 import { createStore } from '../store';
 
@@ -14,42 +27,42 @@ export interface ExerciseData extends ExerciseStats {
 }
 
 export const DEFAULT_SETUP: ExerciseSetup = {
-  lessons: [...COURSE_LESSONS],
-  supplement: true,
-  scope: 'all',
+  topics: menuTopics(false),
+  words: ALL_WORDS_CHOICE,
   types: [...EXERCISE_TYPES],
-  particles: false,
   particleTypes: [...PARTICLE_TYPES],
-  verbs: false,
   verbTypes: [...VERB_TYPES],
   length: 10,
+  startLevel: 1,
 };
 
 const empty = (): ExerciseData => ({ v: 1, setup: { ...DEFAULT_SETUP }, traps: {}, items: {}, sessions: 0 });
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const MENU = new Set(TOPIC_CHIPS.map((c) => c.topicId));
+const listOf = <T>(x: unknown, all: readonly T[], fallback: T[]): T[] => (Array.isArray(x) ? all.filter((v) => x.includes(v)) : fallback);
 
-/** Saved setup validated against the current data (lessons and types may change between versions). */
+/**
+ * Saved setup validated against the current data (topics, lessons and types may change between versions).
+ * An old lesson-based setup (storage schema ≤ 5, backup ≤ 6) is converted to topics + words first.
+ */
 export function sanitizeSetup(saved: unknown): ExerciseSetup {
-  const s = isObj(saved) ? saved : {};
-  const lessons = Array.isArray(s.lessons) ? s.lessons.filter((l): l is number => COURSE_LESSONS.includes(l as number)) : DEFAULT_SETUP.lessons;
-  const types = Array.isArray(s.types) ? s.types.filter((t): t is ExerciseType => EXERCISE_TYPES.includes(t as ExerciseType)) : DEFAULT_SETUP.types;
-  const particleTypes = Array.isArray(s.particleTypes)
-    ? s.particleTypes.filter((t): t is ParticleType => PARTICLE_TYPES.includes(t as ParticleType))
-    : DEFAULT_SETUP.particleTypes;
-  const verbTypes = Array.isArray(s.verbTypes)
-    ? s.verbTypes.filter((t): t is VerbType => VERB_TYPES.includes(t as VerbType))
-    : DEFAULT_SETUP.verbTypes;
+  const raw = isObj(saved) ? saved : {};
+  const s = isLessonSetup(raw) ? convertLessonSetup(raw) : raw;
+  const w = isObj(s.words) ? s.words : {};
+  const types = listOf<ExerciseType>(s.types, EXERCISE_TYPES, DEFAULT_SETUP.types);
   return {
-    lessons,
-    supplement: typeof s.supplement === 'boolean' ? s.supplement : DEFAULT_SETUP.supplement,
-    scope: s.scope === 'all' || s.scope === 'upTo' || s.scope === 'only' ? s.scope : DEFAULT_SETUP.scope,
+    topics: Array.isArray(s.topics) ? s.topics.filter((t): t is string => typeof t === 'string' && MENU.has(t)) : DEFAULT_SETUP.topics,
+    words: {
+      lessons: listOf<number>(w.lessons, COURSE_LESSONS, DEFAULT_SETUP.words.lessons),
+      categories: listOf<WordCategory>(w.categories, WORD_CATEGORIES, DEFAULT_SETUP.words.categories),
+      known: KNOWN_FILTERS.includes(w.known as KnownFilter) ? (w.known as KnownFilter) : 'all',
+    },
     types: types.length ? types : DEFAULT_SETUP.types,
-    particles: typeof s.particles === 'boolean' ? s.particles : DEFAULT_SETUP.particles,
-    particleTypes,
-    verbs: typeof s.verbs === 'boolean' ? s.verbs : DEFAULT_SETUP.verbs,
-    verbTypes,
+    particleTypes: listOf<ParticleType>(s.particleTypes, PARTICLE_TYPES, DEFAULT_SETUP.particleTypes),
+    verbTypes: listOf<VerbType>(s.verbTypes, VERB_TYPES, DEFAULT_SETUP.verbTypes),
     length: SESSION_LENGTHS.includes(s.length as never) ? (s.length as ExerciseSetup['length']) : DEFAULT_SETUP.length,
+    startLevel: SYLLABLE_LEVELS.includes(s.startLevel as SyllableLevel) ? (s.startLevel as SyllableLevel) : 1,
   };
 }
 
@@ -70,11 +83,16 @@ export function saveSetup(setup: ExerciseSetup) {
   exerciseStore.set((d) => ({ ...d, setup }));
 }
 
-export function recordExerciseAnswer(itemId: string, correct: boolean, trap?: TrapId) {
+/** Records one answer; a mistake counts for its trap and for the topic it happened in. */
+export function recordExerciseAnswer(itemId: string, correct: boolean, trap?: TrapId, topicId?: string) {
   exerciseStore.set((d) => {
     const it = d.items[itemId];
     const next: ExerciseData = { ...d, items: { ...d.items, [itemId]: { c: (it?.c ?? 0) + (correct ? 1 : 0), t: (it?.t ?? 0) + 1 } } };
-    if (!correct && trap) next.traps = { ...d.traps, [trap]: { n: (d.traps[trap]?.n ?? 0) + 1, at: Date.now() } };
+    if (!correct && trap) {
+      const prev = d.traps[trap];
+      const topics = topicId ? { ...(prev?.topics ?? {}), [topicId]: (prev?.topics?.[topicId] ?? 0) + 1 } : prev?.topics;
+      next.traps = { ...d.traps, [trap]: { n: (prev?.n ?? 0) + 1, at: Date.now(), ...(topics ? { topics } : {}) } };
+    }
     return next;
   });
 }
@@ -88,9 +106,16 @@ export function resetExerciseStats() {
   exerciseStore.set((d) => ({ ...d, traps: {}, items: {}, sessions: 0 }));
 }
 
-export function topTraps(stats: Pick<ExerciseStats, 'traps'>, limit = 5): { id: TrapId; n: number }[] {
+/** Topics a trap's mistakes happened in, most frequent first (empty for data recorded before topics were kept). */
+export const trapTopics = (t: ExerciseStats['traps'][string] | undefined): string[] =>
+  Object.entries(t?.topics ?? {})
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => id);
+
+export function topTraps(stats: Pick<ExerciseStats, 'traps'>, limit = 5): { id: TrapId; n: number; topics: string[] }[] {
   return Object.entries(stats.traps)
-    .map(([id, t]) => ({ id: id as TrapId, n: t.n }))
+    .map(([id, t]) => ({ id: id as TrapId, n: t.n, topics: trapTopics(t) }))
     .filter((t) => t.n > 0)
     .sort((a, b) => b.n - a.n)
     .slice(0, limit);

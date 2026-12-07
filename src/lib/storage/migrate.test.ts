@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PARTICLE_TYPES, VERB_TYPES } from '../exercises/types.ts';
 import { redirectPath } from '../routes.ts';
+import { convertLessonSetup, isLessonSetup } from '../exercises/setup-migration.ts';
+import { sanitizeSetup } from '../exercises/store.ts';
 import {
   CURRENT_SCHEMA,
   EXERCISES_KEY,
@@ -15,6 +17,7 @@ import {
   SETUP_V5_DEFAULTS,
   SETTINGS_V5_DEFAULTS,
   SNAPSHOT_V5_KEY,
+  SNAPSHOT_V6_KEY,
   SNAPSHOT_KEY,
   SNAPSHOT_V3_KEY,
   SNAPSHOT_V4_KEY,
@@ -261,7 +264,7 @@ describe('migrateStorage from schema 4 to 5 (verbs)', () => {
   it('adds the verb options (off) and keeps setup, statistics, settings and progress', () => {
     const s = v4();
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
-    expect(s.getItem(SCHEMA_KEY)).toBe('5');
+    expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
     expect(s.json(EXERCISES_KEY)).toEqual({ ...V4, setup: { ...V4.setup, ...SETUP_V5_DEFAULTS } });
     expect(s.json(EXERCISES_KEY).setup.verbs).toBe(false);
     expect(s.json(SETTINGS_KEY)).toEqual({ ...SETTINGS, formalVerbs: false });
@@ -293,6 +296,69 @@ describe('migrateStorage from schema 4 to 5 (verbs)', () => {
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
     expect(s.json(LEGACY_KEY).raw).toEqual({ [EXERCISES_KEY]: '{bad', [SETTINGS_KEY]: '{worse' });
     expect(s.getItem(EXERCISES_KEY)).toBe('{bad');
+  });
+});
+
+describe('migrateStorage from schema 5 to 6 (setup by topics and words)', () => {
+  const V5 = {
+    v: 1,
+    setup: { lessons: [5, 6], supplement: true, scope: 'only', types: ['judge', 'build'], particles: false, particleTypes: ['p-fill'], verbs: false, verbTypes: ['v-form'], length: 15 },
+    traps: { 'ending-and': { n: 2, at: 5 } },
+    items: { 'h:juseyo:1': { c: 1, t: 1 } },
+    sessions: 3,
+  };
+  const convertSetup = (x: Record<string, unknown>) => (isLessonSetup(x) ? convertLessonSetup(x) : null);
+  const v5 = (ex = JSON.stringify(V5)) => new MemoryStorage({ [SCHEMA_KEY]: '5', [PROGRESS_KEY]: JSON.stringify(OLD_PROGRESS), [EXERCISES_KEY]: ex });
+
+  it('turns the lessons into their topics and words, keeps types, statistics and a snapshot', () => {
+    const s = v5();
+    expect(migrateStorage(s, VOCAB, { convertSetup })).toBe('migrated');
+    expect(s.getItem(SCHEMA_KEY)).toBe('6');
+    const ex = s.json(EXERCISES_KEY);
+    expect(ex.setup.topics.sort()).toEqual(['demonstratives', 'hago-wa-gwa', 'itda-eopda', 'juseyo', 'location-eodi-e', 'question-words']);
+    expect(ex.setup.words).toEqual({ lessons: [5, 6], categories: ['places', 'things', 'food', 'people', 'countries', 'verbs', 'other'], known: 'all' });
+    expect(ex.setup).toMatchObject({ types: ['judge', 'build', 'syllables'], particleTypes: ['p-fill'], verbTypes: ['v-form'], length: 15, startLevel: 1 });
+    expect(ex.setup.lessons).toBeUndefined();
+    expect({ traps: ex.traps, items: ex.items, sessions: ex.sessions }).toEqual({ traps: V5.traps, items: V5.items, sessions: 3 });
+    expect(JSON.parse(s.json(SNAPSHOT_V6_KEY).data[EXERCISES_KEY])).toEqual(V5);
+    expect(sanitizeSetup(ex.setup)).toEqual(ex.setup);
+  });
+
+  it('maps the word range and the drills', () => {
+    const upTo = convertLessonSetup({ ...V5.setup, lessons: [3, 5], scope: 'upTo', supplement: false });
+    expect((upTo.words as { lessons: number[] }).lessons).toEqual([1, 2, 3, 4, 5]);
+    const all = convertLessonSetup({ ...V5.setup, lessons: [3], scope: 'all', supplement: false });
+    expect((all.words as { lessons: number[] }).lessons).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(all.topics).toEqual(['formal-imnida', 'introductions']);
+    const drills = convertLessonSetup({ ...V5.setup, lessons: [], supplement: false, particles: true, verbs: true }).topics as string[];
+    expect(drills).toContain('subject-i-ga');
+    expect(drills).toContain('particle-ui');
+    expect(drills).toContain('present-ayo-eoyo');
+    expect(drills).toContain('verbs-formal');
+  });
+
+  it('converts old setups from backups too, and leaves new setups alone', () => {
+    expect(sanitizeSetup(V5.setup).topics).toContain('juseyo');
+    expect(sanitizeSetup({ lessons: [5], supplement: false, scope: 'only', types: ['fill'], length: 10 })).toMatchObject({
+      topics: ['itda-eopda', 'location-eodi-e'],
+      words: { lessons: [5] },
+      types: ['fill', 'syllables'],
+    });
+    const s = v5(JSON.stringify({ ...V5, setup: sanitizeSetup(V5.setup) }));
+    const before = s.getItem(EXERCISES_KEY);
+    migrateStorage(s, VOCAB, { convertSetup });
+    expect(s.getItem(EXERCISES_KEY)).toBe(before);
+  });
+
+  it('runs only once and keeps malformed data in legacy', () => {
+    const s = v5();
+    migrateStorage(s, VOCAB, { convertSetup });
+    const before = s.getItem(EXERCISES_KEY);
+    expect(migrateStorage(s, VOCAB, { convertSetup })).toBe('current');
+    expect(s.getItem(EXERCISES_KEY)).toBe(before);
+    const bad = v5('{bad');
+    expect(migrateStorage(bad, VOCAB, { convertSetup })).toBe('migrated');
+    expect(bad.json(LEGACY_KEY).raw[EXERCISES_KEY]).toBe('{bad');
   });
 });
 

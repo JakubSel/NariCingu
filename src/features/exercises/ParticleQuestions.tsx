@@ -4,6 +4,7 @@ import { render } from '../../lib/exercises/segments';
 import type { AnswerResult, Question } from '../../lib/exercises/types';
 import { SENTENCE_ROLES, type SentenceRole } from '../../lib/grammar/breakdown';
 import { cn } from '../../lib/utils';
+import type { WordScope } from '../../lib/exercises/context';
 import { sk } from '../../strings/sk';
 import { ROLE_STYLE } from '../grammar/SentenceBreakdown';
 import KoreanText from './KoreanText';
@@ -12,7 +13,7 @@ const e = sk.exercises;
 
 interface Props<T extends Question['type']> {
   q: Extract<Question, { type: T }>;
-  scope: Set<number>;
+  scope: WordScope;
   result?: AnswerResult;
   onAnswer: (r: AnswerResult) => void;
 }
