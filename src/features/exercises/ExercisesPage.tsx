@@ -15,7 +15,7 @@ import {
   type WordChoice,
   type WordScope,
 } from '../../lib/exercises/context';
-import { buildSession, missingTopics, PARTICLE_POOL_TOPICS, stepSource, topicNeeds, topicPool, VERB_POOL_TOPICS } from '../../lib/exercises/session';
+import { buildSession, missingTopics, PARTICLE_POOL_TOPICS, PICTURE_POOL_TOPICS, stepSource, topicNeeds, topicPool, VERB_POOL_TOPICS } from '../../lib/exercises/session';
 import { exerciseStore, resetExerciseStats, saveSetup, topTraps, useExerciseData } from '../../lib/exercises/store';
 import {
   EXERCISE_TYPES,
@@ -33,47 +33,13 @@ import { useSettings } from '../../lib/settings';
 import { cn, seeded } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import Session, { type SessionSource } from './Session';
+import ExerciseTabs from './ExerciseTabs';
+import { Chip, TypeList } from './setup-parts';
+import { PICTURE_TYPES } from '../../lib/pictures/types';
 import { useCollapsed } from './setup-ui';
 
 const e = sk.exercises;
 const s = e.setup;
-
-function Chip({ on, onClick, children, className }: { on: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        'rounded-xl border-2 px-3 py-2 text-sm font-semibold transition',
-        on ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300',
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-function TypeList<T extends ExerciseType | ParticleType | VerbType>({ title, hint, all, selected, onToggle }: { title: string; hint?: string; all: readonly T[]; selected: T[]; onToggle: (t: T) => void }) {
-  return (
-    <div>
-      <h3 className="label">{title}</h3>
-      {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
-      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {all.map((t) => (
-          <label key={t} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-700">
-            <input type="checkbox" checked={selected.includes(t)} onChange={() => onToggle(t)} className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold">{e.types[t].title}</span>
-              <span className="block text-xs text-slate-500">{e.types[t].hint}</span>
-            </span>
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 const toggle = <T,>(list: readonly T[], x: T): T[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 const lessonTag = (topicId: string) => {
@@ -310,6 +276,7 @@ function KindsSection({
   setup,
   withParticles,
   withVerbs,
+  withPictures,
   stepsBlocked,
   onChange,
   onSteps,
@@ -317,6 +284,7 @@ function KindsSection({
   setup: ExerciseSetup;
   withParticles: boolean;
   withVerbs: boolean;
+  withPictures: boolean;
   stepsBlocked: boolean;
   onChange: (s: ExerciseSetup) => void;
   onSteps: () => void;
@@ -328,6 +296,9 @@ function KindsSection({
         <TypeList title={s.particleTypes} hint={s.particleTypesHint} all={PARTICLE_TYPES} selected={setup.particleTypes} onToggle={(t) => onChange({ ...setup, particleTypes: toggle(setup.particleTypes, t) })} />
       )}
       {withVerbs && <TypeList title={s.verbTypes} hint={s.verbTypesHint} all={VERB_TYPES} selected={setup.verbTypes} onToggle={(t) => onChange({ ...setup, verbTypes: toggle(setup.verbTypes, t) })} />}
+      {withPictures && (
+        <TypeList title={s.pictureTypes} hint={s.pictureTypesHint} all={PICTURE_TYPES} selected={setup.pictureTypes} onToggle={(t) => onChange({ ...setup, pictureTypes: toggle(setup.pictureTypes, t) })} />
+      )}
 
       <div>
         <h3 className="label mb-2">{s.length}</h3>
@@ -409,9 +380,10 @@ function SetupForm({
   const active = activeTopics(setup, formalVerbs);
   const withParticles = active.some((t) => PARTICLE_POOL_TOPICS.has(t));
   const withVerbs = active.some((t) => VERB_POOL_TOPICS.has(t));
+  const withPictures = active.some((t) => PICTURE_POOL_TOPICS.has(t));
   const missingActive = active.filter((t) => missing.has(t));
   const blockedCommon = !active.length ? s.noTopics : count === 0 ? s.noWords : missingActive.length ? s.missingBlock : null;
-  const typeCount = setup.types.length + (withParticles ? setup.particleTypes.length : 0) + (withVerbs ? setup.verbTypes.length : 0);
+  const typeCount = setup.types.length + (withParticles ? setup.particleTypes.length : 0) + (withVerbs ? setup.verbTypes.length : 0) + (withPictures ? setup.pictureTypes.length : 0);
   const blocked = blockedCommon ?? (typeCount === 0 ? s.noTypes : null);
 
   const w = setup.words;
@@ -474,7 +446,7 @@ function SetupForm({
           />,
         )}
         {section(2, 'words', s.words, s.wordsHint, <WordsSection words={setup.words} count={count} onChange={(words) => onChange({ ...setup, words })} />)}
-        {section(3, 'kinds', s.kinds, s.kindsHint, <KindsSection setup={setup} withParticles={withParticles} withVerbs={withVerbs} stepsBlocked={!!blockedCommon} onChange={onChange} onSteps={onSteps} />)}
+        {section(3, 'kinds', s.kinds, s.kindsHint, <KindsSection setup={setup} withParticles={withParticles} withVerbs={withVerbs} withPictures={withPictures} stepsBlocked={!!blockedCommon} onChange={onChange} onSteps={onSteps} />)}
       </div>
 
       <StartBar
@@ -632,6 +604,7 @@ export default function ExercisesPage() {
   return (
     <div>
       <PageHeader title={e.title} subtitle={e.subtitle} />
+      <ExerciseTabs />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="min-w-0 lg:col-span-3">
           <SetupForm

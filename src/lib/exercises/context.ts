@@ -5,7 +5,7 @@ import { WORD_TAGS, type WordTag } from '../../data/exercises/lexicon.ts';
 import { NAME_SETS, type NameSet, type Person } from '../../data/exercises/names.ts';
 import { TAUGHT_WORDS } from '../../data/taught.ts';
 import vocabulary from '../../data/vocabulary.json';
-import type { ExerciseType, ParticleType, Seg, SyllableLevel, VerbType } from './types.ts';
+import type { ExerciseType, ParticleType, PictureType, Seg, SyllableLevel, VerbType } from './types.ts';
 
 export const SESSION_LENGTHS = [10, 15, 20] as const;
 export type SessionLength = (typeof SESSION_LENGTHS)[number];
@@ -34,6 +34,8 @@ export interface ExerciseSetup {
   particleTypes: ParticleType[];
   /** Verb exercise types (used for items of verb topics). */
   verbTypes: VerbType[];
+  /** "Čo je na obrázku" types (used for the topics of picture questions). */
+  pictureTypes: PictureType[];
   length: SessionLength;
   /** First step of "Skladaj zo slabík". */
   startLevel: SyllableLevel;

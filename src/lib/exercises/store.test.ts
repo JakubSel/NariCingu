@@ -25,6 +25,7 @@ describe('exercise store', () => {
       types: DEFAULT_SETUP.types,
       particleTypes: ['p-fill'],
       verbTypes: ['v-rule'],
+      pictureTypes: DEFAULT_SETUP.pictureTypes,
       length: 20,
       startLevel: 3,
     });

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { checkBuild, checkChoice, checkError, checkJudge } from '../../lib/exercises/questions';
-import type { AnswerResult, BuildQuestion, Choice, ErrorQuestion, Question, Tile } from '../../lib/exercises/types';
+import type { AnswerResult, BuildQuestion, Choice, ErrorQuestion, Question } from '../../lib/exercises/types';
 import { cn } from '../../lib/utils';
 import type { WordScope } from '../../lib/exercises/context';
 import { sk } from '../../strings/sk';
@@ -11,6 +11,8 @@ import { PictureCue, Scene } from './Scene';
 import { optionClass, Options } from './Options';
 import { VerbBackQuestion, VerbBuildQuestion, VerbFormQuestion, VerbRuleQuestion } from './VerbQuestions';
 import SyllableQuestion from './SyllableQuestion';
+import TileBuilder from './TileBuilder';
+import PictureQuestionView from '../pictures/PictureQuestionView';
 
 const e = sk.exercises;
 
@@ -46,50 +48,7 @@ const Gap = ({ text }: { text?: string }) => (
 );
 
 function Build({ q, result, onAnswer }: Props & { q: BuildQuestion }) {
-  const [picked, setPicked] = useState<Tile[]>([]);
-  const answered = !!result;
-  const bank = q.tiles.filter((t) => !picked.includes(t));
-  return (
-    <div>
-      <div
-        className={cn(
-          'mt-4 flex min-h-[3.75rem] flex-wrap items-center gap-2 rounded-xl border-2 border-dashed p-2',
-          !answered && 'border-slate-300 dark:border-slate-700',
-          answered && (result.correct ? 'border-emerald-500' : 'border-rose-500'),
-        )}
-      >
-        {picked.length === 0 && <span className="px-2 text-sm text-slate-400">{e.tapTiles}</span>}
-        {picked.map((t) => (
-          <button key={t.key} type="button" disabled={answered} onClick={() => setPicked(picked.filter((x) => x !== t))} className="ko rounded-lg bg-indigo-600 px-3 py-2 text-lg font-semibold text-white disabled:opacity-90">
-            {t.seg.t}
-          </button>
-        ))}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {bank.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            disabled={answered}
-            onClick={() => setPicked([...picked, t])}
-            className="ko rounded-lg border-2 border-slate-200 bg-white px-3 py-2 text-lg font-semibold hover:border-indigo-300 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900"
-          >
-            {t.seg.t}
-          </button>
-        ))}
-      </div>
-      {!answered && (
-        <div className="mt-4 flex gap-2">
-          <button type="button" className="btn-primary flex-1" disabled={!picked.length} onClick={() => onAnswer(checkBuild(q, picked))}>
-            {e.check}
-          </button>
-          <button type="button" className="btn-secondary" disabled={!picked.length} onClick={() => setPicked([])}>
-            {e.clear}
-          </button>
-        </div>
-      )}
-    </div>
-  );
+  return <TileBuilder tiles={q.tiles} answered={result} onCheck={(picked) => onAnswer(checkBuild(q, picked))} />;
 }
 
 function FindError({ q, result, onAnswer }: Props & { q: ErrorQuestion }) {
@@ -247,6 +206,16 @@ export default function QuestionView(props: Props) {
           <SyllableQuestion task={q.task} sk={q.item.sk} scope={scope} result={result} onAnswer={onAnswer} />
         </>
       ) : null;
+      break;
+    case 'pic-where':
+    case 'pic-what':
+    case 'pic-has':
+    case 'pic-two':
+    case 'pic-true':
+    case 'pic-tap':
+    case 'pic-describe':
+    case 'pic-this':
+      body = <PictureQuestionView q={q} scope={scope} result={result} onAnswer={onAnswer} />;
       break;
     case 'transform':
       body = (

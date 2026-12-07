@@ -184,7 +184,7 @@ describe('particle correctness rules', () => {
 });
 
 describe('particle sessions', () => {
-  const setup: ExerciseSetup = { topics: menuTopics(false, 'particles'), words: ALL_WORDS_CHOICE, types: [...EXERCISE_TYPES], particleTypes: [...PARTICLE_TYPES], verbTypes: [], length: 20, startLevel: 1 };
+  const setup: ExerciseSetup = { topics: menuTopics(false, 'particles'), words: ALL_WORDS_CHOICE, types: [...EXERCISE_TYPES], particleTypes: [...PARTICLE_TYPES], verbTypes: [], pictureTypes: [], length: 20, startLevel: 1 };
   const session = (s: ExerciseSetup, seed: string) =>
     buildSession({ setup: s, ctx: makeContext({ names: 'textbook', unknownWords: true, rnd: seeded(seed) }), stats: { traps: {}, items: {} } });
 

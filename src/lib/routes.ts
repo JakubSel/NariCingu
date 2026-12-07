@@ -8,6 +8,8 @@ export const ROUTES = {
   vocabulary: '/slovna-zasoba',
   grammar: '/gramatika',
   exercises: '/cvicenia',
+  scenes: '/cvicenia/scenky',
+  pictures: '/cvicenia/obrazky',
   rules: '/pravidla',
   practice: '/precvicovanie',
   pronunciation: '/precvicovanie/vyslovnost',
@@ -17,6 +19,7 @@ export const ROUTES = {
   settings: '/nastavenia',
 } as const;
 
+export const scenePath = (sceneId: string) => `/cvicenia/scenky/${sceneId}`;
 export const grammarPath = (topicId: string) => `${ROUTES.grammar}/${topicId}`;
 export const rulePath = (ruleId: string) => `${ROUTES.rules}/${ruleId}`;
 export const ruleAnchor = (ruleId: string) => `rule-${ruleId}`;

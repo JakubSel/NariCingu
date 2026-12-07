@@ -10,6 +10,9 @@ import type { Chunk } from '../grammar/breakdown.ts';
 import type { Distance } from '../grammar/forms.ts';
 import type { VerbForm, VerbRuleId } from '../verbs/conjugate.ts';
 import type { RuleId } from '../pronunciation/engine.ts';
+import type { PictureQuestion, PictureType } from '../pictures/types.ts';
+
+export type { PictureQuestion, PictureType };
 
 export type { TrapId };
 
@@ -23,7 +26,7 @@ export type ParticleType = (typeof PARTICLE_TYPES)[number];
 /** Verb exercises ("Slovesá"). v-fill and v-error are sentence items, the others are VerbItems. */
 export const VERB_TYPES = ['v-form', 'v-build', 'v-rule', 'v-back', 'v-fill', 'v-error'] as const;
 export type VerbType = (typeof VERB_TYPES)[number];
-export type AnyExerciseType = ExerciseType | ParticleType | VerbType;
+export type AnyExerciseType = ExerciseType | ParticleType | VerbType | PictureType;
 
 /** Steps of "Skladaj zo slabík": word from syllables → word + ending → short phrase → sentence from words → sentence from syllables. */
 export const SYLLABLE_LEVELS = [1, 2, 3, 4, 5] as const;
@@ -274,7 +277,9 @@ export type Question =
   | { type: 'v-rule'; item: VerbItem; options: RuleChoice[] }
   | { type: 'v-build'; item: VerbItem; tiles: Tile[] }
   /** "Skladaj zo slabík": the task is made when the question is shown, for the current step. */
-  | { type: 'syllables'; item: SentenceItem; task?: SyllableTask };
+  | { type: 'syllables'; item: SentenceItem; task?: SyllableTask }
+  /** "Čo je na obrázku" (src/lib/pictures). */
+  | PictureQuestion;
 
 /** Result of one answered question. */
 export interface AnswerResult {

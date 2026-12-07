@@ -184,7 +184,7 @@ describe('Poskladaj tvar', () => {
 });
 
 describe('verb sessions', () => {
-  const base: ExerciseSetup = { topics: menuTopics(false, 'verbs'), words: ALL_WORDS_CHOICE, types: [], particleTypes: [], verbTypes: [...VERB_TYPES], length: 20, startLevel: 1 };
+  const base: ExerciseSetup = { topics: menuTopics(false, 'verbs'), words: ALL_WORDS_CHOICE, types: [], particleTypes: [], verbTypes: [...VERB_TYPES], pictureTypes: [], length: 20, startLevel: 1 };
   const session = (s: ExerciseSetup, seed: string, formal = false) =>
     buildSession({ setup: s, ctx: makeContext({ names: 'textbook', unknownWords: true, formalVerbs: formal, rnd: seeded(seed) }), stats: { traps: {}, items: {} } });
   const isVerbQ = (q: Question) => q.type.startsWith('v-');

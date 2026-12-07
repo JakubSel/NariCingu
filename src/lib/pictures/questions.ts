@@ -7,11 +7,13 @@ import { LAYOUTS } from '../../data/pictures/layouts.ts';
 import { lexByKorean, withRefs } from '../exercises/context.ts';
 import { buildQuestion, sentenceChoices } from '../exercises/questions.ts';
 import { j, w } from '../exercises/segments.ts';
-import type { AnswerResult, Choice, End, Register, Seg, Sentence, SentenceItem, Slot, Tile, TrapId } from '../exercises/types.ts';
+import type { AnswerResult, Register, Seg, Sentence, SentenceItem, Slot } from '../exercises/types.ts';
 import { attach, formalPresent, particle, politePresent, swappedParticle } from '../grammar/forms.ts';
 import { shuffle } from '../utils.ts';
 import { isInPicture, layoutOf, locations, occupied, placeItems, refObjects, samePos, thingAt, wordsInPicture, zoneOf } from './place.ts';
-import type { Layout, LayoutId, Placement, PictureType, Pos } from './types.ts';
+import type { Layout, LayoutId, Placement, PictureQuestion, PictureType, Pos } from './types.ts';
+
+export type { PictureQuestion };
 
 /** Grammar topic of each question type (statistics, feedback link, setup). */
 export const PICTURE_TOPIC: Record<PictureType, string> = {
@@ -25,26 +27,6 @@ export const PICTURE_TOPIC: Record<PictureType, string> = {
   'pic-this': 'demonstratives',
 };
 
-export interface PictureQuestion {
-  type: PictureType;
-  item: SentenceItem;
-  placement: Placement;
-  /** The Korean question or statement shown with the picture. */
-  prompt: { segs: Seg[]; end: End };
-  /** Slovak meaning of the prompt. */
-  promptSk: string;
-  options?: Choice[];
-  tiles?: Tile[];
-  /** pic-true: is the statement true? A false statement carries its trap. */
-  isTrue?: boolean;
-  trap?: TrapId;
-  /** pic-tap: the word to tap. */
-  target?: string;
-  /** Words marked during the question (pic-describe: the thing; pic-this: both candidates). */
-  mark: string[];
-  /** Words highlighted after answering (the correct thing). */
-  highlight: string[];
-}
 
 // ---------------------------------------------------------------------------
 // Slovak forms
@@ -197,7 +179,8 @@ const whatQ: Maker = (layout, p, rnd) => {
       end: '.',
       variants: [statement(o.word, o.ref, o.pos), ...underVariants(statement(o.word, o.ref, o.pos))],
       slots: [
-        { at: 0, alts: shuffle(others, rnd).slice(0, 2).map((x) => ({ segs: [word(x)], trap: 'cue-mismatch' as const })) },
+        // another thing keeps its own correct particle: one mistake per option
+        { at: 0, len: 2, alts: shuffle(others, rnd).slice(0, 2).map((x) => ({ segs: [word(x), j(particle(x, 'subject'))], trap: 'cue-mismatch' as const })) },
         { at: 1, alts: [{ segs: [j(swappedParticle(o.word, 'subject'))], trap: 'ending-subject' }, { segs: [j(particle(o.word, 'object'))], trap: 'slovak-accusative-with-iss' }] },
       ],
     },
@@ -276,7 +259,7 @@ const twoQ: Maker = (layout, p, rnd) => {
       variants,
       slots: [
         { at: 1, alts: [{ segs: [j(swappedParticle(a, 'and'))], trap: 'ending-and' }] },
-        { at: 2, alts: [{ segs: [word(absent)], trap: 'cue-mismatch' }] },
+        { at: 2, len: 2, alts: [{ segs: [word(absent), j(particle(absent, 'subject'))], trap: 'cue-mismatch' }] },
         { at: 3, alts: [{ segs: [j(particle(b, 'object'))], trap: 'slovak-accusative-with-iss' }, { segs: [j(swappedParticle(b, 'subject'))], trap: 'ending-subject' }] },
       ],
     },
@@ -445,4 +428,21 @@ export function checkTap(q: PictureQuestion, tapped: string): AnswerResult {
   const target = locations(q.placement, q.target!)[0];
   const at = locations(q.placement, tapped)[0];
   return { correct: false, trap: target && at && at.ref === target.ref && !samePos(at.pos, target.pos) ? 'position-word' : 'cue-mismatch' };
+}
+
+/**
+ * A session of the Obrázky page: (picture, type) pairs rotate in shuffled rounds, so every chosen picture
+ * and type comes up evenly.
+ */
+export function pictureSession(layouts: readonly LayoutId[], types: readonly PictureType[], length: number, rnd: () => number): PictureQuestion[] {
+  const combos = layouts.flatMap((l) => LAYOUTS[l].types.filter((t) => types.includes(t)).map((t) => [l, t] as const));
+  const out: PictureQuestion[] = [];
+  let order: (typeof combos)[number][] = [];
+  for (let guard = 0; out.length < length && combos.length && guard < length * 6; guard++) {
+    if (!order.length) order = shuffle(combos, rnd);
+    const [l, t] = order.shift()!;
+    const q = makePictureQuestion(t, l, rnd);
+    if (q) out.push(q);
+  }
+  return out;
 }

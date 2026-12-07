@@ -269,7 +269,7 @@ describe('progression', () => {
     const ctx = makeContext({ names: 'textbook', unknownWords: true, rnd: seeded('mx') });
     const qs = drawQuestions({
       pool: topicPool(['itda-eopda'], ctx),
-      setup: { types: ['syllables', 'judge'], particleTypes: [], verbTypes: [] },
+      setup: { types: ['syllables', 'judge'], particleTypes: [], verbTypes: [], pictureTypes: [] },
       count: 10,
       stats: { traps: {}, items: {} },
       rnd: seeded('mx2'),

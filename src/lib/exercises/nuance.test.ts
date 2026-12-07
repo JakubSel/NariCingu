@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PICTURE_TYPES } from '../pictures/types.ts';
 import { HAND_ITEMS } from '../../data/exercises/items.ts';
 import { menuTopics } from '../../data/exercises/topic-menu.ts';
 import { seeded } from '../utils.ts';
@@ -11,7 +12,7 @@ import { entryTypes, makeEntryQuestion, topicPool } from './session.ts';
 import { checkSyllables, makeSyllableTask, syllablesOf } from './syllables.ts';
 import { EXERCISE_TYPES, PARTICLE_TYPES, VERB_TYPES, type Question, type Seg, type SentenceItem, type Tile } from './types.ts';
 
-const ALL_TYPES = { types: [...EXERCISE_TYPES], particleTypes: [...PARTICLE_TYPES], verbTypes: [...VERB_TYPES] };
+const ALL_TYPES = { types: [...EXERCISE_TYPES], particleTypes: [...PARTICLE_TYPES], verbTypes: [...VERB_TYPES], pictureTypes: [...PICTURE_TYPES] };
 const tiles = (segs: Seg[]): Tile[] => segs.map((seg, i) => ({ key: `t${i}`, seg }));
 const build = (item: SentenceItem, ko: string) => checkBuild({ type: 'build', item, tiles: [] }, tiles(parseSegs(ko)));
 const hand = (id: string) => [...HAND_ITEMS, ...HAND_PARTICLE_ITEMS].find((i) => i.id === id) as SentenceItem;

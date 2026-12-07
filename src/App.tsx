@@ -25,6 +25,7 @@ const rel = (path: string) => path.replace(/^\//, '');
 
 // The exercises (generators, items, pictures) are loaded only when the tab is opened.
 const ExercisesPage = lazy(() => import('./features/exercises/ExercisesPage'));
+const PicturesPage = lazy(() => import('./features/pictures/PicturesPage'));
 
 // HashRouter works on GitHub Pages without server-side redirects (no 404 on reload).
 export default function App() {
@@ -42,6 +43,11 @@ export default function App() {
             <Route path={rel(ROUTES.exercises)} element={
                 <Suspense fallback={null}>
                   <ExercisesPage />
+                </Suspense>
+              } />
+            <Route path={rel(ROUTES.pictures)} element={
+                <Suspense fallback={null}>
+                  <PicturesPage />
                 </Suspense>
               } />
             <Route path={rel(ROUTES.rules)} element={<RulesPage />} />

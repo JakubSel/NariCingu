@@ -26,6 +26,8 @@ import {
 import { makeVerbQuestion, PRACTICE_SHARE, verbPool, verbTypes as verbTypesOf, type VerbPoolItem } from './verbs.ts';
 import { shuffle } from '../utils.ts';
 import { withoutNuanceTraps } from './nuance.ts';
+import { layoutsFor, makePictureQuestion, PICTURE_TOPIC } from '../pictures/questions.ts';
+import { PICTURE_TYPES, type PictureType } from '../pictures/types.ts';
 
 export interface ExerciseStats {
   /** Mistakes per trap id; `topics` counts the topics the mistakes happened in. */
@@ -36,12 +38,30 @@ export interface ExerciseStats {
 
 export type DrawItem = Item | ContrastItem | VerbItem;
 
-/** Where an item comes from: its exercise types depend on it. `practice` = practice-only verbs. */
-export type Origin = 'main' | 'particle' | 'verb' | 'practice';
+/** Where an item comes from: its exercise types depend on it. `practice` = practice-only verbs, `picture` = Čo je na obrázku. */
+export type Origin = 'main' | 'particle' | 'verb' | 'practice' | 'picture';
 
 export interface PoolEntry {
   item: DrawItem;
   origin: Origin;
+  /** Picture entries carry their ready question (made on a random placement). */
+  question?: Question;
+}
+
+/** Topics that have picture questions. */
+export const PICTURE_POOL_TOPICS = new Set(Object.values(PICTURE_TOPIC));
+
+/** One picture question per (picture, type) of the selected topics. */
+export function picturePool(topics: ReadonlySet<string>, rnd: () => number): PoolEntry[] {
+  const out: PoolEntry[] = [];
+  for (const type of PICTURE_TYPES as readonly PictureType[]) {
+    if (!topics.has(PICTURE_TOPIC[type])) continue;
+    for (const layout of layoutsFor(type)) {
+      const q = makePictureQuestion(type, layout, rnd);
+      if (q) out.push({ item: q.item, origin: 'picture', question: q });
+    }
+  }
+  return out;
 }
 
 /** Topics whose items are made by the verb pool. */
@@ -96,13 +116,15 @@ export function topicPool(topics: readonly string[], ctx: GenContext, perTopic =
   if ([...set].some((t) => PARTICLE_POOL_TOPICS.has(t)))
     for (const i of particlePool(ctx)) if (set.has(i.topicId) && hand(i)) out.push({ item: i, origin: 'particle' });
 
+  if ([...set].some((t) => PICTURE_POOL_TOPICS.has(t))) out.push(...picturePool(set, ctx.rnd));
+
   if ([...set].some((t) => VERB_POOL_TOPICS.has(t))) {
     const pool = verbPool(ctx, { practice: true });
     for (const i of pool.course) if (set.has(i.topicId)) out.push({ item: i, origin: 'verb' });
     for (const i of pool.practice) if (set.has(i.topicId)) out.push({ item: i, origin: 'practice' });
   }
   // without a context that decides it, 은/는 ↔ 이/가 is a nuance, never a mistake (nuance.ts)
-  return out.map((e) => (e.item.kind === 'sentence' ? { ...e, item: withoutNuanceTraps(e.item) } : e));
+  return out.map((e) => (e.item.kind === 'sentence' && e.origin !== 'picture' ? { ...e, item: withoutNuanceTraps(e.item) } : e));
 }
 
 /** Selected topics that get no item from the selected words. */
@@ -134,7 +156,8 @@ export function topicNeeds(topicId: string): WordCategory[] {
 }
 
 /** Exercise types of a pool entry allowed by the setup. */
-export function entryTypes(e: PoolEntry, setup: Pick<ExerciseSetup, 'types' | 'particleTypes' | 'verbTypes'>): AnyExerciseType[] {
+export function entryTypes(e: PoolEntry, setup: Pick<ExerciseSetup, 'types' | 'particleTypes' | 'verbTypes' | 'pictureTypes'>): AnyExerciseType[] {
+  if (e.origin === 'picture') return e.question && setup.pictureTypes.includes(e.question.type as PictureType) ? [e.question.type] : [];
   const syllables: AnyExerciseType[] = setup.types.includes('syllables') && e.item.kind === 'sentence' && syllableLevels(e.item).length ? ['syllables'] : [];
   const item = e.item;
   if (e.origin === 'main') {
@@ -174,6 +197,7 @@ const isVerbOrigin = (e: PoolEntry) => e.origin === 'verb' || e.origin === 'prac
 /** A question of the given type from a pool entry (null when the item cannot make it). */
 export function makeEntryQuestion(e: PoolEntry, type: AnyExerciseType, rnd: () => number, verbItems: readonly VerbPoolItem[] = []): Question | null {
   const item = e.item;
+  if (e.origin === 'picture') return e.question?.type === type ? e.question : null;
   if (type === 'syllables') return item.kind === 'sentence' ? { type, item } : null;
   if (isVerbOrigin(e) && isVerbType(type)) return makeVerbQuestion(item as VerbPoolItem, type, rnd, verbItems);
   if (e.origin === 'particle' && isParticleType(type) && (item.kind === 'sentence' || item.kind === 'contrast')) return makeParticleQuestion(item, type, rnd);
@@ -187,7 +211,7 @@ export function makeEntryQuestion(e: PoolEntry, type: AnyExerciseType, rnd: () =
  * and are weighted by weak traps.
  * Practice-only verbs stay at most PRACTICE_SHARE of the verb items.
  */
-export function drawQuestions(opts: { pool: PoolEntry[]; setup: Pick<ExerciseSetup, 'types' | 'particleTypes' | 'verbTypes'>; count: number; stats: ExerciseStats; rnd: () => number }): Question[] {
+export function drawQuestions(opts: { pool: PoolEntry[]; setup: Pick<ExerciseSetup, 'types' | 'particleTypes' | 'verbTypes' | 'pictureTypes'>; count: number; stats: ExerciseStats; rnd: () => number }): Question[] {
   const { count, stats, rnd } = opts;
   const types = new Map<PoolEntry, AnyExerciseType[]>();
   const byTopic = new Map<string, PoolEntry[]>();
@@ -259,7 +283,7 @@ export function buildSession(opts: { setup: ExerciseSetup; ctx: GenContext; stat
  */
 export function stepSource(opts: { pool: PoolEntry[]; stats: ExerciseStats; rnd: () => number }) {
   const { stats, rnd } = opts;
-  const entries = opts.pool.flatMap((e) => (e.item.kind === 'sentence' && syllableLevels(e.item).length > 0 ? [{ ...e, levels: syllableLevels(e.item) }] : []));
+  const entries = opts.pool.flatMap((e) => (e.origin !== 'picture' && e.item.kind === 'sentence' && syllableLevels(e.item).length > 0 ? [{ ...e, levels: syllableLevels(e.item) }] : []));
   const used = new Set<string>();
   let order: string[] = [];
   return {

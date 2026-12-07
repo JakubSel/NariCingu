@@ -1,3 +1,5 @@
+import type { Choice, End, Seg, SentenceItem, Tile, TrapId } from '../exercises/types.ts';
+
 // "Čo je na obrázku": data model of the drawn pictures.
 //
 // A layout is data: fixed objects (furniture, buildings) with boxes, and slots where small items can be
@@ -34,6 +36,8 @@ export interface PicObject {
   decor?: boolean;
   /** Classroom: near the teacher (이것) or far away (저것). */
   zone?: 'near' | 'far';
+  /** Where "Ukázať popisky" puts the word (default: under the object). */
+  labelAt?: { x: number; y: number };
 }
 
 export interface PicSlot {
@@ -75,6 +79,28 @@ export interface Layout {
 
 export const PICTURE_TYPES = ['pic-where', 'pic-what', 'pic-has', 'pic-two', 'pic-true', 'pic-tap', 'pic-describe', 'pic-this'] as const;
 export type PictureType = (typeof PICTURE_TYPES)[number];
+
+/** One picture question (also a member of the exercise Question union). */
+export interface PictureQuestion {
+  type: PictureType;
+  item: SentenceItem;
+  placement: Placement;
+  /** The Korean question or statement shown with the picture. */
+  prompt: { segs: Seg[]; end: End };
+  /** Slovak meaning of the prompt. */
+  promptSk: string;
+  options?: Choice[];
+  tiles?: Tile[];
+  /** pic-true: is the statement true? A false statement carries its trap. */
+  isTrue?: boolean;
+  trap?: TrapId;
+  /** pic-tap: the word to tap. */
+  target?: string;
+  /** Words marked during the question (pic-describe: the thing; pic-this: both candidates). */
+  mark: string[];
+  /** Words highlighted after answering (the correct thing). */
+  highlight: string[];
+}
 
 export interface PlacedItem {
   word: string;

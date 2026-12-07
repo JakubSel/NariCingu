@@ -6,6 +6,9 @@ const FILES = import.meta.glob('../../assets/openmoji/*.svg', { eager: true, que
 const url = (code: string) => FILES[`../../assets/openmoji/${code}.svg`];
 
 export const hasPicture = (word: string) => !!PICTURES[word] && !!url(PICTURES[word]);
+/** URL of the bundled picture of a word, or of an OpenMoji code point. */
+export const pictureSrc = (word: string): string | undefined => (PICTURES[word] ? url(PICTURES[word]) : undefined);
+export const openMojiSrc = (code: string): string | undefined => url(code);
 
 /** Picture of a word (or a person). Black line art, inverted in dark mode. */
 export default function Picture({ word, person, alt, className }: { word?: string; person?: boolean; alt: string; className?: string }) {

@@ -11,12 +11,14 @@ import {
   SYLLABLE_LEVELS,
   VERB_TYPES,
   type ExerciseType,
+  type PictureType,
   type ParticleType,
   type SyllableLevel,
   type TrapId,
   type VerbType,
 } from './types.ts';
 import { EXERCISES_KEY } from '../storage/migrate.ts';
+import { PICTURE_TYPES } from '../pictures/types.ts';
 import { createStore } from '../store';
 
 export interface ExerciseData extends ExerciseStats {
@@ -32,6 +34,7 @@ export const DEFAULT_SETUP: ExerciseSetup = {
   types: [...EXERCISE_TYPES],
   particleTypes: [...PARTICLE_TYPES],
   verbTypes: [...VERB_TYPES],
+  pictureTypes: [...PICTURE_TYPES],
   length: 10,
   startLevel: 1,
 };
@@ -61,6 +64,7 @@ export function sanitizeSetup(saved: unknown): ExerciseSetup {
     types: types.length ? types : DEFAULT_SETUP.types,
     particleTypes: listOf<ParticleType>(s.particleTypes, PARTICLE_TYPES, DEFAULT_SETUP.particleTypes),
     verbTypes: listOf<VerbType>(s.verbTypes, VERB_TYPES, DEFAULT_SETUP.verbTypes),
+    pictureTypes: listOf<PictureType>(s.pictureTypes, PICTURE_TYPES, DEFAULT_SETUP.pictureTypes),
     length: SESSION_LENGTHS.includes(s.length as never) ? (s.length as ExerciseSetup['length']) : DEFAULT_SETUP.length,
     startLevel: SYLLABLE_LEVELS.includes(s.startLevel as SyllableLevel) ? (s.startLevel as SyllableLevel) : 1,
   };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PARTICLE_TYPES, VERB_TYPES } from '../exercises/types.ts';
+import { PICTURE_TYPES } from '../pictures/types.ts';
 import { redirectPath } from '../routes.ts';
 import { convertLessonSetup, isLessonSetup } from '../exercises/setup-migration.ts';
 import { sanitizeSetup } from '../exercises/store.ts';
@@ -15,6 +16,8 @@ import {
   SETTINGS_V3_DEFAULTS,
   SETUP_V4_DEFAULTS,
   SETUP_V5_DEFAULTS,
+  SETUP_V7_DEFAULTS,
+  SNAPSHOT_V7_KEY,
   SETTINGS_V5_DEFAULTS,
   SNAPSHOT_V5_KEY,
   SNAPSHOT_V6_KEY,
@@ -225,7 +228,7 @@ describe('migrateStorage from schema 3 to 4 (particles)', () => {
     const s = v3();
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
     expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
-    expect(s.json(EXERCISES_KEY)).toEqual({ ...V3, setup: { ...V3.setup, ...SETUP_V4_DEFAULTS, ...SETUP_V5_DEFAULTS } });
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V3, setup: { ...V3.setup, ...SETUP_V4_DEFAULTS, ...SETUP_V5_DEFAULTS, ...SETUP_V7_DEFAULTS } });
     expect(s.json(PROGRESS_KEY)).toEqual(OLD_PROGRESS);
     expect(JSON.parse(s.json(SNAPSHOT_V4_KEY).data[EXERCISES_KEY])).toEqual(V3);
     expect(SETUP_V4_DEFAULTS.particleTypes).toEqual(PARTICLE_TYPES);
@@ -265,7 +268,7 @@ describe('migrateStorage from schema 4 to 5 (verbs)', () => {
     const s = v4();
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
     expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
-    expect(s.json(EXERCISES_KEY)).toEqual({ ...V4, setup: { ...V4.setup, ...SETUP_V5_DEFAULTS } });
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V4, setup: { ...V4.setup, ...SETUP_V5_DEFAULTS, ...SETUP_V7_DEFAULTS } });
     expect(s.json(EXERCISES_KEY).setup.verbs).toBe(false);
     expect(s.json(SETTINGS_KEY)).toEqual({ ...SETTINGS, formalVerbs: false });
     expect(s.json(PROGRESS_KEY)).toEqual(OLD_PROGRESS);
@@ -299,6 +302,32 @@ describe('migrateStorage from schema 4 to 5 (verbs)', () => {
   });
 });
 
+describe('migrateStorage from schema 6 to 7 (pictures, scenes)', () => {
+  const V6 = { v: 1, setup: { topics: ['juseyo'], types: ['judge'], particleTypes: [], verbTypes: ['v-form'], length: 15, startLevel: 2 }, traps: { 'ending-and': { n: 2, at: 5 } }, items: {}, sessions: 1 };
+  const v6 = (ex = JSON.stringify(V6)) => new MemoryStorage({ [SCHEMA_KEY]: '6', [PROGRESS_KEY]: JSON.stringify(OLD_PROGRESS), [EXERCISES_KEY]: ex });
+
+  it('adds the picture types (all on), keeps the setup and statistics, takes a snapshot', () => {
+    const s = v6();
+    expect(migrateStorage(s, VOCAB)).toBe('migrated');
+    expect(s.getItem(SCHEMA_KEY)).toBe('7');
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V6, setup: { ...V6.setup, ...SETUP_V7_DEFAULTS } });
+    expect(SETUP_V7_DEFAULTS.pictureTypes).toEqual(PICTURE_TYPES);
+    expect(JSON.parse(s.json(SNAPSHOT_V7_KEY).data[EXERCISES_KEY])).toEqual(V6);
+    expect(s.json(PROGRESS_KEY)).toEqual(OLD_PROGRESS);
+  });
+
+  it('keeps a saved choice of picture types and malformed data', () => {
+    const chosen = { ...V6, setup: { ...V6.setup, pictureTypes: ['pic-tap'] } };
+    const s = v6(JSON.stringify(chosen));
+    migrateStorage(s, VOCAB);
+    expect(s.json(EXERCISES_KEY)).toEqual(chosen);
+    const bad = v6('{bad');
+    expect(migrateStorage(bad, VOCAB)).toBe('migrated');
+    expect(bad.json(LEGACY_KEY).raw).toEqual({ [EXERCISES_KEY]: '{bad' });
+    expect(bad.getItem(EXERCISES_KEY)).toBe('{bad');
+  });
+});
+
 describe('migrateStorage from schema 5 to 6 (setup by topics and words)', () => {
   const V5 = {
     v: 1,
@@ -313,7 +342,7 @@ describe('migrateStorage from schema 5 to 6 (setup by topics and words)', () => 
   it('turns the lessons into their topics and words, keeps types, statistics and a snapshot', () => {
     const s = v5();
     expect(migrateStorage(s, VOCAB, { convertSetup })).toBe('migrated');
-    expect(s.getItem(SCHEMA_KEY)).toBe('6');
+    expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
     const ex = s.json(EXERCISES_KEY);
     expect(ex.setup.topics.sort()).toEqual(['demonstratives', 'hago-wa-gwa', 'itda-eopda', 'juseyo', 'location-eodi-e', 'question-words']);
     expect(ex.setup.words).toEqual({ lessons: [5, 6], categories: ['places', 'things', 'food', 'people', 'countries', 'verbs', 'other'], known: 'all' });
