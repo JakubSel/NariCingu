@@ -51,6 +51,8 @@ export interface Seg {
   join?: boolean;
   /** Word reference for popovers and scope checks: `v:<vocab id>` (course word) or `x:<korean>` (extra word). */
   ref?: string;
+  /** A name (of a character) or the learner's own data ("O mne"): never a new word. */
+  tag?: 'name' | 'personal';
 }
 
 export type End = '.' | '?' | '';

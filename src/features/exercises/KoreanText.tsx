@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { isOutOfScope, lexByRef, type WordScope } from '../../lib/exercises/context';
+import { taughtPhraseSegs } from '../../lib/exercises/known';
 import type { End, Seg } from '../../lib/exercises/types';
 import { cn } from '../../lib/utils';
 import WordPopover from './WordPopover';
@@ -24,6 +25,8 @@ export default function KoreanText({
   className?: string;
 }) {
   const parts: ReactNode[] = [];
+  // words of taught phrases (이름이 뭐예요, …에 살아요) are known there
+  const known = taughtPhraseSegs(segs);
   segs.forEach((s, i) => {
     if (!s.t && i !== gapAt) return;
     if (i > 0 && !s.join && parts.length) parts.push(' ');
@@ -31,7 +34,7 @@ export default function KoreanText({
       parts.push(<span key={i}>{gap}</span>);
       return;
     }
-    const lex = s.ref && isOutOfScope(s.ref, scope) ? lexByRef(s.ref) : undefined;
+    const lex = s.ref && !known.has(i) && isOutOfScope(s.ref, scope) ? lexByRef(s.ref) : undefined;
     parts.push(lex ? <WordPopover key={i} text={s.t} lex={lex} /> : <span key={i}>{s.t}</span>);
   });
   return (

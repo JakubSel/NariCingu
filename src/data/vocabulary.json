@@ -458,6 +458,94 @@
       ]
     },
     {
+      "id": "lesson-3:안녕하세요",
+      "lesson": 3,
+      "korean": "안녕하세요",
+      "meaning": "dobrý deň, ahoj (zdvorilo)",
+      "sourceMeaning": "dobrý deň, ahoj",
+      "type": "phrase",
+      "pronunciation": "an-njŏŋ-ha-se-jo",
+      "pronunciationAlt": "an-njŏŋ-a-se-jo",
+      "rules": [
+        "h-drop"
+      ]
+    },
+    {
+      "id": "lesson-3:만나서 반가워요",
+      "lesson": 3,
+      "korean": "만나서 반가워요",
+      "meaning": "teší ma (že sme sa stretli)",
+      "sourceMeaning": "teší ma",
+      "type": "phrase",
+      "pronunciation": "man-na-sŏ pan-ga-wŏ-jo",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:반가워요",
+      "lesson": 3,
+      "korean": "반가워요",
+      "meaning": "teší ma",
+      "sourceMeaning": "teší ma",
+      "type": "phrase",
+      "pronunciation": "pan-ga-wŏ-jo",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:저도 만나서 반가워요",
+      "lesson": 3,
+      "korean": "저도 만나서 반가워요",
+      "meaning": "aj mňa teší",
+      "sourceMeaning": "aj mňa teší",
+      "type": "phrase",
+      "pronunciation": "čŏ-do man-na-sŏ pan-ga-wŏ-jo",
+      "rules": [
+        "voicing"
+      ]
+    },
+    {
+      "id": "lesson-3:안녕히 가세요",
+      "lesson": 3,
+      "korean": "안녕히 가세요",
+      "meaning": "dovidenia (tomu, kto odchádza)",
+      "sourceMeaning": "dovidenia (tomu, kto odchádza)",
+      "type": "phrase",
+      "pronunciation": "an-njŏŋ-hi ka-se-jo",
+      "pronunciationAlt": "an-njŏŋ-i ka-se-jo",
+      "rules": [
+        "h-drop"
+      ]
+    },
+    {
+      "id": "lesson-3:안녕히 계세요",
+      "lesson": 3,
+      "korean": "안녕히 계세요",
+      "meaning": "dovidenia (tomu, kto zostáva)",
+      "sourceMeaning": "dovidenia (tomu, kto zostáva)",
+      "type": "phrase",
+      "pronunciation": "an-njŏŋ-hi ke-se-jo",
+      "pronunciationAlt": "an-njŏŋ-i ke-se-jo",
+      "rules": [
+        "h-drop"
+      ]
+    },
+    {
+      "id": "lesson-3:감사합니다",
+      "lesson": 3,
+      "korean": "감사합니다",
+      "meaning": "ďakujem (formálne)",
+      "sourceMeaning": "ďakujem",
+      "type": "phrase",
+      "pronunciation": "kam-sa-ham-ni-da",
+      "rules": [
+        "nasalization",
+        "voicing"
+      ]
+    },
+    {
       "id": "lesson-4:국적",
       "lesson": 4,
       "korean": "국적",
@@ -842,6 +930,16 @@
       "rules": [
         "voicing"
       ]
+    },
+    {
+      "id": "lesson-5:고마워요",
+      "lesson": 5,
+      "korean": "고마워요",
+      "meaning": "ďakujem (zdvorilo, menej formálne)",
+      "sourceMeaning": "ďakujem",
+      "type": "phrase",
+      "pronunciation": "ko-ma-wŏ-jo",
+      "rules": []
     },
     {
       "id": "lesson-6:배우",

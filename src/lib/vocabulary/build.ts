@@ -3,7 +3,7 @@
 
 import { pronounce, type Overrides, type RuleId } from '../pronunciation/engine.ts';
 
-export type WordType = 'noun' | 'verb' | 'adjective' | 'country' | 'profession' | 'other';
+export type WordType = 'noun' | 'verb' | 'adjective' | 'country' | 'profession' | 'phrase' | 'other';
 
 /** Types whose dictionary form ends in 다 and can be conjugated (src/lib/verbs). */
 export const CONJUGATED_TYPES: readonly WordType[] = ['verb', 'adjective'];

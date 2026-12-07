@@ -3,6 +3,7 @@
 import extraWords from '../../data/extra-words.json';
 import { WORD_TAGS, type WordTag } from '../../data/exercises/lexicon.ts';
 import { NAME_SETS, type NameSet, type Person } from '../../data/exercises/names.ts';
+import { TAUGHT_WORDS } from '../../data/taught.ts';
 import vocabulary from '../../data/vocabulary.json';
 import type { ExerciseType, ParticleType, Seg, SyllableLevel, VerbType } from './types.ts';
 
@@ -50,6 +51,12 @@ export interface Lex {
   tags: WordTag[];
   /** Verbs: conjugated head in dictionary form (옷을 사다 → 사다). */
   head?: string;
+  /** Extra word taught on a grammar page (position words, 가다): known everywhere, never underlined. */
+  taught?: string;
+  /** Course phrase (greetings): known everywhere, whatever words are selected. */
+  phrase?: boolean;
+  /** Other surface forms of the word (살다 → 살아요). */
+  forms?: string[];
 }
 
 interface VocabRow {
@@ -71,12 +78,27 @@ export const COURSE: Lex[] = (vocabulary.entries as VocabRow[]).map(
     extra: false,
     tags: [...(WORD_TAGS[e.korean] ?? []), ...(e.type === 'verb' ? (['verb'] as const) : [])],
     ...(e.head ? { head: e.head } : {}),
+    ...(e.type === 'phrase' ? { phrase: true } : {}),
   }),
 );
 const courseKoreans = new Set(COURSE.map((e) => e.korean));
-const EXTRA = (extraWords.entries as { korean: string; meaning: string }[])
+const TAUGHT = new Map(TAUGHT_WORDS.map((w) => [w.korean, w]));
+const EXTRA = (extraWords.entries as { korean: string; meaning: string; forms?: string[] }[])
   .filter((e) => !courseKoreans.has(e.korean))
-  .map((e): Lex => ({ korean: e.korean, meaning: e.meaning, ref: `x:${e.korean}`, lesson: null, extra: true, tags: WORD_TAGS[e.korean] ?? [] }));
+  .map((e): Lex => {
+    const taught = TAUGHT.get(e.korean);
+    const forms = [...(e.forms ?? []), ...(taught?.forms ?? [])];
+    return {
+      korean: e.korean,
+      meaning: e.meaning,
+      ref: `x:${e.korean}`,
+      lesson: null,
+      extra: true,
+      tags: WORD_TAGS[e.korean] ?? [],
+      ...(taught ? { taught: taught.topicId } : {}),
+      ...(forms.length ? { forms } : {}),
+    };
+  });
 
 /** Course words (first occurrence wins) and extra words. */
 export const LEXICON: Lex[] = [...COURSE, ...EXTRA];
@@ -84,8 +106,15 @@ const byRef = new Map(LEXICON.map((l) => [l.ref, l]));
 const byKorean = new Map<string, Lex>();
 for (const l of LEXICON) if (!byKorean.has(l.korean)) byKorean.set(l.korean, l);
 
+const byForm = new Map<string, Lex>();
+for (const l of LEXICON) for (const f of l.forms ?? []) if (!byForm.has(f)) byForm.set(f, l);
+
 export const lexByRef = (ref: string) => byRef.get(ref);
 export const lexByKorean = (korean: string) => byKorean.get(korean);
+/** A word by its dictionary form or one of its listed surface forms (살아요 → 살다). */
+export const lexByForm = (text: string) => byKorean.get(text) ?? byForm.get(text);
+/** An extra word the learner does not know yet (not taught on a grammar page). */
+export const isNewWord = (l: Lex) => l.extra && !l.taught;
 /** Attach word references (course or extra words) to segments that are whole words. */
 export function withRefs(segs: Seg[]): Seg[] {
   return segs.map((s) => {
@@ -123,7 +152,7 @@ export const ALL_COURSE_WORDS: WordScope = new Set(COURSE.map((l) => l.ref));
 export function isOutOfScope(ref: string | undefined, words: WordScope): boolean {
   if (!ref) return false;
   const l = lexByRef(ref);
-  if (!l) return false;
+  if (!l || l.taught || l.phrase) return false;
   return l.extra || !words.has(ref);
 }
 

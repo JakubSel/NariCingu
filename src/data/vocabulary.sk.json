@@ -52,6 +52,13 @@
   "카메라": { "meaning": "fotoaparát" },
   "안경": { "meaning": "okuliare" },
   "동전": { "meaning": "minca" },
+  "안녕하세요": { "meaning": "dobrý deň, ahoj (zdvorilo)", "type": "phrase" },
+  "만나서 반가워요": { "meaning": "teší ma (že sme sa stretli)", "type": "phrase" },
+  "반가워요": { "meaning": "teší ma", "type": "phrase" },
+  "저도 만나서 반가워요": { "meaning": "aj mňa teší", "type": "phrase" },
+  "안녕히 가세요": { "meaning": "dovidenia (tomu, kto odchádza)", "type": "phrase" },
+  "안녕히 계세요": { "meaning": "dovidenia (tomu, kto zostáva)", "type": "phrase" },
+  "감사합니다": { "meaning": "ďakujem (formálne)", "type": "phrase" },
 
   "국적": { "meaning": "národnosť, štátna príslušnosť" },
   "명함": { "meaning": "vizitka" },
@@ -88,6 +95,7 @@
   "침대": { "meaning": "posteľ" },
   "룸메이트": { "meaning": "spolubývajúci" },
   "도서관": { "meaning": "knižnica" },
+  "고마워요": { "meaning": "ďakujem (zdvorilo, menej formálne)", "type": "phrase" },
 
   "꽃": { "meaning": "kvet" },
   "컵": { "meaning": "hrnček, pohár" },

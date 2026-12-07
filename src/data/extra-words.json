@@ -18,7 +18,7 @@
     { "korean": "태권도", "meaning": "taekwondo" },
     { "korean": "숙제", "meaning": "domáca úloha" },
     { "korean": "가다", "meaning": "ísť" },
-    { "korean": "오다", "meaning": "prísť" },
+    { "korean": "오다", "meaning": "prísť", "forms": ["와요", "왔어요"] },
     { "korean": "들어오다", "meaning": "vojsť (dnu)" },
     { "korean": "켜다", "meaning": "zapnúť (svetlo, televízor)" },
     { "korean": "서다", "meaning": "postaviť sa, stáť" },
@@ -40,6 +40,8 @@
     { "korean": "밑", "meaning": "spodok; pod (밑에)" },
     { "korean": "앞", "meaning": "predok; pred (앞에)" },
     { "korean": "뒤", "meaning": "zadná strana; za (뒤에)" },
-    { "korean": "옆", "meaning": "bok; vedľa (옆에)" }
+    { "korean": "옆", "meaning": "bok; vedľa (옆에)" },
+    { "korean": "이름", "meaning": "meno" },
+    { "korean": "살다", "meaning": "bývať, žiť", "forms": ["살아요"] }
   ]
 }

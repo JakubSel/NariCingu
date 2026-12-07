@@ -75,7 +75,7 @@ export function fitsWords(item: DrawItem, ctx: Pick<GenContext, 'words' | 'unkno
       const l = s.ref ? lexByRef(s.ref) : undefined;
       if (!l) continue;
       if (l.extra) {
-        if (!ctx.unknownWords) return false;
+        if (!ctx.unknownWords && !l.taught) return false;
       } else if (isContentWord(l) && !ctx.words.has(l.ref)) return false;
     }
   return true;

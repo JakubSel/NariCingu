@@ -62,6 +62,9 @@ export const TRAP_IDS = [
   'syllable-wrong',
   'syllable-order',
   'syllable-sound',
+  'goodbye-stay-go',
+  'position-word',
+  'juseyo-particle',
 ] as const;
 
 export type TrapId = (typeof TRAP_IDS)[number];
@@ -135,6 +138,9 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
     T('an-position', '안 pred slovesom', 'negation-an', '안 stojí tesne pred slovesom: 안 먹어요. ✗ 먹어요 안.'),
     T('an-hada-split', '공부 안 해요', 'negation-an', 'Pri slovesách podstatné meno + 하다 ide 안 medzi meno a 하다: 공부 안 해요, 운동 안 해요. ✗ 안 공부해요.'),
     T('position-order', 'poradie pri 위, 앞, 옆…', 'position-nouns', 'Najprv vec, potom pozičné slovo, potom 에: 책상 위에 = na stole. Slovenské poradie (predložka pred menom) tu neplatí.'),
+    T('goodbye-stay-go', '안녕히 가세요 × 안녕히 계세요', 'introductions', 'Rozhoduje, kto odchádza: tomu, kto odchádza, povieš 안녕히 가세요 („choďte v pokoji“). Tomu, kto zostáva, povieš 안녕히 계세요 („zostaňte v pokoji“). Keď odchádzaš ty, hovoríš 안녕히 계세요.'),
+    T('position-word', 'iné pozičné slovo', 'position-nouns', 'Pozri sa na obrázok: 위 = na, nad · 밑 / 아래 = pod · 옆 = vedľa · 앞 = pred · 뒤 = za.'),
+    T('juseyo-particle', '주세요 bez častice', 'juseyo', 'Pri 주세요 stojí vec samotná, bez častice: 물 주세요, 커피 좀 주세요. ✗ 물이 주세요 – 이 / 가 sem nepatrí.'),
     T('word-order', 'slovosled', 'copula-ieyo', 'Sloveso stojí vždy na konci vety a každá častica hneď za slovom, ku ktorému patrí.'),
     // spelling traps of "Skladaj zo slabík" – no grammar topic
     T('syllable-batchim', 'slabika s 받침 / bez 받침', '', 'Pozor na koncovú spoluhlásku (받침): 사 a 산 sú dve rôzne slabiky. Vyslov si slovo pomaly a počúvaj, či slabika končí spoluhláskou.'),
