@@ -57,6 +57,10 @@ export const TRAP_IDS = [
   'an-position',
   'an-hada-split',
   'position-order',
+  'syllable-batchim',
+  'syllable-vowel',
+  'syllable-wrong',
+  'syllable-order',
 ] as const;
 
 export type TrapId = (typeof TRAP_IDS)[number];
@@ -67,7 +71,7 @@ export interface Trap {
   title: string;
   /** Slovak explanation shown in the feedback when the learner falls into the trap. */
   explain: string;
-  /** Grammar topic that explains the rule (link in the feedback). */
+  /** Grammar topic that explains the rule (link in the feedback); empty for spelling traps of "Skladaj zo slabík". */
   topicId: string;
   /** Optional class note with more detail. */
   noteId?: string;
@@ -131,5 +135,10 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
     T('an-hada-split', '공부 안 해요', 'negation-an', 'Pri slovesách podstatné meno + 하다 ide 안 medzi meno a 하다: 공부 안 해요, 운동 안 해요. ✗ 안 공부해요.'),
     T('position-order', 'poradie pri 위, 앞, 옆…', 'position-nouns', 'Najprv vec, potom pozičné slovo, potom 에: 책상 위에 = na stole. Slovenské poradie (predložka pred menom) tu neplatí.'),
     T('word-order', 'slovosled', 'copula-ieyo', 'Sloveso stojí vždy na konci vety a každá častica hneď za slovom, ku ktorému patrí.'),
+    // spelling traps of "Skladaj zo slabík" – no grammar topic
+    T('syllable-batchim', 'slabika s 받침 / bez 받침', '', 'Pozor na koncovú spoluhlásku (받침): 사 a 산 sú dve rôzne slabiky. Vyslov si slovo pomaly a počúvaj, či slabika končí spoluhláskou.'),
+    T('syllable-vowel', 'podobná samohláska', '', 'Pozor na podobné samohlásky: ㅏ / ㅓ, ㅗ / ㅜ, ㅐ / ㅔ. Pozri sa, na ktorú stranu smeruje čiarka.'),
+    T('syllable-wrong', 'slabika z iného slova', '', 'Táto slabika do slova nepatrí – je z iného slovíčka.'),
+    T('syllable-order', 'poradie slabík', '', 'Slabiky sú správne, ale v inom poradí. Čítaj slovo zľava doprava slabiku po slabike.'),
   ].map((t) => [t.id, t]),
 ) as Record<TrapId, Trap>;

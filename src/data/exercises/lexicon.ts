@@ -12,6 +12,7 @@ export type WordTag =
   | 'place' // place where a person can be
   | 'room' // room / building that contains furniture and things
   | 'city'
+  | 'person' // family member, roommate, friend (word groups in the exercise setup only)
   | 'verb'; // added automatically for course words of type "verb"
 
 const tag = (t: WordTag, words: string[]) => words.map((w) => [w, t] as const);
@@ -32,10 +33,14 @@ const TAGGED = [
   ]),
   ...tag('room', ['방', '집', '교실']),
   ...tag('city', ['서울', '브라티슬라바']),
+  ...tag('person', ['어머니', '아버지', '룸메이트', '친구']),
 ];
 
 export const WORD_TAGS: Record<string, WordTag[]> = {};
 for (const [w, t] of TAGGED) (WORD_TAGS[w] ??= []).push(t);
+
+/** Words with the same meaning: both are correct answers when building a word (Skladaj zo slabík). */
+export const SYNONYMS: string[][] = [['휴대폰', '핸드폰']];
 
 /** Containers for "N에 N이/가 있어요" and the tags of what can be inside. */
 export const CONTAINERS: Record<string, WordTag[]> = {

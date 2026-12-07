@@ -294,7 +294,9 @@ describe('exercise data', () => {
   it('traps point to existing topics and notes', () => {
     for (const id of TRAP_IDS) {
       expect(TRAPS[id].id).toBe(id);
-      expect(grammarTopic(TRAPS[id].topicId), id).toBeDefined();
+      // spelling traps of "Skladaj zo slabík" have no grammar topic
+      if (id.startsWith('syllable-')) expect(TRAPS[id].topicId, id).toBe('');
+      else expect(grammarTopic(TRAPS[id].topicId), id).toBeDefined();
       if (TRAPS[id].noteId) expect(classNote(TRAPS[id].noteId!), id).toBeDefined();
     }
   });
