@@ -9,7 +9,8 @@ import { correctSentence } from '../../lib/exercises/questions';
 import { render } from '../../lib/exercises/segments';
 import type { AnswerResult, Question } from '../../lib/exercises/types';
 import { pronounce } from '../../lib/pronunciation';
-import { grammarPath } from '../../lib/routes';
+import { grammarPath, ROUTES, rulePath } from '../../lib/routes';
+import { ruleSection } from '../../data/pronunciation-rules';
 import { cn } from '../../lib/utils';
 import type { WordScope } from '../../lib/exercises/context';
 import { sk } from '../../strings/sk';
@@ -21,6 +22,20 @@ import { conjugate } from '../../lib/verbs';
 import { stepSk, verbSk } from '../../strings/verbs';
 
 const f = sk.exercises.feedback;
+
+/** Where spelling traps of "Skladaj zo slabík" lead: the Hangul page or the pronunciation rules. */
+function spellingLinks(result: AnswerResult): { prefix: string; label: string; to: string }[] {
+  switch (result.trap) {
+    case 'syllable-batchim':
+      return [{ prefix: f.hangul, label: sk.hangulBatchim.title, to: `${ROUTES.hangul}?s=batchim` }];
+    case 'syllable-vowel':
+      return [{ prefix: f.hangul, label: f.vowels, to: `${ROUTES.hangul}?g=vowels` }];
+    case 'syllable-sound':
+      return (result.rules ?? []).map((r) => ({ prefix: f.rule, label: ruleSection(r)?.name ?? r, to: rulePath(r) }));
+    default:
+      return [];
+  }
+}
 
 /** Explanation of one answer: why (trap or rule), pronunciation with rule chips, audio, links. */
 export default function Feedback({ q, result, scope }: { q: Question; result: AnswerResult; scope: WordScope }) {
@@ -95,6 +110,11 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
               {result.note && <> {result.note}</>}
             </p>
           )}
+          {result.sound?.map((s) => (
+            <p key={s.written} className="ko mb-1.5 text-sm font-semibold">
+              {f.sound(s.written, s.spoken)}
+            </p>
+          ))}
           {result.correct && result.note && <p className="ko mb-1.5 text-sm leading-relaxed">{result.note}</p>}
           {!wordOnly && <p className="ko text-sm leading-relaxed text-slate-700 dark:text-slate-300">{q.item.why}</p>}
         </div>
@@ -107,6 +127,16 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
           <ClassNoteBox note={note} compact />
         </div>
       )}
+
+      {!result.correct &&
+        spellingLinks(result).map((l) => (
+          <p key={l.to} className="mt-3 text-sm">
+            {l.prefix}{' '}
+            <Link to={l.to} className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              {l.label}
+            </Link>
+          </p>
+        ))}
 
       {topic && !wordOnly && (
         <p className="mt-3 text-sm">

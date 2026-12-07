@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CheckIcon, XIcon } from '../components/Icons';
 import PlayButton from '../components/PlayButton';
 import Quiz from '../components/Quiz';
@@ -8,8 +8,54 @@ import { play } from '../lib/audio';
 import { useContent } from '../lib/content';
 import { hangulQuiz } from '../lib/generators';
 import { markSeen, useProgress, visit } from '../lib/progress';
+import { rulePath } from '../lib/routes';
 import { cn } from '../lib/utils';
+import { ruleSection } from '../data/pronunciation-rules';
+import { sk } from '../strings/sk';
 import type { HangulItem } from '../types';
+
+const BATCHIM_PAIRS = [
+  ['사', '산'],
+  ['고', '곰'],
+  ['바', '밥'],
+  ['무', '물'],
+];
+
+/** Koncová spoluhláska (받침): target of the exercise link for the trap "slabika s 받침 / bez 받침" (?s=batchim). */
+function BatchimSection() {
+  const b = sk.hangulBatchim;
+  return (
+    <section id="batchim" className="card mt-6 scroll-mt-20 p-5">
+      <h2 className="mb-2 text-lg font-bold">{b.title}</h2>
+      <p className="ko text-sm leading-relaxed text-slate-700 dark:text-slate-300">{b.intro}</p>
+      <p className="label mb-2 mt-4">{b.pairs}</p>
+      <div className="flex flex-wrap gap-2">
+        {BATCHIM_PAIRS.map(([a, c]) => (
+          <div key={c} className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-800">
+            <PlayButton text={a} size="sm" />
+            <span className="ko text-2xl font-bold">{a}</span>
+            <span className="text-slate-400">→</span>
+            <span className="ko text-2xl font-bold text-indigo-700 dark:text-indigo-300">{c}</span>
+            <PlayButton text={c} size="sm" />
+          </div>
+        ))}
+      </div>
+      <p className="ko mt-4 text-sm leading-relaxed">{b.particles}</p>
+      <p className="ko mt-2 text-sm leading-relaxed">{b.sound}</p>
+      <p className="mt-3 text-sm">
+        {b.rules}{' '}
+        {(['liaison', 'final-seven'] as const).map((id, i) => (
+          <span key={id}>
+            {i > 0 && ' · '}
+            <Link to={rulePath(id)} className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              {ruleSection(id)?.name}
+            </Link>
+          </span>
+        ))}
+      </p>
+    </section>
+  );
+}
 
 function Detail({ item, onClose }: { item: HangulItem; onClose: () => void }) {
   useEffect(() => {
@@ -82,6 +128,11 @@ export default function Hangul() {
   const [round, setRound] = useState(0);
   const questions = useMemo(() => (group ? hangulQuiz(group, 10) : []), [group, round]);
 
+  const section = params.get('s');
+  useEffect(() => {
+    if (section === 'batchim') document.getElementById('batchim')?.scrollIntoView({ block: 'start' });
+  }, [section]);
+
   useEffect(() => {
     visit({ key: 'hangul', title: 'Hangul', subtitle: group?.title, path: `/hangul?g=${group?.id}` });
   }, [group]);
@@ -146,6 +197,7 @@ export default function Hangul() {
               );
             })}
           </div>
+          <BatchimSection />
         </>
       ) : (
         <Quiz

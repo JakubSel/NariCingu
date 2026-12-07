@@ -9,6 +9,7 @@ import type { NameSet } from '../../data/exercises/names.ts';
 import type { Chunk } from '../grammar/breakdown.ts';
 import type { Distance } from '../grammar/forms.ts';
 import type { VerbForm, VerbRuleId } from '../verbs/conjugate.ts';
+import type { RuleId } from '../pronunciation/engine.ts';
 
 export type { TrapId };
 
@@ -233,6 +234,21 @@ export interface SyllableTask {
   spaces: boolean;
   /** Accepted answers: tile texts in order (several for other word orders and nuance forms). */
   accepted: { tiles: string[]; text: string; note?: string }[];
+  /** Syllable steps: words of the main answer whose pronunciation is written differently (우산이 → 우사니). */
+  sound?: SoundWord[];
+}
+
+/** A word that sounds different from how it is written, aligned syllable by syllable. */
+export interface SoundWord {
+  /** Index of the word's first syllable in the main answer. */
+  from: number;
+  written: string[];
+  spoken: string[];
+  /** The written word (우산이) and its transcription (u-sa-ni). */
+  text: string;
+  latin: string;
+  /** Rules that change the sound (no voicing). */
+  rules: RuleId[];
 }
 
 export interface BuildQuestion {
@@ -268,4 +284,7 @@ export interface AnswerResult {
   spacing?: string;
   /** Tile tasks: a correct beginning of the answer, the rest is missing (no trap). */
   incomplete?: boolean;
+  /** Trap syllable-sound: the words written as they sound, and the rules behind it. */
+  sound?: { written: string; spoken: string }[];
+  rules?: RuleId[];
 }

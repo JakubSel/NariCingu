@@ -25,6 +25,7 @@ import {
 } from './types.ts';
 import { makeVerbQuestion, PRACTICE_SHARE, verbPool, verbTypes as verbTypesOf, type VerbPoolItem } from './verbs.ts';
 import { shuffle } from '../utils.ts';
+import { withoutNuanceTraps } from './nuance.ts';
 
 export interface ExerciseStats {
   /** Mistakes per trap id; `topics` counts the topics the mistakes happened in. */
@@ -100,7 +101,8 @@ export function topicPool(topics: readonly string[], ctx: GenContext, perTopic =
     for (const i of pool.course) if (set.has(i.topicId)) out.push({ item: i, origin: 'verb' });
     for (const i of pool.practice) if (set.has(i.topicId)) out.push({ item: i, origin: 'practice' });
   }
-  return out;
+  // without a context that decides it, 은/는 ↔ 이/가 is a nuance, never a mistake (nuance.ts)
+  return out.map((e) => (e.item.kind === 'sentence' ? { ...e, item: withoutNuanceTraps(e.item) } : e));
 }
 
 /** Selected topics that get no item from the selected words. */

@@ -1,7 +1,7 @@
 // Deriving concrete exercises (questions) from items, and checking answers.
 
 import { shuffle } from '../utils.ts';
-import { nuanceNote } from './nuance.ts';
+import { itemNuanceNote } from './nuance.ts';
 import { acceptedTexts, applyAlt, isAccepted, isSingleSegment, normalize, render, w } from './segments.ts';
 import { verbAnswer, verbItemTraps } from './verbs.ts';
 import type { Alternative, AnswerResult, BuildQuestion, Choice, ContrastItem, ErrorQuestion, ExerciseType, Item, JudgeQuestion, Question, Seg, Sentence, SentenceItem, Slot, Tile, TrapId, VerbItem } from './types.ts';
@@ -170,7 +170,7 @@ export function checkChoice(choice: Choice): AnswerResult {
 export function checkBuild(q: BuildQuestion, order: Tile[]): AnswerResult {
   const text = render(order.map((t) => t.seg));
   if (isAccepted(q.item.sentence, text)) return { correct: true };
-  const note = nuanceNote(q.item.sentence, order.map((t) => t.seg));
+  const note = itemNuanceNote(q.item, order.map((t) => t.seg));
   if (note) return { correct: true, note };
   const trapTile = order.find((t) => t.trap);
   return { correct: false, trap: trapTile?.trap ?? 'word-order' };

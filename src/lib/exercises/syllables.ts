@@ -7,14 +7,14 @@
 
 import { PICTURES, SYNONYMS } from '../../data/exercises/lexicon.ts';
 import type { TrapId } from '../../data/exercises/traps.ts';
-import { breakdown, particleRole } from '../grammar/breakdown.ts';
-import { particle } from '../grammar/forms.ts';
+import { breakdown } from '../grammar/breakdown.ts';
+import { pronounce } from '../pronunciation/index.ts';
 import { compose, decompose, isSyllable } from '../pronunciation/jamo.ts';
 import { acceptedForms, conjugate } from '../verbs/conjugate.ts';
 import { COURSE, isContentWord, LEXICON, lexByRef, type Lex, type WordScope } from './context.ts';
-import { nuanceNote } from './nuance.ts';
+import { itemNuanceNote, topicSubjectSwaps } from './nuance.ts';
 import { acceptedTexts, applyAlt, normalize, render } from './segments.ts';
-import type { AnswerResult, End, Question, Seg, SentenceItem, SyllableLevel, SyllableTask, Tile } from './types.ts';
+import type { AnswerResult, End, Question, Seg, SentenceItem, SoundWord, SyllableLevel, SyllableTask, Tile } from './types.ts';
 import { SYLLABLE_LEVELS } from './types.ts';
 import { shuffle } from '../utils.ts';
 
@@ -118,7 +118,7 @@ interface EndingSpot {
 }
 
 const ENDINGS = ['아요', '어요', '해요'];
-const sentenceOk = (item: SentenceItem, segs: Seg[]) => acceptedTexts(item.sentence).includes(normalize(render(segs))) || !!nuanceNote(item.sentence, segs);
+const sentenceOk = (item: SentenceItem, segs: Seg[]) => acceptedTexts(item.sentence).includes(normalize(render(segs))) || !!itemNuanceNote(item, segs);
 
 /** Word + particle / ending pairs (step 2): 우산 + 이, 학생 + 이에요, 먹 + 어요. */
 function endingSpots(item: SentenceItem): EndingSpot[] {
@@ -184,6 +184,31 @@ export function syllableLevels(item: SentenceItem): SyllableLevel[] {
 }
 
 // ---------------------------------------------------------------------------
+// pronunciation vs spelling
+
+/** Words of `text` whose pronunciation is written with other syllables (우산이 → 우사니, 한국말 → 한궁말). */
+export function soundWords(text: string): SoundWord[] {
+  const out: SoundWord[] = [];
+  let from = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const written = syllablesOf(word);
+    const p = pronounce(written.join(''));
+    const spoken = syllablesOf(p.hangul);
+    if (spoken.length === written.length && spoken.some((t, i) => t !== written[i]))
+      out.push({ from, written, spoken, text: written.join(''), latin: p.pronunciation, rules: p.rules.filter((r) => r !== 'voicing') });
+    from += written.length;
+  }
+  return out;
+}
+
+/** Spoken syllables as distractors (사, 니 for 우산이): the trap "napísané tak, ako to počuť". */
+const soundCandidates = (words: readonly SoundWord[], rnd: () => number, max = 2): Candidate[] =>
+  shuffle(
+    words.flatMap((w) => w.spoken.filter((t, i) => t !== w.written[i]).map((t): Candidate => ({ t, trap: 'syllable-sound' }))),
+    rnd,
+  ).slice(0, max);
+
+// ---------------------------------------------------------------------------
 // tasks
 
 export interface TaskOptions {
@@ -203,20 +228,11 @@ const tileList = (level: SyllableLevel, correct: Seg[], distractors: Candidate[]
 
 /** Grammatical variants of the sentence with another topic / subject particle (accepted with a note). */
 function nuanceForms(item: SentenceItem): { segs: Seg[]; note: string }[] {
-  const segs = item.sentence.segs;
   const out: { segs: Seg[]; note: string }[] = [];
-  segs.forEach((s, i) => {
-    const role = particleRole(s);
-    const word = segs[i - 1];
-    if (!s.join || !word || !(role === 'topic' || role === 'subject' || role === 'object')) return;
-    for (const to of ['topic', 'subject'] as const) {
-      const t = particle(word.t, to);
-      if (!t || t === s.t) continue;
-      const changed = segs.map((x, k) => (k === i ? { ...x, t } : x));
-      const note = nuanceNote(item.sentence, changed);
-      if (note) out.push({ segs: changed, note });
-    }
-  });
+  for (const changed of topicSubjectSwaps(item.sentence.segs)) {
+    const note = itemNuanceNote(item, changed);
+    if (note) out.push({ segs: changed, note });
+  }
   return out;
 }
 
@@ -231,7 +247,12 @@ function wordTask(item: SentenceItem, o: TaskOptions): SyllableTask | null {
   const { lex } = pool[Math.floor(o.rnd() * pool.length)];
   const correct = syllablesOf(lex.korean);
   const answers = [lex.korean, ...synonyms(lex)].map(syllablesOf);
-  const candidates = [...shuffle(correct.flatMap((s) => similarSyllables(s, o.rnd)), o.rnd), ...otherWordSyllables(o.words, new Set([lex.korean]), o.rnd)];
+  const sound = soundWords(lex.korean);
+  const candidates = [
+    ...soundCandidates(sound, o.rnd),
+    ...shuffle(correct.flatMap((s) => similarSyllables(s, o.rnd)), o.rnd),
+    ...otherWordSyllables(o.words, new Set([lex.korean]), o.rnd),
+  ];
   const distractors = safeDistractors(correct, answers, candidates, Math.min(4, Math.max(2, correct.length + 1)));
   return {
     level: 1,
@@ -243,6 +264,7 @@ function wordTask(item: SentenceItem, o: TaskOptions): SyllableTask | null {
     syllables: true,
     spaces: false,
     accepted: [lex.korean, ...synonyms(lex)].map((k) => ({ tiles: syllablesOf(k), text: k })),
+    ...(sound.length ? { sound } : {}),
   };
 }
 
@@ -324,11 +346,15 @@ function sentenceSyllableTask(item: SentenceItem, o: TaskOptions): SyllableTask 
   const correct = syllablesOf(render(s.segs));
   if (correct.length < 2) return null;
   const accepted = sentenceForms(item).map((f) => ({ tiles: syllablesOf(render(f.segs)), text: render(f.segs), ...(f.note ? { note: f.note } : {}) }));
-  // grammar traps first (에 → 에서, 을 → 를 …), then look-alike syllables and syllables of other words
-  const grammar = slotDistractors(item, 0, s.segs.length).flatMap((c) => syllablesOf(c.t).filter((t) => !correct.includes(t)).map((t) => ({ ...c, t })));
+  // grammar traps first (에 → 에서, 을 → 를 …), then syllables as they sound (우사니), look-alikes and other words
+  const grammar = shuffle(
+    slotDistractors(item, 0, s.segs.length).flatMap((c) => syllablesOf(c.t).filter((t) => !correct.includes(t)).map((t) => ({ ...c, t }))),
+    o.rnd,
+  );
+  const sound = soundWords(render(s.segs));
   const look = shuffle(shuffle(correct, o.rnd).slice(0, 3).flatMap((t) => similarSyllables(t, o.rnd)), o.rnd);
   const words = new Set(s.segs.map((x) => x.t));
-  const candidates = [...shuffle(grammar, o.rnd), ...look, ...otherWordSyllables(o.words, words, o.rnd)];
+  const candidates = [...grammar.slice(0, 2), ...soundCandidates(sound, o.rnd), ...grammar.slice(2), ...look, ...otherWordSyllables(o.words, words, o.rnd)];
   const distractors = safeDistractors(correct, accepted.map((a) => a.tiles), candidates, 4);
   return {
     level: 5,
@@ -339,6 +365,7 @@ function sentenceSyllableTask(item: SentenceItem, o: TaskOptions): SyllableTask 
     syllables: true,
     spaces: true,
     accepted,
+    ...(sound.length ? { sound } : {}),
   };
 }
 
@@ -379,6 +406,22 @@ export function builtText(task: SyllableTask, picked: readonly Tile[]): string {
   return render(picked.map((t) => t.seg));
 }
 
+/** The answer is the main form with some words written as they sound (우사니 for 우산이). */
+function writtenAsSpoken(task: SyllableTask, used: readonly string[]): AnswerResult | undefined {
+  const main = task.accepted[0]?.tiles ?? [];
+  if (!task.sound?.length || used.length !== main.length) return undefined;
+  const hit = new Set<SoundWord>();
+  for (let i = 0; i < used.length; i++) {
+    if (used[i] === main[i]) continue;
+    const w = task.sound.find((x) => i >= x.from && i < x.from + x.written.length);
+    if (!w || w.spoken[i - w.from] !== used[i]) return undefined;
+    hit.add(w);
+  }
+  if (!hit.size) return undefined;
+  const words = [...hit];
+  return { correct: false, trap: 'syllable-sound', sound: words.map((w) => ({ written: w.text, spoken: w.latin })), rules: [...new Set(words.flatMap((w) => w.rules))] };
+}
+
 export function checkSyllables(task: SyllableTask, picked: readonly Tile[]): AnswerResult {
   const text = builtText(task, picked);
   const match = task.syllables
@@ -389,9 +432,11 @@ export function checkSyllables(task: SyllableTask, picked: readonly Tile[]): Ans
     if (task.spaces && normalize(text) !== normalize(match.text)) res.spacing = normalize(match.text);
     return res;
   }
+  const used = picked.filter((t) => t.seg.t !== SPACE).map((t) => t.seg.t);
+  const sound = task.syllables ? writtenAsSpoken(task, used) : undefined;
+  if (sound) return sound;
   const trapTile = picked.find((t) => t.trap);
   if (trapTile) return { correct: false, trap: trapTile.trap, ...(trapTile.note ? { note: trapTile.note } : {}) };
-  const used = picked.filter((t) => t.seg.t !== SPACE).map((t) => t.seg.t);
   // a correct beginning of an accepted answer: not a mistake of any kind, just unfinished
   if (task.accepted.some((a) => used.length < a.tiles.length && used.every((t, i) => a.tiles[i] === t))) return { correct: false, incomplete: true };
   const sameTiles = task.accepted.some((a) => allows(a.tiles, used) && allows(used, a.tiles));

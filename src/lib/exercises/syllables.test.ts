@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { menuTopics } from '../../data/exercises/topic-menu.ts';
 import { seeded } from '../utils.ts';
 import { ALL_COURSE_WORDS, makeContext, withRefs } from './context.ts';
-import { nuanceNote } from './nuance.ts';
+import { itemNuanceNote } from './nuance.ts';
 import { acceptedTexts, normalize, parseSegs, render } from './segments.ts';
 import { drawQuestions, stepSource, topicPool } from './session.ts';
 import {
@@ -16,8 +16,10 @@ import {
   SPACE,
   startState,
   syllableLevels,
+  soundWords,
   syllablesOf,
 } from './syllables.ts';
+import { ruleSection } from '../../data/pronunciation-rules.ts';
 import { SYLLABLE_LEVELS, type Seg, type SentenceItem, type SyllableTask, type Tile } from './types.ts';
 
 const opts = (seed: string) => ({ words: ALL_COURSE_WORDS, rnd: seeded(seed) });
@@ -121,7 +123,7 @@ describe('tasks from the item pool', () => {
           task.target.forEach((seg, i) => {
             if (!!seg.join !== !!d.seg.join) return;
             const segs: Seg[] = [...prefix, ...task.target.map((x, k) => (k === i ? { ...x, t: d.seg.t } : x))];
-            const ok = acceptedTexts(item.sentence).includes(normalize(render(segs))) || !!nuanceNote(item.sentence, segs);
+            const ok = acceptedTexts(item.sentence).includes(normalize(render(segs))) || !!itemNuanceNote(item, segs);
             expect(ok, `${item.id} ${level}: ${render(segs)}`).toBe(false);
           });
       }
@@ -193,6 +195,39 @@ describe('checking', () => {
     const q = resolveSyllables({ type: 'syllables', item: sentence('t:u', '우산 +이 있어요', 'Mám dáždnik.') }, 3, opts('r'));
     expect(q.type === 'syllables' && q.task?.level).toBe(3);
     expect(syllableLevels(short)).toEqual([]);
+  });
+});
+
+describe('written as it sounds', () => {
+  const item = sentence('t:umbrella-sound', '우산 +이 있어요', 'Je tu dáždnik.');
+  const tilesOf = (text: string) => syllablesOf(text).map((t, i) => ({ key: `x${i}`, seg: { t } }));
+
+  it('knows which words sound different from their spelling', () => {
+    const [umbrella, have] = soundWords('우산이 있어요');
+    expect(umbrella).toMatchObject({ from: 0, written: ['우', '산', '이'], spoken: ['우', '사', '니'], text: '우산이', latin: 'u-sa-ni' });
+    expect(umbrella.rules).toContain('liaison');
+    expect(have).toMatchObject({ from: 3, text: '있어요', spoken: ['이', '써', '요'] });
+    expect(soundWords('사과 주세요')).toEqual([]);
+  });
+
+  it('우사니 for 우산이 is the trap "napísané tak, ako to počuť" with the liaison rule', () => {
+    const task = makeSyllableTask(item, 5, opts('sound'))!;
+    expect(task.tiles.some((t) => t.trap === 'syllable-sound')).toBe(true);
+    const r = checkSyllables(task, tilesOf('우사니 있어요'));
+    expect(r).toEqual({ correct: false, trap: 'syllable-sound', sound: [{ written: '우산이', spoken: 'u-sa-ni' }], rules: ['liaison'] });
+    expect(ruleSection('liaison')).toBeDefined();
+    // both words as they sound
+    expect(checkSyllables(task, tilesOf('우사니 이써요')).sound?.map((s) => s.written)).toEqual(['우산이', '있어요']);
+    // a different mistake is not "as it sounds"
+    expect(checkSyllables(task, tilesOf('우산이 있아요')).trap).not.toBe('syllable-sound');
+  });
+
+  it('step 1 offers a spoken syllable too (독일 → 도길)', () => {
+    const word = sentence('t:de', '독일 +에서 왔어요', 'Som z Nemecka.');
+    const task = makeSyllableTask(word, 1, opts('w'))!;
+    expect(task.target[0].t).toBe('독일');
+    expect(task.tiles.map((t) => t.seg.t)).toContain('길');
+    expect(checkSyllables(task, tilesOf('도길'))).toMatchObject({ correct: false, trap: 'syllable-sound', sound: [{ written: '독일' }], rules: ['liaison'] });
   });
 });
 

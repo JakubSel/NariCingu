@@ -45,6 +45,17 @@ export const sk = {
       )[n] ?? '',
   },
 
+  hangulBatchim: {
+    title: 'Koncová spoluhláska (받침)',
+    intro:
+      'Slabika má začiatočnú spoluhlásku a samohlásku – a niekedy ešte koncovú spoluhlásku. Tá sa volá 받침 a píše sa dole, pod ostatné písmená.',
+    pairs: 'Bez 받침 a s 받침:',
+    particles: 'Od 받침 závisí aj tvar častíc a koncoviek: 산이, ale 사가; 책은, ale 차는; 학생이에요, ale 의사예요.',
+    sound:
+      'Vo výslovnosti sa 받침 často presunie do ďalšej slabiky, ak tá začína nemým ㅇ: 우산이 znie [u-sa-ni]. V písme však 받침 ostáva vo svojej slabike – píše sa 우산이, nie 우사니.',
+    rules: 'Pravidlá výslovnosti:',
+  },
+
   common: {
     play: 'Prehrať',
     colloquial: 'hovorovo',
@@ -285,6 +296,11 @@ export const sk = {
       trap: 'Pasca',
       pronunciation: 'Výslovnosť',
       topic: 'Gramatika:',
+      hangul: 'Hangul:',
+      rule: 'Výslovnosť:',
+      vowels: 'samohlásky',
+      /** Trap "napísané tak, ako to počuť": one word. */
+      sound: (written: string, spoken: string) => `Píše sa ${written}, vyslovuje sa [${spoken}].`,
     },
     summary: {
       title: 'Hotovo',

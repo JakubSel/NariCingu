@@ -61,6 +61,7 @@ export const TRAP_IDS = [
   'syllable-vowel',
   'syllable-wrong',
   'syllable-order',
+  'syllable-sound',
 ] as const;
 
 export type TrapId = (typeof TRAP_IDS)[number];
@@ -140,5 +141,6 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
     T('syllable-vowel', 'podobná samohláska', '', 'Pozor na podobné samohlásky: ㅏ / ㅓ, ㅗ / ㅜ, ㅐ / ㅔ. Pozri sa, na ktorú stranu smeruje čiarka.'),
     T('syllable-wrong', 'slabika z iného slova', '', 'Táto slabika do slova nepatrí – je z iného slovíčka.'),
     T('syllable-order', 'poradie slabík', '', 'Slabiky sú správne, ale v inom poradí. Čítaj slovo zľava doprava slabiku po slabike.'),
+    T('syllable-sound', 'napísané tak, ako to počuť', '', 'Takto to znie, ale píše sa to inak: pri výslovnosti sa zvuky menia (napr. koncová spoluhláska sa presunie do ďalšej slabiky), v písme ostávajú na svojom mieste.'),
   ].map((t) => [t.id, t]),
 ) as Record<TrapId, Trap>;

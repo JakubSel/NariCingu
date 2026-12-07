@@ -239,7 +239,14 @@ export default function QuestionView(props: Props) {
       body = <VerbBuildQuestion q={q} result={result} onAnswer={onAnswer} />;
       break;
     case 'syllables':
-      body = q.task ? <SyllableQuestion task={q.task} sk={q.item.sk} scope={scope} result={result} onAnswer={onAnswer} /> : null;
+      // from step 2 on the particle matters: show the situation / question that decides it
+      body = q.task ? (
+        <>
+          {q.task.level >= 2 && q.item.situation && <p className="mb-3 text-base font-medium">{q.item.situation}</p>}
+          {q.task.level >= 2 && <Context q={q} scope={scope} />}
+          <SyllableQuestion task={q.task} sk={q.item.sk} scope={scope} result={result} onAnswer={onAnswer} />
+        </>
+      ) : null;
       break;
     case 'transform':
       body = (
