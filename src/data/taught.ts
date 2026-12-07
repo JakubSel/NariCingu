@@ -37,6 +37,7 @@ export const TAUGHT_WORDS: TaughtWord[] = [
   { korean: '그게', topicId: 'demonstratives' },
   { korean: '저게', topicId: 'demonstratives' },
   { korean: '이건', topicId: 'demonstratives' },
+  { korean: '그건', topicId: 'demonstratives' },
   { korean: '저건', topicId: 'demonstratives' },
   { korean: '제가', topicId: 'particle-contractions' },
   // verbs and endings taught as patterns

@@ -45,6 +45,12 @@ const OBJECT_PHRASES = (vocabulary.entries as { korean: string; head?: string }[
   return m ? [{ noun: m[1], head: m[3] }] : [];
 });
 
+/** Other words of course verb phrases (잘 지내다 → 잘): known before a form of the verb. */
+const PHRASE_WORDS = (vocabulary.entries as { korean: string }[]).flatMap((e) => {
+  const m = /^(\S+) (\S+다)$/.exec(e.korean);
+  return m && !/(을|를)$/.test(m[1]) ? [{ word: m[1], head: m[2] }] : [];
+});
+
 export type TokenKind = 'course' | 'taught' | 'ending' | 'phrase' | 'name' | 'personal' | 'new' | 'unknown';
 
 export interface Token {
@@ -86,6 +92,7 @@ export function classifySegs(segs: readonly Seg[], extraNames: readonly string[]
       (p) => p.noun === t && /^(을|를)$/.test(segs[at + 1]?.t ?? '') && segs.slice(at + 2, at + 5).some((s) => isFormOf(s.t, p.head)),
     );
     if (phrase) return push('course');
+    if (PHRASE_WORDS.some((p) => p.word === t && segs.slice(at + 1, at + 3).some((s) => isFormOf(s.t.replace(/[,.!?…~]+$/u, ''), p.head)))) return push('course');
     if (lex) return push('new', lex);
     push('unknown');
   });

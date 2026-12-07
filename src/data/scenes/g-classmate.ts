@@ -1,0 +1,143 @@
+import type { SceneDef } from '../../lib/scenes/types.ts';
+import { nameAsk, niceAsk } from './kit.ts';
+import { PEOPLE_JOBS } from './pools.ts';
+
+export const CLASSMATE: SceneDef = {
+  id: 'classmate',
+  title: 'Nový spolužiak',
+  intro: 'V triede je nová tvár. Zoznámte sa.',
+  emoji: '🎒',
+  roles: ['classmate'],
+  register: 'polite',
+  vars: { far: PEOPLE_JOBS },
+  turns: [
+    { kind: 'line', who: 'classmate', ko: '안녕하세요! 저 +는 {@} +(이에요). 이름 +이 뭐 +예요?', sk: 'Ahoj! Ja som {@}. Ako sa voláš?', mood: 'happy' },
+    nameAsk('classmate'),
+    { kind: 'line', who: 'classmate', ko: '어디 +에서 왔어요?', sk: 'Odkiaľ si?' },
+    {
+      kind: 'ask',
+      id: 'from',
+      who: 'classmate',
+      task: 'Povedz, odkiaľ si.',
+      topics: ['introductions'],
+      answers: [{ ko: '{country} +에서 왔어요.', sk: 'Som z krajiny {country}.', variants: ['저 +는 {country} +에서 왔어요.'] }],
+      wrong: [
+        { ko: '{country} +에 왔어요.', trap: 'from-vs-live', note: '에서 = odkiaľ: {country}에서 왔어요.' },
+        { ko: '{country} +에 살아요.', trap: 'from-vs-live' },
+        { ko: '{country} +(이에요).', trap: 'nationality' },
+      ],
+    },
+    // joke: the country (only when the classmate really comes from another country)
+    {
+      kind: 'ask',
+      id: 'joke-ask',
+      who: 'classmate',
+      task: 'Zo žartu sa opýtaj, či je {@} tiež z krajiny {country}.',
+      topics: ['introductions'],
+      joke: 'country',
+      when: ['!samecountry'],
+      answers: [{ ko: '{@} 씨 +도 {country} 사람 +이에요?', sk: '{@}, si tiež z krajiny {country}?', variants: ['{country} 사람 +이에요?', '{@} 씨 +는 {country} 사람 +이에요?'] }],
+      wrong: [
+        { ko: '{@} 씨 +도 {country} +(이에요)?', trap: 'nationality' },
+        { ko: '{@} 씨 +도 {country} 사람 +예요?', trap: 'ending-copula' },
+      ],
+    },
+    { kind: 'line', who: 'classmate', ko: '네! … 하하, 농담이에요! 저 +는 {@.country} 사람 +이에요.', sk: 'Áno! … Haha, žartujem! Som z krajiny {@.country}.', mood: 'playful', reply: true, joke: 'country', when: ['!samecountry'] },
+    {
+      kind: 'ask',
+      id: 'joke-check',
+      who: 'classmate',
+      task: 'Čo je pravda?',
+      topics: ['introductions'],
+      joke: 'country',
+      when: ['!samecountry'],
+      answers: [{ ko: '{@} 씨 +는 {@.country} 사람 +이에요.', sk: '{@} je z krajiny {@.country}.', variants: ['{@.country} 사람 +이에요.'] }],
+      wrong: [
+        { ko: '{@} 씨 +는 {country} 사람 +이에요.', note: 'To bol len vtip – 농담이에요. {@} je z krajiny {@.country}.' },
+        { ko: '{@} 씨 +는 {@.country} +(이에요).', trap: 'nationality' },
+        { ko: '{@} 씨 +은 {@.country} 사람 +이에요.', trap: 'ending-topic' },
+      ],
+    },
+    { kind: 'line', who: 'classmate', ko: '직업 +이 뭐 +예요?', sk: 'Aké je tvoje povolanie?' },
+    {
+      kind: 'ask',
+      id: 'job',
+      who: 'classmate',
+      task: 'Povedz svoje povolanie.',
+      topics: ['copula-ieyo', 'introductions'],
+      answers: [{ ko: '{job} +(이에요).', sk: 'Som {job}.', variants: ['저 +는 {job} +(이에요).', '제 직업 +은 {job} +(이에요).'] }],
+      wrong: [
+        { ko: '{job} +(!이에요).', trap: 'ending-copula' },
+        { ko: '{job} +(이) 있어요.', trap: 'copula-vs-itda' },
+        { ko: '저 +가 {job} +(이에요).', trap: 'je-subject' },
+      ],
+    },
+    // TWICE role-play: her own job stays true
+    { kind: 'line', who: 'classmate', ko: '와! 저 +는 {@.job} +(이에요)!', sk: 'Wau! Ja som speváčka!', mood: 'happy', reply: true, when: ['twice'] },
+    { kind: 'line', who: 'classmate', ko: '그 사람 +은 누구 +예요?', sk: 'Kto je ten človek (pri tebe)?', prop: { kind: 'people', far: '{far}' } },
+    {
+      kind: 'ask',
+      id: 'who',
+      who: 'classmate',
+      task: 'Pozri sa na obrázok: kto stojí pri tebe?',
+      topics: ['copula-ieyo', 'question-words'],
+      answers: [{ ko: '선생님 +이에요.', sk: 'To je učiteľ / učiteľka.', variants: ['그 사람 +은 선생님 +이에요.'] }],
+      wrong: [
+        { ko: '선생님 +예요.', trap: 'ending-copula' },
+        { ko: '선생님 +이 있어요.', trap: 'copula-vs-itda' },
+        { ko: '저 사람 +은 선생님 +이에요.', trap: 'distance', note: 'Učiteľ stojí pri tebe – 그 사람 (pri tom, kto počúva).' },
+      ],
+    },
+    {
+      kind: 'ask',
+      id: 'ask-who',
+      who: 'classmate',
+      task: 'Opýtaj sa, kto je tamten človek (ďaleko).',
+      topics: ['question-words', 'demonstratives'],
+      answers: [{ ko: '저 사람 +은 누구 +예요?', sk: 'Kto je tamten človek?' }],
+      wrong: [
+        { ko: '저 사람 +은 뭐 +예요?', trap: 'qw-who-what' },
+        { ko: '그 사람 +은 누구 +예요?', trap: 'distance' },
+        { ko: '저 사람 +는 누구 +예요?', trap: 'ending-topic' },
+      ],
+    },
+    { kind: 'line', who: 'classmate', ko: '음… 저 사람 +은 의사 +예요?', sk: 'Hm… Je tamten človek lekár?', mood: 'thinking', reply: true, prop: { kind: 'people', far: '{far}' } },
+    {
+      kind: 'ask',
+      id: 'doctor',
+      who: 'classmate',
+      task: 'Pozri sa na obrázok a odpovedz.',
+      topics: ['negation-anida', 'copula-ieyo'],
+      when: ['var:far:의사'],
+      answers: [{ ko: '네, 의사 +예요.', sk: 'Áno, je to lekár / lekárka.', variants: ['네, 저 사람 +은 의사 +예요.'] }],
+      wrong: [
+        { ko: '아니요, 의사 +예요.', trap: 'yes-no-polarity' },
+        { ko: '네, 의사 +가 아니에요.', trap: 'yes-no-polarity' },
+        { ko: '네, 의사 +이에요.', trap: 'ending-copula' },
+      ],
+    },
+    {
+      kind: 'ask',
+      id: 'doctor',
+      who: 'classmate',
+      task: 'Pozri sa na obrázok a odpovedz.',
+      topics: ['negation-anida', 'copula-ieyo'],
+      when: ['!var:far:의사'],
+      answers: [
+        {
+          ko: '아니요, {far} +(이에요).',
+          sk: 'Nie, je to {far}.',
+          variants: ['아니요, 의사 +가 아니에요. {far} +(이에요).', '아니요, 의사 +가 아니에요.', '아니요, 저 사람 +은 {far} +(이에요).'],
+        },
+      ],
+      wrong: [
+        { ko: '네, {far} +(이에요).', trap: 'yes-no-polarity' },
+        { ko: '아니요, 의사 +가 아니예요.', trap: 'negation-form' },
+        { ko: '아니요, {far} +(!이에요).', trap: 'ending-copula' },
+      ],
+    },
+    { kind: 'line', who: 'classmate', ko: '아,_그래요? 고마워요! 만나서_반가워요!', sk: 'Aha! Ďakujem! Teší ma!', mood: 'happy', reply: true },
+    niceAsk('classmate'),
+    { kind: 'line', who: 'classmate', ko: '하하! 안녕히_가세요!', sk: 'Haha! Dovidenia!', mood: 'happy', reply: true },
+  ],
+};

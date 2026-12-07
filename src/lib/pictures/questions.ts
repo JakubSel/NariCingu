@@ -121,11 +121,12 @@ const known = (layout: Layout) => (x: string) => !(layout.newWords ?? []).includ
 // ---------------------------------------------------------------------------
 // the question types
 
-type Maker = (layout: Layout, p: Placement, rnd: () => number) => PictureQuestion | null;
+/** `target` (scenes): the thing to ask about (where / has), the reference (what) or 'near' / 'far' (this). */
+type Maker = (layout: Layout, p: Placement, rnd: () => number, target?: string) => PictureQuestion | null;
 
 /** X이/가 어디에 있어요? → {ref} {pos}에 있어요. */
-const whereQ: Maker = (layout, p, rnd) => {
-  const candidates = [...p.items.map((i) => i.word), ...layout.objects.filter((o) => o.words).map((o) => p.objects[o.id])];
+const whereQ: Maker = (layout, p, rnd, target) => {
+  const candidates = target ? [target] : [...p.items.map((i) => i.word), ...layout.objects.filter((o) => o.words).map((o) => p.objects[o.id])];
   const thing = pick(candidates.filter((x) => x && locations(p, x).length > 0), rnd);
   if (!thing) return null;
   const locs = locations(p, thing);
@@ -167,8 +168,8 @@ function statement(thing: string, ref: string, pos: string): Seg[] {
 const statementSk = (thing: string, ref: string, pos: string) => `${capitalize(placeSk(ref, pos))} ${isAre(thing)} ${skName(thing)}.`;
 
 /** {ref} {pos}에 뭐가 있어요? → X이/가 있어요. */
-const whatQ: Maker = (layout, p, rnd) => {
-  const o = occupiedKnown(layout, p, rnd);
+const whatQ: Maker = (layout, p, rnd, target) => {
+  const o = target ? pick(occupied(p).filter((x) => x.ref === target && known(layout)(x.word)), rnd) : occupiedKnown(layout, p, rnd);
   if (!o) return null;
   const others = wordsInPicture(p).filter((x) => x !== o.word && x !== o.ref);
   const segs = [word(o.word), j(particle(o.word, 'subject')), w('있어요')];
@@ -198,10 +199,10 @@ const whatQ: Maker = (layout, p, rnd) => {
 };
 
 /** X이/가 있어요? → 네, 있어요. / 아니요, 없어요. */
-const hasQ: Maker = (layout, p, rnd) => {
+const hasQ: Maker = (layout, p, rnd, target) => {
   const reg: Register = layout.id === 'classroom' ? 'formal' : 'polite';
-  const present = rnd() < 0.5;
-  const pool = present ? wordsInPicture(p).filter((x) => known(layout)(x) && x !== layout.place) : absentWords(layout, p).filter(known(layout));
+  const present = target ? isInPicture(p, target) : rnd() < 0.5;
+  const pool = target ? [target] : present ? wordsInPicture(p).filter((x) => known(layout)(x) && x !== layout.place) : absentWords(layout, p).filter(known(layout));
   const thing = pick(pool, rnd);
   if (!thing) return null;
   const yes = present ? '네,' : '아니요,';
@@ -344,13 +345,13 @@ const describeQ: Maker = (layout, p, rnd) => {
 };
 
 /** Classroom: 이것은 / 저것은 무엇입니까? → X입니다. (near = 이것, far = 저것) */
-const thisQ: Maker = (layout, p, rnd) => {
+const thisQ: Maker = (layout, p, rnd, distance) => {
   if (layout.id !== 'classroom') return null;
   const ok = (x: string) => known(layout)(x) && lexByKorean(x);
   const near = pick(wordsInPicture(p).filter((x) => zoneOf(p, x) === 'near' && ok(x) && x !== '책상'), rnd);
   const far = pick(wordsInPicture(p).filter((x) => zoneOf(p, x) === 'far' && ok(x)), rnd);
   if (!near || !far) return null;
-  const isNear = rnd() < 0.5;
+  const isNear = distance ? distance === 'near' : rnd() < 0.5;
   const [target, other] = isNear ? [near, far] : [far, near];
   const dem = isNear ? '이것' : '저것';
   const it = item(
@@ -395,10 +396,10 @@ const MAKERS: Record<PictureType, Maker> = {
 };
 
 /** A question of the type about the placement (null when this placement cannot make it). */
-export function pictureQuestionFor(type: PictureType, p: Placement, rnd: () => number): PictureQuestion | null {
+export function pictureQuestionFor(type: PictureType, p: Placement, rnd: () => number, target?: string): PictureQuestion | null {
   const layout = layoutOf(p);
   if (!layout.types.includes(type)) return null;
-  return MAKERS[type](layout, p, rnd);
+  return MAKERS[type](layout, p, rnd, target);
 }
 
 /** A question of the type on a new random placement of the layout (a few tries). */

@@ -1,0 +1,132 @@
+import type { SceneDef } from '../../lib/scenes/types.ts';
+import { FRUITS } from './pools.ts';
+
+export const MARKET: SceneDef = {
+  id: 'market',
+  title: 'Na trhu',
+  intro: 'Na trhu kupuješ ovocie. Predavačka je veľmi zhovorčivá.',
+  emoji: '🍎',
+  roles: ['seller'],
+  register: 'polite',
+  vars: { f1: FRUITS, f2: FRUITS, f3: FRUITS },
+  turns: [
+    { kind: 'line', who: 'seller', ko: '어서_오세요! 뭐_드릴까요?', sk: 'Vitajte! Čo si dáte?', mood: 'happy' },
+    {
+      kind: 'ask',
+      id: 'want',
+      who: 'seller',
+      task: 'Povedz, že chceš {f1:a}.',
+      topics: ['juseyo'],
+      answers: [{ ko: '{f1} 주세요.', sk: '{f1:a}, prosím.', variants: ['{f1} 좀 주세요.'] }],
+      wrong: [
+        { ko: '{f1} +(이) 주세요.', trap: 'juseyo-particle' },
+        { ko: '주세요 {f1}.', trap: 'word-order' },
+        { ko: '{f1} 주세요 좀.', trap: 'jom-order' },
+      ],
+    },
+    { kind: 'line', who: 'seller', ko: '{f1} 하나?', sk: '{f1:one}?' },
+    {
+      kind: 'ask',
+      id: 'one',
+      who: 'seller',
+      task: 'Odpovedz predavačke.',
+      topics: ['juseyo', 'hago-wa-gwa'],
+      answers: [
+        { ko: '네.', sk: 'Áno.', intent: 'Áno, stačí jeden kus', variants: ['네, 하나 주세요.', '네, {f1} 하나 주세요.'] },
+        {
+          ko: '{f1} +하고 {f2} 주세요.',
+          sk: '{f1:a} a {f2:a}, prosím.',
+          intent: 'Chcem aj {f2:a}',
+          set: 'two',
+          variants: ['{f1} +(과) {f2} 주세요.', '아니요, {f1} +하고 {f2} 주세요.'],
+        },
+      ],
+      wrong: [
+        { ko: '아니요.', trap: 'yes-no-polarity', for: 0, note: 'Jeden kus ti stačí – súhlasíš: 네.' },
+        { ko: '{f1} +(!과) {f2} 주세요.', trap: 'ending-and', for: 1 },
+        { ko: '{f1} +하고 {f2} +(이) 주세요.', trap: 'juseyo-particle', for: 1 },
+      ],
+    },
+    { kind: 'line', who: 'seller', ko: '네, {f1} 하나! 좋아요.', sk: 'Dobre, {f1:one}! Super.', reply: true, when: ['!two'] },
+    { kind: 'line', who: 'seller', ko: '네, {f1} +하고 {f2}! 좋아요.', sk: 'Dobre, {f1} a {f2}! Super.', reply: true, when: ['two'] },
+    // joke: a hundred pieces
+    { kind: 'line', who: 'seller', ko: '{f1} 백_개?', sk: 'Sto kusov?', mood: 'playful', joke: 'hundred' },
+    {
+      kind: 'ask',
+      id: 'hundred',
+      who: 'seller',
+      task: 'To je priveľa! Povedz, že chceš len jeden kus.',
+      hint: '하나',
+      topics: ['juseyo'],
+      joke: 'hundred',
+      answers: [{ ko: '아니요! {f1} 하나 주세요.', sk: 'Nie! {f1:one}, prosím.', variants: ['아니요, {f1} 하나 주세요.', '아니요! 하나 주세요.'] }],
+      wrong: [
+        { ko: '네! {f1} 하나 주세요.', trap: 'yes-no-polarity' },
+        { ko: '아니요! {f1} 하나 +가 주세요.', trap: 'juseyo-particle' },
+        { ko: '아니요! {f1} 백_개 주세요.', note: '백 개 = sto kusov. To bol vtip – chceš jeden kus: 하나.' },
+      ],
+    },
+    { kind: 'line', who: 'seller', ko: '하하, 농담이에요!', sk: 'Haha, žartujem!', mood: 'playful', reply: true, joke: 'hundred' },
+    { kind: 'line', who: 'seller', ko: '이게 뭐 +예요?', sk: 'A čo je toto?', prop: { kind: 'thing', word: '{f3}' } },
+    {
+      kind: 'ask',
+      id: 'what',
+      who: 'seller',
+      task: 'Predavačka drží ovocie pri sebe. Povedz, čo to je.',
+      topics: ['copula-ieyo', 'demonstratives'],
+      answers: [
+        {
+          ko: '{f3} +(이에요).',
+          sk: 'To je {f3}.',
+          variants: ['그건 {f3} +(이에요).', '그거 +는 {f3} +(이에요).', '그것 +은 {f3} +(이에요).'],
+        },
+      ],
+      wrong: [
+        { ko: '{f3} +(!이에요).', trap: 'ending-copula' },
+        { ko: '{f3} +(이) 있어요.', trap: 'copula-vs-itda' },
+        { ko: '이건 {f3} +(이에요).', trap: 'distance', note: 'Ovocie je pri predavačke (pri tom, kto počúva) – preto 그건, nie 이건.' },
+      ],
+    },
+    { kind: 'line', who: 'seller', ko: '네, 맞아요! 돈 +이 있어요?', sk: 'Áno, presne tak! Máš peniaze?', mood: 'playful', reply: true },
+    {
+      kind: 'ask',
+      id: 'money',
+      who: 'seller',
+      task: 'Povedz, že peniaze máš.',
+      topics: ['itda-eopda'],
+      answers: [{ ko: '네, 돈 +이 있어요.', sk: 'Áno, mám peniaze.', variants: ['네, 있어요.'] }],
+      wrong: [
+        { ko: '네, 돈 +을 있어요.', trap: 'slovak-accusative-with-iss' },
+        { ko: '네, 돈 +이 없어요.', trap: 'yes-no-polarity' },
+        { ko: '네, 돈 +이에요.', trap: 'copula-vs-itda' },
+      ],
+    },
+    { kind: 'line', who: 'seller', ko: '좋아요! 어느 나라 사람 +이에요?', sk: 'Super! Odkiaľ si?', mood: 'happy', reply: true },
+    {
+      kind: 'ask',
+      id: 'country',
+      who: 'seller',
+      task: 'Povedz, z ktorej krajiny si.',
+      topics: ['introductions'],
+      answers: [{ ko: '{country} 사람 +이에요.', sk: 'Som z krajiny {country}.', variants: ['저 +는 {country} 사람 +이에요.'] }],
+      wrong: [
+        { ko: '{country} +(이에요).', trap: 'nationality' },
+        { ko: '{country} 사람 +예요.', trap: 'ending-copula' },
+      ],
+    },
+    { kind: 'line', who: 'seller', ko: '와! 여기_있어요. 감사합니다!', sk: 'Wau! Nech sa páči. Ďakujem!', mood: 'happy', reply: true },
+    {
+      kind: 'ask',
+      id: 'bye',
+      who: 'seller',
+      task: 'Poďakuj sa a rozlúč sa – odchádzaš ty.',
+      topics: ['introductions'],
+      answers: [{ ko: '감사합니다. 안녕히_계세요.', sk: 'Ďakujem. Dovidenia.', variants: ['고마워요. 안녕히_계세요.'] }],
+      wrong: [
+        { ko: '감사합니다. 안녕히_가세요.', trap: 'goodbye-stay-go' },
+        { ko: '감사합니다. 안녕하세요.', trap: 'goodbye-stay-go', note: '안녕하세요 je pozdrav na začiatku stretnutia.' },
+      ],
+    },
+    { kind: 'line', who: 'seller', ko: '안녕히_가세요!', sk: 'Dovidenia!', mood: 'happy', reply: true },
+  ],
+};

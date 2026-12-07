@@ -4,7 +4,7 @@ export const EXPRESSIONS = ['neutral', 'happy', 'confused', 'sad', 'thinking', '
 export type Expression = (typeof EXPRESSIONS)[number];
 
 /** Mood a character line can ask for (jokes, the shy moments of the K-drama scene). */
-export type LineMood = 'playful' | 'shy' | 'happy' | 'sad';
+export type LineMood = 'playful' | 'shy' | 'happy' | 'sad' | 'confused' | 'thinking';
 
 export type SceneEvent =
   /** The character says a line (asks); `mood` overrides the neutral face. */
