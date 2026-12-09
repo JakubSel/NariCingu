@@ -28,7 +28,7 @@ const topicName = (id: string) => (id ? (topicTitle(id) ?? grammarTopic(id)?.tit
 
 /** Step 1 of "Skladaj zo slabík" builds a single word: it belongs to no grammar topic ('' = "Slovíčka"). */
 const wordOnly = (q: Question) => q.type === 'syllables' && q.task?.level === 1;
-const topicOf = (q: Question) => (wordOnly(q) ? '' : q.item.topicId);
+const topicOf = (q: Question, r?: AnswerResult) => (wordOnly(q) ? '' : (r && !r.correct && r.topicId) || q.item.topicId);
 
 function StepIndicator({ step }: { step: StepState }) {
   return (
@@ -79,7 +79,7 @@ export default function Session({ source, words, onAgain, onExit }: { source: Se
       next[index] = r;
       return next;
     });
-    recordExerciseAnswer(q.item.id, r.correct, r.trap, topicOf(q) || undefined);
+    recordExerciseAnswer(q.item.id, r.correct, r.trap, topicOf(q, r) || undefined);
     recordAnswer({ area: 'exercises', correct: r.correct });
     if (q.type === 'syllables') {
       const next = advance(step, r.correct);
@@ -107,7 +107,7 @@ export default function Session({ source, words, onAgain, onExit }: { source: Se
     const correct = answered.filter((r) => r.correct).length;
     const mistakes = questions.map((x, i) => ({ q: x, r: results[i] })).filter((m) => m.r && !m.r.correct);
     const byTopic = new Map<string, typeof mistakes>();
-    for (const m of mistakes) byTopic.set(topicOf(m.q), [...(byTopic.get(topicOf(m.q)) ?? []), m]);
+    for (const m of mistakes) byTopic.set(topicOf(m.q, m.r), [...(byTopic.get(topicOf(m.q, m.r)) ?? []), m]);
     return (
       <div ref={top} className="scroll-mt-20">
         <div className="card mb-4 p-5 text-center">

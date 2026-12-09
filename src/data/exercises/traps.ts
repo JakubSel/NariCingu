@@ -65,6 +65,8 @@ export const TRAP_IDS = [
   'goodbye-stay-go',
   'position-word',
   'juseyo-particle',
+  'meaning-exists',
+  'meaning-negation',
 ] as const;
 
 export type TrapId = (typeof TRAP_IDS)[number];
@@ -140,6 +142,8 @@ export const TRAPS: Record<TrapId, Trap> = Object.fromEntries(
     T('position-order', 'poradie pri 위, 앞, 옆…', 'position-nouns', 'Najprv vec, potom pozičné slovo, potom 에: 책상 위에 = na stole. Slovenské poradie (predložka pred menom) tu neplatí.'),
     T('goodbye-stay-go', '안녕히 가세요 × 안녕히 계세요', 'introductions', 'Rozhoduje, kto odchádza: tomu, kto odchádza, povieš 안녕히 가세요 („choďte v pokoji“). Tomu, kto zostáva, povieš 안녕히 계세요 („zostaňte v pokoji“). Keď odchádzaš ty, hovoríš 안녕히 계세요.'),
     T('position-word', 'iné pozičné slovo', 'position-nouns', 'Pozri sa na obrázok: 위 = na, nad · 밑 / 아래 = pod · 옆 = vedľa · 앞 = pred · 뒤 = za.'),
+    T('meaning-exists', '있어요 = je / má, 없어요 = nie je / nemá', 'itda-eopda', '있어요 znamená, že niečo niekde je alebo to niekto má. 없어요 je opak: nie je, nemá.'),
+    T('meaning-negation', '안 = ne-', 'negation-an', 'Zápor robí 안 pred slovesom: 먹어요 = jem, 안 먹어요 = nejem. Bez 안 je veta kladná.'),
     T('juseyo-particle', '주세요 bez častice', 'juseyo', 'Pri 주세요 stojí vec samotná, bez častice: 물 주세요, 커피 좀 주세요. ✗ 물이 주세요 – 이 / 가 sem nepatrí.'),
     T('word-order', 'slovosled', 'copula-ieyo', 'Sloveso stojí vždy na konci vety a každá častica hneď za slovom, ku ktorému patrí.'),
     // spelling traps of "Skladaj zo slabík" – no grammar topic

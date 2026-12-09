@@ -187,7 +187,7 @@ describe('items and questions', () => {
       for (const type of supportedTypes(item)) {
         const q = makeQuestion(item, type, rnd);
         expect(q, `${item.id} ${type}`).not.toBeNull();
-        if (!q || !('options' in q) || !q.options || q.type === 'v-rule' || q.item.kind === 'verb') continue;
+        if (!q || !('options' in q) || !q.options || q.type === 'v-rule' || q.type === 'meaning' || q.item.kind === 'verb') continue;
         expect(q.options.filter((o) => o.correct).length, `${item.id} ${type}`).toBe(1);
         const s = q.type === 'answer' ? q.item.answer : q.type === 'transform' ? q.item.target : q.item.sentence;
         const accepted = new Set(acceptedTexts(s));

@@ -4,7 +4,7 @@ import { shuffle } from '../utils.ts';
 import { itemNuanceNote } from './nuance.ts';
 import { acceptedTexts, applyAlt, isAccepted, isSingleSegment, normalize, render, w } from './segments.ts';
 import { verbAnswer, verbItemTraps } from './verbs.ts';
-import type { Alternative, AnswerResult, BuildQuestion, Choice, ContrastItem, ErrorQuestion, ExerciseType, Item, JudgeQuestion, Question, Seg, Sentence, SentenceItem, Slot, Tile, TrapId, VerbItem } from './types.ts';
+import type { Alternative, AnswerResult, BuildQuestion, Choice, ContrastItem, ErrorQuestion, ExerciseType, Item, JudgeQuestion, Meaning, MeaningChoice, Question, Seg, Sentence, SentenceItem, Slot, Tile, TrapId, VerbItem } from './types.ts';
 
 interface WrongVariant {
   segs: Seg[];
@@ -48,6 +48,7 @@ export function supportedTypes(item: Item): ExerciseType[] {
   if (gapSlots(s).length) types.push('fill');
   if (singleSegmentWrongs(s).length) types.push('error');
   if (s.segs.filter((x) => x.t).length >= 2) types.push('build');
+  if ((item.meanings?.length ?? 0) >= 2) types.push('meaning');
   if (item.scene && item.sceneSlot !== undefined && s.slots.some((sl) => sl.at === item.sceneSlot)) types.push('distance');
   return types;
 }
@@ -141,6 +142,10 @@ export function makeQuestion(item: Item, type: ExerciseType, rnd: () => number =
       const options = sentenceChoices(s, rnd);
       return options.length > 1 ? { type, item, options } : null;
     }
+    case 'meaning': {
+      const options = meaningChoices(item, rnd);
+      return options.length > 2 ? { type, item, options } : null;
+    }
     case 'error': {
       const wrongs = singleSegmentWrongs(s);
       if (!wrongs.length) return null;
@@ -202,3 +207,16 @@ export function itemTraps(item: Item | ContrastItem | VerbItem): TrapId[] {
 }
 
 export type { SentenceItem };
+
+/** „Čo znamená veta?“: the right translation and up to three wrong ones, different kinds of difference first. */
+export function meaningChoices(item: SentenceItem, rnd: () => number, max = 4): MeaningChoice[] {
+  const wrongs = shuffle((item.meanings ?? []).filter((m, i, all) => m.sk !== item.sk && all.findIndex((x) => x.sk === m.sk) === i), rnd);
+  const byKind = new Map<string, Meaning>();
+  for (const m of wrongs) if (!byKind.has(m.trap ?? m.topicId)) byKind.set(m.trap ?? m.topicId, m);
+  const chosen = [...byKind.values(), ...wrongs.filter((m) => byKind.get(m.trap ?? m.topicId) !== m)].slice(0, max - 1);
+  return shuffle([{ sk: item.sk, correct: true }, ...chosen.map((m): MeaningChoice => ({ sk: m.sk, correct: false, topicId: m.topicId, ...(m.trap ? { trap: m.trap } : {}), ...(m.note ? { note: m.note } : {}) }))], rnd);
+}
+
+export function checkMeaning(c: MeaningChoice): AnswerResult {
+  return c.correct ? { correct: true } : { correct: false, ...(c.trap ? { trap: c.trap } : {}), ...(c.topicId ? { topicId: c.topicId } : {}), ...(c.note ? { note: c.note } : {}) };
+}

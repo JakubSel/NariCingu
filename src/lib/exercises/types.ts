@@ -16,7 +16,7 @@ export type { PictureQuestion, PictureType };
 
 export type { TrapId };
 
-export const EXERCISE_TYPES = ['judge', 'fill', 'translate', 'distance', 'build', 'error', 'answer', 'transform', 'syllables'] as const;
+export const EXERCISE_TYPES = ['judge', 'fill', 'translate', 'meaning', 'distance', 'build', 'error', 'answer', 'transform', 'syllables'] as const;
 export type ExerciseType = (typeof EXERCISE_TYPES)[number];
 
 /** Particle exercises ("Častice") – same item model, separate type list. */
@@ -145,6 +145,29 @@ export interface SentenceItem extends ItemBase {
   /** "Podľa situácie": Slovak context that makes exactly one form at segment `gap` fit. */
   situation?: string;
   gap?: number;
+  /** „Čo znamená veta?“: what the sentence does not mean – Slovak translations that differ in one point. */
+  meanings?: Meaning[];
+}
+
+/**
+ * A wrong translation of „Čo znamená veta?“. A grammar difference (있어요 / 없어요, 에 / 에서, 이 / 저, 안) carries
+ * its trap; a different word or person counts under „Porozumenie“ (topicId COMPREHENSION).
+ */
+export interface Meaning {
+  sk: string;
+  trap?: TrapId;
+  /** Topic the mistake counts under: the trap's topic, or COMPREHENSION for vocabulary. */
+  topicId: string;
+  note?: string;
+}
+
+/** An option of „Čo znamená veta?“. */
+export interface MeaningChoice {
+  sk: string;
+  correct: boolean;
+  trap?: TrapId;
+  topicId?: string;
+  note?: string;
 }
 
 /** "Čo sa zmení?" – two sentences that differ only in the particle, each with its meaning. */
@@ -271,6 +294,7 @@ export type Question =
   | { type: 'p-contrast'; item: ContrastItem; /** Order of the sentences and of the meanings (indexes into `pair`). */ shown: number[]; meanings: number[] }
   | { type: 'fill' | 'distance' | 'p-fill' | 'p-situation' | 'v-fill'; item: SentenceItem; gapAt: number; options: Choice[] }
   | { type: 'translate'; item: SentenceItem; options: Choice[] }
+  | { type: 'meaning'; item: SentenceItem; options: MeaningChoice[] }
   | { type: 'answer'; item: AnswerItem; options: Choice[] }
   | { type: 'transform'; item: TransformItem; options: Choice[] }
   | ErrorQuestion
@@ -299,6 +323,8 @@ export interface AnswerResult {
   spacing?: string;
   /** Tile tasks: a correct beginning of the answer, the rest is missing (no trap). */
   incomplete?: boolean;
+  /** The topic the mistake counts under when it is not the item's (meaning: the topic of the difference). */
+  topicId?: string;
   /** Trap syllable-sound: the words written as they sound, and the rules behind it. */
   sound?: { written: string; spoken: string }[];
   rules?: RuleId[];

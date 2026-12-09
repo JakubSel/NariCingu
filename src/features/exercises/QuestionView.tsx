@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { checkBuild, checkChoice, checkError, checkJudge } from '../../lib/exercises/questions';
+import { checkBuild, checkChoice, checkError, checkJudge, checkMeaning } from '../../lib/exercises/questions';
 import type { AnswerResult, BuildQuestion, Choice, ErrorQuestion, Question } from '../../lib/exercises/types';
+import { render } from '../../lib/exercises/segments';
+import { pronounce } from '../../lib/pronunciation';
+import PlayButton from '../../components/PlayButton';
+import { PronunciationText } from '../../components/Pronunciation';
 import { cn } from '../../lib/utils';
 import type { WordScope } from '../../lib/exercises/context';
 import { sk } from '../../strings/sk';
@@ -46,6 +50,34 @@ const Gap = ({ text }: { text?: string }) => (
     {text ?? e.gap}
   </span>
 );
+
+/** „Čo znamená veta?“: the Korean sentence with audio and a pronunciation toggle. */
+function SentencePrompt({ q, scope }: { q: Extract<Question, { type: 'meaning' }>; scope: WordScope }) {
+  const [showPron, setShowPron] = useState(false);
+  const s = q.item.sentence;
+  const text = render(s.segs, s.end);
+  const p = showPron ? pronounce(text) : null;
+  return (
+    <div>
+      <KoreanText segs={s.segs} end={s.end} scope={scope} className="block text-2xl font-semibold" />
+      {p && <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />}
+      <div className="-ml-1 mt-1 flex flex-wrap items-center gap-1">
+        <PlayButton text={text} size="sm" variant="ghost" title={sk.exercises.scenes.play} />
+        <button
+          type="button"
+          aria-pressed={showPron}
+          onClick={() => setShowPron(!showPron)}
+          className={cn(
+            'min-h-[44px] min-w-[44px] rounded-lg px-2 text-xs font-semibold transition',
+            showPron ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800',
+          )}
+        >
+          {sk.exercises.scenes.pronunciation}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function Build({ q, result, onAnswer }: Props & { q: BuildQuestion }) {
   return <TileBuilder tiles={q.tiles} answered={result} onCheck={(picked) => onAnswer(checkBuild(q, picked))} />;
@@ -141,6 +173,15 @@ export default function QuestionView(props: Props) {
           <Context q={q} scope={scope} />
           <p className="text-xl font-semibold">{q.item.sk}</p>
           <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(checkChoice(c))} label={sentenceLabel} />
+        </>
+      );
+      break;
+    case 'meaning':
+      body = (
+        <>
+          <Context q={q} scope={scope} />
+          <SentencePrompt q={q} scope={scope} />
+          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(checkMeaning(c))} label={(c) => <span className="text-base">{c.sk}</span>} />
         </>
       );
       break;

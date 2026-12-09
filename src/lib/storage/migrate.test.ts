@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PARTICLE_TYPES, VERB_TYPES } from '../exercises/types.ts';
+import { EXERCISE_TYPES, PARTICLE_TYPES, VERB_TYPES } from '../exercises/types.ts';
 import { PICTURE_TYPES } from '../pictures/types.ts';
 import { redirectPath } from '../routes.ts';
 import { convertLessonSetup, isLessonSetup } from '../exercises/setup-migration.ts';
@@ -17,7 +17,9 @@ import {
   SETUP_V4_DEFAULTS,
   SETUP_V5_DEFAULTS,
   SETUP_V7_DEFAULTS,
+  SETUP_V8_ADDED,
   SNAPSHOT_V7_KEY,
+  SNAPSHOT_V8_KEY,
   SETTINGS_V5_DEFAULTS,
   SNAPSHOT_V5_KEY,
   SNAPSHOT_V6_KEY,
@@ -228,7 +230,7 @@ describe('migrateStorage from schema 3 to 4 (particles)', () => {
     const s = v3();
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
     expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
-    expect(s.json(EXERCISES_KEY)).toEqual({ ...V3, setup: { ...V3.setup, ...SETUP_V4_DEFAULTS, ...SETUP_V5_DEFAULTS, ...SETUP_V7_DEFAULTS } });
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V3, setup: { ...V3.setup, ...SETUP_V4_DEFAULTS, ...SETUP_V5_DEFAULTS, ...SETUP_V7_DEFAULTS, types: ['judge', 'meaning'] } });
     expect(s.json(PROGRESS_KEY)).toEqual(OLD_PROGRESS);
     expect(JSON.parse(s.json(SNAPSHOT_V4_KEY).data[EXERCISES_KEY])).toEqual(V3);
     expect(SETUP_V4_DEFAULTS.particleTypes).toEqual(PARTICLE_TYPES);
@@ -268,7 +270,7 @@ describe('migrateStorage from schema 4 to 5 (verbs)', () => {
     const s = v4();
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
     expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
-    expect(s.json(EXERCISES_KEY)).toEqual({ ...V4, setup: { ...V4.setup, ...SETUP_V5_DEFAULTS, ...SETUP_V7_DEFAULTS } });
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V4, setup: { ...V4.setup, ...SETUP_V5_DEFAULTS, ...SETUP_V7_DEFAULTS, types: ['fill', 'meaning'] } });
     expect(s.json(EXERCISES_KEY).setup.verbs).toBe(false);
     expect(s.json(SETTINGS_KEY)).toEqual({ ...SETTINGS, formalVerbs: false });
     expect(s.json(PROGRESS_KEY)).toEqual(OLD_PROGRESS);
@@ -309,8 +311,8 @@ describe('migrateStorage from schema 6 to 7 (pictures, scenes)', () => {
   it('adds the picture types (all on), keeps the setup and statistics, takes a snapshot', () => {
     const s = v6();
     expect(migrateStorage(s, VOCAB)).toBe('migrated');
-    expect(s.getItem(SCHEMA_KEY)).toBe('7');
-    expect(s.json(EXERCISES_KEY)).toEqual({ ...V6, setup: { ...V6.setup, ...SETUP_V7_DEFAULTS } });
+    expect(s.getItem(SCHEMA_KEY)).toBe(String(CURRENT_SCHEMA));
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V6, setup: { ...V6.setup, ...SETUP_V7_DEFAULTS, types: ['judge', 'meaning'] } });
     expect(SETUP_V7_DEFAULTS.pictureTypes).toEqual(PICTURE_TYPES);
     expect(JSON.parse(s.json(SNAPSHOT_V7_KEY).data[EXERCISES_KEY])).toEqual(V6);
     expect(s.json(PROGRESS_KEY)).toEqual(OLD_PROGRESS);
@@ -320,11 +322,37 @@ describe('migrateStorage from schema 6 to 7 (pictures, scenes)', () => {
     const chosen = { ...V6, setup: { ...V6.setup, pictureTypes: ['pic-tap'] } };
     const s = v6(JSON.stringify(chosen));
     migrateStorage(s, VOCAB);
-    expect(s.json(EXERCISES_KEY)).toEqual(chosen);
+    // schema 8 adds only the types that are new since
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...chosen, setup: { ...chosen.setup, types: ['judge', 'meaning'], pictureTypes: ['pic-tap', 'pic-say'] } });
     const bad = v6('{bad');
     expect(migrateStorage(bad, VOCAB)).toBe('migrated');
     expect(bad.json(LEGACY_KEY).raw).toEqual({ [EXERCISES_KEY]: '{bad' });
     expect(bad.getItem(EXERCISES_KEY)).toBe('{bad');
+  });
+});
+
+describe('migrateStorage from schema 7 to 8 (new question types)', () => {
+  const V7 = { v: 1, setup: { topics: ['juseyo'], types: ['judge', 'fill'], pictureTypes: ['pic-tap'], length: 15 }, traps: { 'ending-and': { n: 2, at: 5 } }, items: {}, sessions: 1 };
+  const v7 = (ex = JSON.stringify(V7)) => new MemoryStorage({ [SCHEMA_KEY]: '7', [EXERCISES_KEY]: ex });
+
+  it('switches on Čo znamená veta? and Čo povie učiteľka? next to the saved choice, with a snapshot', () => {
+    const s = v7();
+    expect(migrateStorage(s, VOCAB)).toBe('migrated');
+    expect(s.getItem(SCHEMA_KEY)).toBe('8');
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V7, setup: { ...V7.setup, types: ['judge', 'fill', 'meaning'], pictureTypes: ['pic-tap', 'pic-say'] } });
+    expect(JSON.parse(s.json(SNAPSHOT_V8_KEY).data[EXERCISES_KEY])).toEqual(V7);
+    expect(SETUP_V8_ADDED.types.every((t) => (EXERCISE_TYPES as readonly string[]).includes(t))).toBe(true);
+    expect(SETUP_V8_ADDED.pictureTypes.every((t) => (PICTURE_TYPES as readonly string[]).includes(t))).toBe(true);
+  });
+
+  it('adds nothing twice, leaves missing lists missing and keeps malformed data', () => {
+    const s = v7(JSON.stringify({ ...V7, setup: { topics: [], types: ['meaning'] } }));
+    migrateStorage(s, VOCAB);
+    expect(s.json(EXERCISES_KEY).setup).toEqual({ topics: [], types: ['meaning'] });
+    expect(migrateStorage(s, VOCAB)).toBe('current');
+    const bad = v7('{bad');
+    expect(migrateStorage(bad, VOCAB)).toBe('migrated');
+    expect(bad.json(LEGACY_KEY).raw).toEqual({ [EXERCISES_KEY]: '{bad' });
   });
 });
 
@@ -346,11 +374,12 @@ describe('migrateStorage from schema 5 to 6 (setup by topics and words)', () => 
     const ex = s.json(EXERCISES_KEY);
     expect(ex.setup.topics.sort()).toEqual(['demonstratives', 'hago-wa-gwa', 'itda-eopda', 'juseyo', 'location-eodi-e', 'question-words']);
     expect(ex.setup.words).toEqual({ lessons: [5, 6], categories: ['places', 'things', 'food', 'people', 'countries', 'verbs', 'other'], known: 'all' });
-    expect(ex.setup).toMatchObject({ types: ['judge', 'build', 'syllables'], particleTypes: ['p-fill'], verbTypes: ['v-form'], length: 15, startLevel: 1 });
+    expect(ex.setup).toMatchObject({ types: ['judge', 'build', 'syllables', 'meaning'], particleTypes: ['p-fill'], verbTypes: ['v-form'], length: 15, startLevel: 1 });
     expect(ex.setup.lessons).toBeUndefined();
     expect({ traps: ex.traps, items: ex.items, sessions: ex.sessions }).toEqual({ traps: V5.traps, items: V5.items, sessions: 3 });
     expect(JSON.parse(s.json(SNAPSHOT_V6_KEY).data[EXERCISES_KEY])).toEqual(V5);
-    expect(sanitizeSetup(ex.setup)).toEqual(ex.setup);
+    // sanitizing only puts the types into menu order
+    expect(sanitizeSetup(ex.setup)).toEqual({ ...ex.setup, types: EXERCISE_TYPES.filter((t) => ex.setup.types.includes(t)) });
   });
 
   it('maps the word range and the drills', () => {
@@ -373,10 +402,11 @@ describe('migrateStorage from schema 5 to 6 (setup by topics and words)', () => 
       words: { lessons: [5] },
       types: ['fill', 'syllables'],
     });
-    const s = v5(JSON.stringify({ ...V5, setup: sanitizeSetup(V5.setup) }));
-    const before = s.getItem(EXERCISES_KEY);
+    const setup = sanitizeSetup(V5.setup);
+    const s = v5(JSON.stringify({ ...V5, setup }));
     migrateStorage(s, VOCAB, { convertSetup });
-    expect(s.getItem(EXERCISES_KEY)).toBe(before);
+    // not converted again; schema 8 only adds the new type
+    expect(s.json(EXERCISES_KEY)).toEqual({ ...V5, setup: { ...setup, types: [...setup.types, 'meaning'] } });
   });
 
   it('runs only once and keeps malformed data in legacy', () => {

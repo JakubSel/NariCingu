@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import type { Choice } from '../../lib/exercises/types';
 import { cn } from '../../lib/utils';
 
 export const optionClass = (state: 'idle' | 'correct' | 'wrong' | 'dim') =>
@@ -12,7 +11,7 @@ export const optionClass = (state: 'idle' | 'correct' | 'wrong' | 'dim') =>
   );
 
 /** Multiple-choice options; after answering the correct one is green and a wrong pick red. */
-export function Options({ options, answered, onChoose, label, grid }: { options: Choice[]; answered: boolean; onChoose: (c: Choice) => void; label: (c: Choice) => ReactNode; grid?: boolean }) {
+export function Options<C extends { correct: boolean }>({ options, answered, onChoose, label, grid }: { options: C[]; answered: boolean; onChoose: (c: C) => void; label: (c: C) => ReactNode; grid?: boolean }) {
   const [chosen, setChosen] = useState<number | null>(null);
   return (
     <div className={cn('mt-4 gap-2', grid ? 'grid grid-cols-2' : 'flex flex-col')}>

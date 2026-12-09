@@ -43,7 +43,7 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
   // "Čo sa zmení?" has two correct sentences
   const sentences = q.type === 'p-contrast' ? q.item.pair : [correctSentence(q)];
   const trap = !result.correct && result.trap ? TRAPS[result.trap] : undefined;
-  const topic = grammarTopic(trap && q.item.particle ? trap.topicId : q.item.topicId);
+  const topic = grammarTopic(!result.correct && result.topicId ? result.topicId : trap && q.item.particle ? trap.topicId : q.item.topicId);
   // step 1 builds a single word: the sentence's grammar does not apply to it
   const wordOnly = q.type === 'syllables' && q.task?.level === 1;
   const note = wordOnly ? undefined : classNote(trap?.noteId ?? q.item.noteId ?? '');
@@ -73,6 +73,7 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
                 <KoreanText segs={sentence.segs} end={sentence.end} scope={scope} className="block text-lg font-semibold" />
                 <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />
                 {'sk' in sentence && <div className="text-sm text-slate-600 dark:text-slate-400">{sentence.sk as string}</div>}
+                {q.type === 'meaning' && <div className="text-sm text-slate-600 dark:text-slate-400">{q.item.sk}</div>}
                 <DroppedNote segs={sentence.segs} end={sentence.end} className="mt-0.5" />
                 <Derivation text={text.replace(/[.?!]$/, '')} result={p} className="mt-1" />
                 <RuleChips rules={p.sequence.filter((r) => r !== 'voicing')} className="mt-1.5" />
@@ -118,7 +119,7 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
               {f.sound(s.written, s.spoken)}
             </p>
           ))}
-          {result.correct && result.note && <p className="ko mb-1.5 text-sm leading-relaxed">{result.note}</p>}
+          {(result.correct || !trap) && result.note && <p className="ko mb-1.5 text-sm leading-relaxed">{result.note}</p>}
           {!wordOnly && <p className="ko text-sm leading-relaxed text-slate-700 dark:text-slate-300">{q.item.why}</p>}
         </div>
       )}

@@ -33,9 +33,11 @@ import {
   type ParticleKind,
 } from '../grammar/forms.ts';
 import { hasBatchim } from '../pronunciation/jamo.ts';
+import { isTopicTaught } from '../level.ts';
+import { shuffle } from '../utils.ts';
 import { lexByKorean, lexByRef, Picker, type GenContext, type Lex, type WordCategory } from './context.ts';
 import { j, render, w } from './segments.ts';
-import type { Alternative, AnswerItem, End, Item, Register, Seg, Sentence, SentenceItem, Slot, TransformItem, TransformKind } from './types.ts';
+import { COMPREHENSION, type Alternative, type AnswerItem, type End, type Item, type Meaning, type Register, type Seg, type Sentence, type SentenceItem, type Slot, type TransformItem, type TransformKind } from './types.ts';
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -133,7 +135,31 @@ interface Meta {
   noteId?: string;
 }
 
-function sentenceItem(m: Meta, sk: string, sentence: Sentence, extra: Partial<Pick<SentenceItem, 'context' | 'scene' | 'sceneSlot'>> = {}): SentenceItem {
+// ---- „Čo znamená veta?“: wrong translations that differ from the right one in a single point
+
+/**
+ * The wrong translations whose difference is taught at the level (a different word or person always is), or none
+ * when fewer than two remain.
+ */
+function meaningsAt(ctx: GenContext, list: (Meaning | null | undefined | false)[]): { meanings?: Meaning[] } {
+  const ok = list.filter((m): m is Meaning => !!m && (m.topicId === COMPREHENSION || isTopicTaught(m.topicId, ctx.level)));
+  return ok.length >= 2 ? { meanings: ok } : {};
+}
+
+const grammarMeaning = (sk: string, trap: TrapId, topicId: string): Meaning => ({ sk, trap, topicId });
+/** A different word: counts under „Porozumenie“ and names the word that is really in the sentence. */
+const wordMeaning = (sk: string, l: Lex): Meaning => ({ sk, topicId: COMPREHENSION, note: `Vo vete je ${l.korean} = ${nom(l)}.` });
+const personMeaning = (sk: string, p: Person): Meaning => ({ sk, topicId: COMPREHENSION, note: `Vo vete je ${p.name}.` });
+
+/** "do lekárne" → "z lekárne" (the same genitive); undefined for "na poštu" and "domov". */
+function fromSk(place: string): string | undefined {
+  const to = DIRECTIVE_SK[place];
+  if (!to?.startsWith('do ')) return undefined;
+  const rest = to.slice(3);
+  return `${/^[szšžSZŠŽ]/.test(rest) ? 'zo' : 'z'} ${rest}`;
+}
+
+function sentenceItem(m: Meta, sk: string, sentence: Sentence, extra: Partial<Pick<SentenceItem, 'context' | 'scene' | 'sceneSlot' | 'meanings'>> = {}): SentenceItem {
   const s = dropUnknownSlots(sentence);
   return {
     kind: 'sentence',
@@ -518,7 +544,10 @@ const have: TemplateDef = {
     const has = pk.chance(0.55);
     const r = possession(pk, reg, has, { slots: true });
     if (!r) return null;
-    const sk = r.who ? `${r.who.sk} ${has ? 'má' : 'nemá'} ${acc(r.thing)}.` : `${has ? 'Mám' : 'Nemám'} ${acc(r.thing)}.`;
+    const say = (h: boolean, thing: Lex, who = r.who) => (who ? `${who.sk} ${h ? 'má' : 'nemá'} ${acc(thing)}.` : `${h ? 'Mám' : 'Nemám'} ${acc(thing)}.`);
+    const sk = say(has, r.thing);
+    const other = pk.word('thing');
+    const otherWho = r.who ? pk.person() : undefined;
     return sentenceItem(
       {
         topicId: 'itda-eopda',
@@ -528,6 +557,11 @@ const have: TemplateDef = {
       },
       sk,
       r.b.done('.'),
+      meaningsAt(ctx, [
+        grammarMeaning(say(!has, r.thing), 'meaning-exists', 'itda-eopda'),
+        other && wordMeaning(say(has, other), r.thing),
+        r.who && otherWho && personMeaning(say(has, r.thing, otherWho), r.who),
+      ]),
     );
   },
 };
@@ -559,11 +593,18 @@ const inContainer: TemplateDef = {
     b.withParticle(lexSeg(content), 'subject');
     const v = b.push(w(existence(has, reg)));
     if (!has) b.slot(v, [{ segs: [w('안'), w(existence(true, reg))], trap: 'an-itda' }]);
-    const verb = isVerb(content);
+    const say = (h: boolean, place: Lex, thing: Lex) => `${capitalize(LOCATIVE_SK[place.korean])} ${h ? isVerb(thing) : `nie ${isVerb(thing)}`} ${nom(thing)}.`;
+    const otherThing = pk.word(null, (l) => !(l.korean in CONTAINERS) && (l.tags.includes('thing') || l.tags.includes('food') || l.tags.includes('furniture')));
+    const otherPlace = pk.word(null, (l) => l.korean in CONTAINERS && !!LOCATIVE_SK[l.korean]);
     return sentenceItem(
       { topicId: 'itda-eopda', template: 'container', register: reg, why: `Miesto dostane 에, vec 이 / 가: ${c.korean}에 … ${attach(content.korean, 'subject')} ${existence(has, reg)}.` },
-      `${capitalize(LOCATIVE_SK[c.korean])} ${has ? verb : `nie ${verb}`} ${nom(content)}.`,
+      say(has, c, content),
       b.done('.'),
+      meaningsAt(ctx, [
+        grammarMeaning(say(!has, c, content), 'meaning-exists', 'itda-eopda'),
+        otherThing && wordMeaning(say(has, c, otherThing), content),
+        otherPlace && wordMeaning(say(has, otherPlace, content), c),
+      ]),
     );
   },
 };
@@ -681,10 +722,17 @@ const location: TemplateDef = {
     b.push(w(verb));
     const variant = [lexSeg(place), j('에'), head, j(particle(head.t, 'subject')), w(verb)];
     const who = s ? s.p.sk : capitalize(jobSk(job!));
+    const otherPlace = pk.word('place', (l) => !!LOCATIVE_SK[l.korean]);
+    const otherWho = s ? pk.person() : undefined;
     return sentenceItem(
       { topicId: 'location-eodi-e', template: 'location', register: reg, why: `Miesto pri 있어요 dostane 에: ${place.korean}에 ${verb}.` },
       `${who} je ${LOCATIVE_SK[place.korean]}.`,
       b.done('.', [variant]),
+      meaningsAt(ctx, [
+        grammarMeaning(`${who} nie je ${LOCATIVE_SK[place.korean]}.`, 'meaning-exists', 'itda-eopda'),
+        otherPlace && wordMeaning(`${who} je ${LOCATIVE_SK[otherPlace.korean]}.`, place),
+        s && otherWho && personMeaning(`${otherWho.sk} je ${LOCATIVE_SK[place.korean]}.`, s.p),
+      ]),
     );
   },
 };
@@ -854,9 +902,22 @@ const present: TemplateDef = {
       },
       `${s.p.sk} ${VERB_SK[v.korean]}.`,
       b.done('.'),
+      verbMeanings(ctx, pk, s.p, v, false),
     );
   },
 };
+
+/** Wrong translations of "<person> <verb>": the opposite polarity (안), another verb, another person. */
+function verbMeanings(ctx: GenContext, pk: Picker, p: Person, v: Lex, negated: boolean) {
+  const say = (who: Person, verb: Lex, neg: boolean) => `${who.sk} ${neg ? negateSk(VERB_SK[verb.korean]) : VERB_SK[verb.korean]}.`;
+  const otherVerb = pk.word('verb', (l) => !!VERB_SK[l.korean]);
+  const otherWho = pk.person();
+  return meaningsAt(ctx, [
+    grammarMeaning(say(p, v, !negated), 'meaning-negation', 'negation-an'),
+    otherVerb && wordMeaning(say(p, otherVerb, negated), v),
+    otherWho && personMeaning(say(otherWho, v, negated), p),
+  ]);
+}
 
 /** "미나는 커피를 마셔요." / "우산을 사요." */
 const objectParticle: TemplateDef = {
@@ -877,10 +938,17 @@ const objectParticle: TemplateDef = {
     b.push(s.seg, j(particle(s.seg.t, 'topic')));
     b.withParticle(lexSeg(obj), 'object');
     b.push(w(reg === 'polite' ? politePresent(dict) : formalPresent(dict)));
+    const other = buy ? pk.word('thing') : pk.word('food', (l) => DRINKS.has(l.korean) === DRINKS.has(obj.korean));
+    const otherWho = pk.person();
     return sentenceItem(
       { topicId: 'object-eul-reul', template: buy ? 'buy' : 'food', register: reg, why: `${obj.korean} ${ending(obj.korean)} → ${attach(obj.korean, 'object')}.` },
       `${s.p.sk} ${verbSk} ${acc(obj)}.`,
       b.done('.'),
+      meaningsAt(ctx, [
+        grammarMeaning(`${s.p.sk} ${negateSk(verbSk)} ${acc(obj)}.`, 'meaning-negation', 'negation-an'),
+        other && wordMeaning(`${s.p.sk} ${verbSk} ${acc(other)}.`, obj),
+        otherWho && personMeaning(`${otherWho.sk} ${verbSk} ${acc(obj)}.`, s.p),
+      ]),
     );
   },
 };
@@ -937,7 +1005,7 @@ const negationAn: TemplateDef = {
       b.slot(at, [{ segs: [w(form, v.ref), w('안')], trap: 'an-position' }], 2);
       why = `Zápor: 안 tesne pred slovesom → 안 ${form}.`;
     }
-    return sentenceItem({ topicId: 'negation-an', template: 'an', register: reg, why }, `${s.p.sk} ${negateSk(VERB_SK[v.korean])}.`, b.done('.'));
+    return sentenceItem({ topicId: 'negation-an', template: 'an', register: reg, why }, `${s.p.sk} ${negateSk(VERB_SK[v.korean])}.`, b.done('.'), verbMeanings(ctx, pk, s.p, v, true));
   },
 };
 
@@ -963,10 +1031,17 @@ const placeEseo: TemplateDef = {
     b.slot(at, [{ segs: [j('에')], trap: 'e-vs-eseo' }]);
     const dict = pushPhraseObject(b, v.korean);
     b.push(w(conjugated(dict, reg), v.ref));
+    const otherPlace = pk.word('place', (l) => !!LOCATIVE_SK[l.korean]);
+    const otherWho = pk.person();
     return sentenceItem(
       { topicId: 'place-eseo', template: 'eseo', register: reg, why: `Na mieste sa niečo robí → ${place.korean}에서.` },
       `${s.p.sk} ${VERB_SK[v.korean]} ${LOCATIVE_SK[place.korean]}.`,
       b.done('.'),
+      meaningsAt(ctx, [
+        grammarMeaning(`${s.p.sk} ${negateSk(VERB_SK[v.korean])} ${LOCATIVE_SK[place.korean]}.`, 'meaning-negation', 'negation-an'),
+        otherPlace && wordMeaning(`${s.p.sk} ${VERB_SK[v.korean]} ${LOCATIVE_SK[otherPlace.korean]}.`, place),
+        otherWho && personMeaning(`${otherWho.sk} ${VERB_SK[v.korean]} ${LOCATIVE_SK[place.korean]}.`, s.p),
+      ]),
     );
   },
 };
@@ -988,10 +1063,18 @@ const destination: TemplateDef = {
     const at = b.push(j('에'));
     b.slot(at, [{ segs: [j('에서')], trap: 'e-vs-eseo', note: `${place.korean}에서 ${come ? '와요' : '가요'} by znamenalo „${come ? 'prichádza' : 'ide'} z…“.` }]);
     b.push(w(conjugated(come ? '오다' : '가다', reg)));
+    const go = come ? 'príde' : 'ide';
+    const from = fromSk(place.korean);
+    const otherPlace = pk.word('place', (l) => !!DIRECTIVE_SK[l.korean]);
     return sentenceItem(
       { topicId: 'destination-e-gayo', template: 'destination', register: reg, why: `Kam? → ${place.korean}에 ${come ? '와요' : '가요'}.` },
-      `${s.p.sk} ${come ? 'príde' : 'ide'} ${DIRECTIVE_SK[place.korean]}.`,
+      `${s.p.sk} ${go} ${DIRECTIVE_SK[place.korean]}.`,
       b.done('.'),
+      meaningsAt(ctx, [
+        from ? { ...grammarMeaning(`${s.p.sk} ${go} ${from}.`, 'e-vs-eseo', 'place-eseo'), note: `„${from}“ by bolo ${place.korean}에서 ${come ? '와요' : '가요'}.` } : null,
+        grammarMeaning(`${s.p.sk} ${come ? 'nepríde' : 'nejde'} ${DIRECTIVE_SK[place.korean]}.`, 'meaning-negation', 'negation-an'),
+        otherPlace && wordMeaning(`${s.p.sk} ${go} ${DIRECTIVE_SK[otherPlace.korean]}.`, place),
+      ]),
     );
   },
 };
@@ -1019,10 +1102,20 @@ const position: TemplateDef = {
     b.slot(e, [{ segs: [j('에서')], trap: 'location-e' }]);
     b.push(w(verb));
     const where = positionSk(pos, ref.korean);
+    const say = (h: Lex, wh: string) => `${capitalize(nom(h))} ${isVerb(h)} ${wh}.`;
+    // 아래 and 밑 both mean "pod": never offer one for the other
+    const under = (p: Position) => p === '아래' || p === '밑';
+    const otherPos = (building ? (['앞', '뒤', '옆'] as Position[]) : (['위', '아래', '앞', '뒤', '옆'] as Position[])).filter((p) => p !== pos && !(under(p) && under(pos)));
+    const shuffled = shuffle(otherPos, ctx.rnd);
+    const otherHead = building ? pk.word('place', (l) => !!POSITION_NOUNS[l.korean]?.building, { allowExtra: false }) : pk.word('thing');
     return sentenceItem(
       { topicId: 'position-nouns', template: 'position', register: reg, why: `${ref.korean} ${pos}에 = ${where}: najprv vec, potom pozičné slovo, potom 에.` },
-      `${capitalize(nom(head))} ${isVerb(head)} ${where}.`,
+      say(head, where),
       b.done('.', [[lexSeg(ref), w(pos), j('에'), lexSeg(head), j(particle(head.korean, 'subject')), w(verb)]]),
+      meaningsAt(ctx, [
+        ...shuffled.slice(0, 2).map((p) => grammarMeaning(say(head, positionSk(p, ref.korean)), 'position-word', 'position-nouns')),
+        otherHead && wordMeaning(say(otherHead, where), head),
+      ]),
     );
   },
 };
@@ -1052,7 +1145,7 @@ const demonstrativeScene: TemplateDef = {
         { topicId: 'demonstratives', template: 'what', register: reg, why: `${capitalize(DEM_SK[d])} → ${dem.short} (${dem.full}): ${distanceWhy(d)}`, noteId: 'distance' },
         `Čo je ${DEM_SK[d]}?`,
         { segs, end: '?', variants, slots: [{ at: 0, alts: others.map((o) => ({ segs: [w(demonstrative(o, 'subject').short)], trap: 'distance' as const })) }] },
-        { scene: { distance: d, object: obj.korean }, sceneSlot: 0 },
+        { scene: { distance: d, object: obj.korean }, sceneSlot: 0, ...meaningsAt(ctx, others.map((o) => grammarMeaning(`Čo je ${DEM_SK[o]}?`, 'distance', 'demonstratives'))) },
       );
     }
     const dem = demonstrative(d, 'topic');
@@ -1063,6 +1156,7 @@ const demonstrativeScene: TemplateDef = {
       { segs: [w(`${demonstrative(d, 'subject').short}는`)], trap: 'double-particle', note: `${demonstrative(d, 'subject').short} už obsahuje časticu 이.` },
     ];
     if (d === 'far') alts.push({ segs: [w('저는')], trap: 'jeo-that' });
+    const other = pk.word(null, (l) => !!PICTURES[l.korean] && (l.tags.includes('thing') || l.tags.includes('food') || l.tags.includes('furniture')));
     return sentenceItem(
       {
         topicId: 'demonstratives',
@@ -1073,7 +1167,14 @@ const demonstrativeScene: TemplateDef = {
       },
       `${capitalize(DEM_SK[d])} ${isVerb(obj)} ${nom(obj)}.`,
       { segs, end: '.', variants: [[w(dem.full), ...tail], [w(dem.shortAlt!), ...tail]], slots: [{ at: 0, alts }] },
-      { scene: { distance: d, object: obj.korean }, sceneSlot: 0 },
+      {
+        scene: { distance: d, object: obj.korean },
+        sceneSlot: 0,
+        ...meaningsAt(ctx, [
+          ...others.map((o) => grammarMeaning(`${capitalize(DEM_SK[o])} ${isVerb(obj)} ${nom(obj)}.`, 'distance', 'demonstratives')),
+          other && wordMeaning(`${capitalize(DEM_SK[d])} ${isVerb(other)} ${nom(other)}.`, obj),
+        ]),
+      },
     );
   },
 };
