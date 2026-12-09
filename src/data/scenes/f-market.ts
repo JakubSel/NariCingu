@@ -48,7 +48,7 @@ export const MARKET: SceneDef = {
       ],
     },
     { kind: 'line', who: 'seller', ko: '네, {f1} 하나! 좋아요.', sk: 'Dobre, {f1:one}! Super.', reply: true, when: ['!two'] },
-    { kind: 'line', who: 'seller', ko: '네, {f1} +하고 {f2}! 좋아요.', sk: 'Dobre, {f1} a {f2}! Super.', reply: true, when: ['two'] },
+    { kind: 'line', who: 'seller', ko: '네, {f1} +하고 {f2}! 좋아요.', sk: 'Dobre, {f1:a} a {f2:a}! Super.', reply: true, when: ['two'] },
     // joke: a hundred pieces
     { kind: 'line', who: 'seller', ko: '{f1} 백_개?', sk: 'Sto kusov?', mood: 'playful', joke: 'hundred' },
     {
@@ -113,7 +113,7 @@ export const MARKET: SceneDef = {
       who: 'seller',
       task: 'Povedz, z ktorej krajiny si.',
       topics: ['introductions'],
-      answers: [{ ko: '{country} 사람 +이에요.', sk: 'Som z krajiny {country}.', variants: ['저 +는 {country} 사람 +이에요.'] }],
+      answers: [{ ko: '{country} 사람 +이에요.', sk: 'Som {country:z}.', variants: ['저 +는 {country} 사람 +이에요.'] }],
       wrong: [
         { ko: '{country} +(이에요).', trap: 'nationality' },
         { ko: '{country} 사람 +예요.', trap: 'ending-copula' },

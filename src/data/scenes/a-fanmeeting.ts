@@ -20,7 +20,7 @@ export const FANMEETING: SceneDef = {
       who: 'idol',
       task: 'Povedz, z ktorej krajiny si.',
       topics: ['introductions', 'copula-ieyo'],
-      answers: [{ ko: '{country} 사람 +이에요.', sk: 'Som z krajiny {country}.', variants: ['저 +는 {country} 사람 +이에요.'] }],
+      answers: [{ ko: '{country} 사람 +이에요.', sk: 'Som {country:z}.', variants: ['저 +는 {country} 사람 +이에요.'] }],
       wrong: [
         { ko: '{country} +(이에요).', trap: 'nationality' },
         { ko: '{country} +에서 사람 +이에요.', trap: 'nationality', note: '에서 patrí k 왔어요: {country:ko}에서 왔어요. Národnosť je {country:ko} 사람.' },

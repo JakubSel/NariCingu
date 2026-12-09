@@ -6,7 +6,8 @@ import { visit } from '../../lib/progress';
 import { ROUTES, scenePath } from '../../lib/routes';
 import { citySk, countrySk, jobSk } from '../../lib/scenes/fill';
 import { updatePrefs, useSceneData } from '../../lib/scenes/store';
-import { useSettings } from '../../lib/settings';
+import { sceneLock } from '../../lib/scenes/play';
+import { useLevel, useSettings } from '../../lib/settings';
 import { cn } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import ExerciseTabs from '../exercises/ExerciseTabs';
@@ -19,6 +20,7 @@ const t = sk.exercises.scenes;
 /** Scénky: „O mne“, preferences and the list of scenes with the best sympathy reached. */
 export default function ScenesPage() {
   const { about, best, prefs } = useSceneData();
+  const level = useLevel();
   const settings = useSettings();
   const [editing, setEditing] = useState(false);
   useEffect(() => visit({ key: 'scenes', title: t.title, path: ROUTES.scenes }), []);
@@ -75,6 +77,7 @@ export default function ScenesPage() {
       <ul className="grid gap-3 sm:grid-cols-2">
         {SCENES.map((s, i) => {
           const b = best[s.id];
+          const lock = sceneLock(s, level);
           const body = (
             <>
               <span className="text-3xl" aria-hidden>
@@ -85,13 +88,21 @@ export default function ScenesPage() {
                   {String.fromCharCode(65 + i)}. {s.title}
                 </span>
                 <span className="block text-sm text-slate-600 dark:text-slate-400">{s.intro}</span>
-                <span className="mt-1 block text-sm">{b === undefined ? <span className="text-slate-500">{t.notPlayed}</span> : <Hearts n={b} label={t.best(b)} small />}</span>
+                <span className="mt-1 block text-sm">
+                  {lock ? (
+                    <span className="font-medium text-slate-500">🔒 {lock.unlock === 'extra' ? sk.level.lockedSceneExtra : sk.level.lockedScene(sk.lesson.tag(lock.unlock))}</span>
+                  ) : b === undefined ? (
+                    <span className="text-slate-500">{t.notPlayed}</span>
+                  ) : (
+                    <Hearts n={b} label={t.best(b)} small />
+                  )}
+                </span>
               </span>
             </>
           );
           return (
             <li key={s.id}>
-              {about ? (
+              {about && !lock ? (
                 <Link to={scenePath(s.id)} className="card card-hover flex min-h-[44px] items-start gap-3 p-4">
                   {body}
                 </Link>

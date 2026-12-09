@@ -440,6 +440,11 @@ export const sk = {
     },
   },
 
+  /** Spoken Korean drops particles (책 있어요); the full sentence is shown and accepted too. */
+  dropped: {
+    note: (full: string) => `Hovorovo bez častice – plná veta: ${full}`,
+  },
+
   /** „Prebraté po lekciu“ and the extra particles switch (src/lib/level.ts). */
   level: {
     label: 'Prebraté po lekciu',

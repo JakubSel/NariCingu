@@ -260,8 +260,8 @@ const hasQ: Maker = (layout, p, rnd, target) => {
       register: reg,
       sk: present ? `Áno, ${isAre(thing)} tam.` : `Nie, nie ${isAre(thing)} tam.`,
       why: present
-        ? `${skName(thing)} na obrázku je → 네 + ${verb}. 네 ide s kladným slovesom.`
-        : `${skName(thing)} na obrázku nie je → 아니요 + ${verb}. 아니요 ide so záporným slovesom 없어요.`,
+        ? `${capitalize(skName(thing))} na obrázku ${isAre(thing)} → 네 + ${verb}. 네 ide s kladným slovesom.`
+        : `${capitalize(skName(thing))} na obrázku nie ${isAre(thing)} → 아니요 + ${verb}. 아니요 ide so záporným slovesom 없어요.`,
     },
     { segs, end: '.', variants: [[w(yes), word(thing), j(particle(thing, 'subject')), w(verb)]], slots },
   );
@@ -270,7 +270,7 @@ const hasQ: Maker = (layout, p, rnd, target) => {
     item: it,
     placement: p,
     prompt: { segs: withRefs([w(layout.place), j('에'), w(thing), j(particle(thing, 'subject')), w(has(reg, true, true))]), end: '?' },
-    promptSk: `Je tam ${skName(thing)}?`,
+    promptSk: `${capitalize(isAre(thing))} tam ${skName(thing)}?`,
     options: sentenceChoices(it.sentence, rnd),
     mark: [],
     highlight: present ? [thing] : [],
@@ -291,14 +291,14 @@ const twoQ: Maker = (layout, p, rnd) => {
     [word(b), j(particle(b, 'and')), word(a), ...tail(a)],
   ];
   const it = item(
-    { type: 'pic-two', layout: layout.id, register: 'polite', sk: `Je tam ${skName(a)} a ${skName(b)}.`, why: `Dve veci spojí 하고 (alebo 와 / 과 podľa 받침). Častica 이 / 가 sa pridá až za druhú vec: ${attach(b, 'subject')}.` },
+    { type: 'pic-two', layout: layout.id, register: 'polite', sk: `${capitalize(isAre(a))} tam ${skName(a)} a ${skName(b)}.`, why: `Dve veci spojí 하고 (alebo 와 / 과 podľa 받침). Častica 이 / 가 sa pridá až za druhú vec: ${attach(b, 'subject')}.` },
     {
       segs,
       end: '.',
       variants,
       slots: [
         { at: 1, alts: [{ segs: [j(swappedParticle(a, 'and'))], trap: 'ending-and' }] },
-        { at: 2, len: 2, alts: [{ segs: [word(absent), j(particle(absent, 'subject'))], trap: 'cue-mismatch', sk: `Je tam ${skName(a)} a ${skName(absent)}.` }] },
+        { at: 2, len: 2, alts: [{ segs: [word(absent), j(particle(absent, 'subject'))], trap: 'cue-mismatch', sk: `${capitalize(isAre(a))} tam ${skName(a)} a ${skName(absent)}.` }] },
         { at: 3, alts: [{ segs: [j(particle(b, 'object'))], trap: 'slovak-accusative-with-iss' }, { segs: [j(swappedParticle(b, 'subject'))], trap: 'ending-subject' }] },
       ],
     },
@@ -320,7 +320,7 @@ const trueQ: Maker = (layout, p, rnd) => {
   const o = occupiedKnown(layout, p, rnd);
   if (!o) return null;
   const correct = statement(o.word, o.ref, o.pos);
-  const it = item({ type: 'pic-true', layout: layout.id, register: 'polite', sk: statementSk(o.word, o.ref, o.pos), why: `Na obrázku je ${skName(o.word)} ${placeSk(o.ref, o.pos)} = ${o.ref} ${o.pos}에.` }, { segs: correct, end: '.', variants: underVariants(correct), slots: [] });
+  const it = item({ type: 'pic-true', layout: layout.id, register: 'polite', sk: statementSk(o.word, o.ref, o.pos), why: `Na obrázku ${isAre(o.word)} ${skName(o.word)} ${placeSk(o.ref, o.pos)} = ${o.ref} ${o.pos}에.` }, { segs: correct, end: '.', variants: underVariants(correct), slots: [] });
   if (rnd() < 0.5) return { type: 'pic-true', item: it, placement: p, prompt: { segs: it.sentence.segs, end: '.' }, promptSk: statementSk(o.word, o.ref, o.pos), isTrue: true, mark: [], highlight: [o.word] };
   // false: another position at the same reference, or another thing
   const otherPos = OTHER_POS[o.pos].filter((x) => thingAt(p, o.ref, x) !== o.word);
@@ -397,7 +397,7 @@ const thisQ: Maker = (layout, p, rnd, distance) => {
       type: 'pic-this',
       layout: layout.id,
       register: 'formal',
-      sk: `${isNear ? 'Toto' : 'Tamto'} je ${skName(target)}.`,
+      sk: `${isNear ? 'Toto' : 'Tamto'} ${isAre(target)} ${skName(target)}.`,
       why: `${dem} = ${isNear ? 'toto, vec blízko toho, kto hovorí (učiteľa)' : 'tamto, vec ďaleko od nás'}. Formálna otázka 입니까? → formálna odpoveď 입니다.`,
       noteId: 'distance',
     },
@@ -405,7 +405,7 @@ const thisQ: Maker = (layout, p, rnd, distance) => {
       segs: [word(target), j('입니다')],
       end: '.',
       slots: [
-        { at: 0, alts: [{ segs: [word(other)], trap: 'distance', sk: `${isNear ? 'Toto' : 'Tamto'} je ${skName(other)}.`, note: isNear ? `${skName(other)} je ďaleko – na to by učiteľ povedal 저것.` : `${skName(other)} je pri učiteľovi – na to by povedal 이것.` }] },
+        { at: 0, alts: [{ segs: [word(other)], trap: 'distance', sk: `${isNear ? 'Toto' : 'Tamto'} ${isAre(other)} ${skName(other)}.`, note: isNear ? `${capitalize(skName(other))} ${isAre(other)} ďaleko – na to by učiteľ povedal 저것.` : `${capitalize(skName(other))} ${isAre(other)} pri učiteľovi – na to by povedal 이것.` }] },
         { at: 1, alts: [{ segs: [j(particle(target, 'copula'))], trap: 'register-mismatch' }, { segs: [j('입니까')], trap: 'imnida-question' }] },
       ],
     },

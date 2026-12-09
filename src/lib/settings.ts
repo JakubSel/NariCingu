@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { NameSet } from '../data/exercises/names';
 import { levelOf, type Level } from './level';
 import { createStore } from './store';
@@ -41,7 +42,11 @@ export const settingsStore = createStore<Settings>('naricingu:settings', () => (
 export const useSettings = settingsStore.use;
 
 /** What the learner has covered (setting „Prebraté po lekciu“ and the extra particles switch). */
-export const useLevel = (): Level => levelOf(settingsStore.use());
+export function useLevel(): Level {
+  const { knownLesson, extraParticles } = settingsStore.use();
+  // one object per value: scenes are dealt again when the level changes, not on every render
+  return useMemo(() => levelOf({ knownLesson, extraParticles }), [knownLesson, extraParticles]);
+}
 export const currentLevel = (): Level => levelOf(settingsStore.get());
 
 export function updateSettings(patch: Partial<Settings>) {

@@ -11,8 +11,11 @@ import { COMPREHENSION, type AnswerResult, type Choice, type End, type Seg, type
 import { isInPicture, placeItems } from '../pictures/place.ts';
 import { PICTURE_TOPIC, pictureQuestionFor } from '../pictures/questions.ts';
 import type { PictureQuestion, Placement } from '../pictures/types.ts';
-import { shuffle } from '../utils.ts';
+import { seeded, shuffle } from '../utils.ts';
 import { fillKo, fillSk, type FillContext } from './fill.ts';
+import { FULL_LEVEL, type Level } from '../level.ts';
+import { withFullForms } from '../grammar/dropped.ts';
+import { formalGloss, lessonsAfter, limitAsk, MIN_SCENE_ASKS, sceneExchanges, turnTaught } from './level.ts';
 import type { AboutMe } from './store.ts';
 import type { AskTurn, Condition, PicTurn, Prop, RAsk, RLine, RoleRef, RTurn, RWrong, SceneDef, VarOption } from './types.ts';
 
@@ -39,6 +42,8 @@ export interface StartOptions {
   rnd: () => number;
   /** Tests: include every joke or none (default: each with probability ½). */
   jokes?: 'all' | 'none';
+  /** „Prebraté po lekciu“: exchanges with untaught grammar are left out (default: everything). */
+  level?: Level;
 }
 
 const resolveRole = (r: RoleRef | string, about: AboutMe): CharacterId => (r === 'partner' ? (about.partner === 'm' ? 'partner-m' : 'partner-f') : (r as CharacterId));
@@ -168,6 +173,12 @@ function resolvePic(t: PicTurn, key: string, who: CharacterId, q: PictureQuestio
   return [line, ask];
 }
 
+/** A line with a formal verb form gets its gloss. */
+function glossed(line: RLine): RLine {
+  const gloss = formalGloss(line);
+  return gloss ? { ...line, note: line.note ? `${gloss} ${line.note}` : gloss } : line;
+}
+
 /** Props may name a variable ({f3}, {far}). */
 function resolveProp(prop: Prop, ctx: FillContext): Prop {
   if (prop.kind === 'people') return { ...prop, far: fillKo(prop.far, ctx).segs[0].t };
@@ -197,11 +208,14 @@ export function startScene(scene: SceneDef, opts: StartOptions): Playthrough {
   const picOk = (p: Placement) => active(p).every(({ t, ok }) => !ok || t.kind !== 'pic' || !!picQuestion(t, p, rnd));
   const placement = placementFor(scene, rnd, picOk);
 
-  const turns: RTurn[] = [];
+  const level = opts.level ?? FULL_LEVEL;
+  const byTurn: RTurn[][] = scene.turns.map(() => []);
+  const taught: boolean[] = scene.turns.map(() => true);
   active(placement).forEach(({ t, who, ok, runtime }, i) => {
     if (!ok) return;
     const key = `${scene.id}-${i}`;
     const ctx = ctxFor(who);
+    const turns = byTurn[i];
     if (t.kind === 'line') {
       const f = fillKo(t.ko, ctx);
       turns.push({
@@ -223,7 +237,13 @@ export function startScene(scene: SceneDef, opts: StartOptions): Playthrough {
       const q = picQuestion(t, placement!, rnd);
       if (q) turns.push(...resolvePic(t, key, who, q, ctx, runtime));
     }
+    taught[i] = turns.every((r) => turnTaught(r, level, t.kind === 'pic' ? t.type : undefined));
   });
+  // an exchange with untaught grammar is left out as a whole
+  const turns: RTurn[] = sceneExchanges(scene.turns)
+    .filter((ex) => ex.every((i) => taught[i]))
+    .flatMap((ex) => ex.flatMap((i) => byTurn[i]))
+    .map((r) => (r.kind === 'ask' ? limitAsk(r, level) : glossed(r)));
   return { scene, about, cast, roles, jokes: [...jokes], vars, placement, turns };
 }
 
@@ -248,7 +268,7 @@ const textOf = (segs: readonly Seg[], end: End = '') => normalize(render(segs, e
 function acceptedOf(ask: RAsk): Map<string, { answer: number; note?: string }> {
   const out = new Map<string, { answer: number; note?: string }>();
   ask.answers.forEach((a, i) => {
-    for (const v of [a.segs, ...a.variants]) if (!out.has(textOf(v))) out.set(textOf(v), { answer: i, ...(a.note ? { note: a.note } : {}) });
+    for (const v of withFullForms([a.segs, ...a.variants])) if (!out.has(textOf(v))) out.set(textOf(v), { answer: i, ...(a.note ? { note: a.note } : {}) });
     for (const n of a.noted) if (!out.has(textOf(n.segs))) out.set(textOf(n.segs), { answer: i, note: n.note });
   });
   return out;
@@ -453,3 +473,32 @@ export function mistakeTopic(ask: RAsk, trap?: TrapId, misread?: boolean): strin
 
 /** Slovak caption of a role (for the list of characters of a scene). */
 export const roleSk = (id: CharacterId) => CHARACTERS[id].role;
+
+// ---------------------------------------------------------------------------
+// locking
+
+const SAMPLE_ABOUT: AboutMe = { name: '지수', country: '슬로바키아', job: '학생', city: '브라티슬라바', partner: 'f' };
+const lockCache = new Map<string, number>();
+
+/** Number of questions a scene asks at the level (without the optional jokes). */
+export function sceneAskCount(scene: SceneDef, level: Level): number {
+  const key = `${scene.id}:${level.knownLesson}:${level.extraParticles}`;
+  let n = lockCache.get(key);
+  if (n === undefined) {
+    const play = startScene(scene, { about: SAMPLE_ABOUT, twice: false, jokes: 'none', level, rnd: seeded(`lock-${scene.id}`) });
+    n = new Set(play.turns.flatMap((t) => (t.kind === 'ask' ? [t.id] : []))).size;
+    lockCache.set(key, n);
+  }
+  return n;
+}
+
+/**
+ * Is the scene locked at the level? `unlock` = the first lesson with enough questions, 'extra' when only the extra
+ * particles switch helps, null when it is open.
+ */
+export function sceneLock(scene: SceneDef, level: Level): { unlock: number | 'extra' } | null {
+  if (sceneAskCount(scene, level) >= MIN_SCENE_ASKS) return null;
+  for (const l of lessonsAfter(level.knownLesson)) if (sceneAskCount(scene, { ...level, knownLesson: l }) >= MIN_SCENE_ASKS) return { unlock: l };
+  return { unlock: 'extra' };
+}
+

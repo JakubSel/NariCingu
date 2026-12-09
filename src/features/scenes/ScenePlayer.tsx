@@ -1,3 +1,4 @@
+import { droppedText } from '../../components/DroppedNote';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import PlayButton from '../../components/PlayButton';
@@ -25,6 +26,7 @@ import {
   nextIndex,
   reaction,
   sceneItemId,
+  sceneLock,
   startScene,
   type AskChoice,
   type AskResult,
@@ -33,7 +35,8 @@ import {
 } from '../../lib/scenes/play';
 import { recordHearts, useSceneData, type AboutMe } from '../../lib/scenes/store';
 import type { Prop, RAsk, SceneDef } from '../../lib/scenes/types';
-import { useSettings } from '../../lib/settings';
+import { useLevel, useSettings } from '../../lib/settings';
+import type { Level } from '../../lib/level';
 import { cn } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import KoreanText from '../exercises/KoreanText';
@@ -70,6 +73,7 @@ export default function ScenePlayer() {
   const scene = sceneById(id);
   const { about } = useSceneData();
   const settings = useSettings();
+  const level = useLevel();
   const [run, setRun] = useState(0);
   if (!scene)
     return (
@@ -80,15 +84,15 @@ export default function ScenePlayer() {
         </Link>
       </div>
     );
-  if (!about) return <Navigate to={ROUTES.scenes} replace />;
-  return <Run key={`${scene.id}-${run}`} scene={scene} about={about} twice={settings.exerciseNames === 'twice' && !scene.drama} onAgain={() => setRun((r) => r + 1)} />;
+  if (!about || sceneLock(scene, level)) return <Navigate to={ROUTES.scenes} replace />;
+  return <Run key={`${scene.id}-${run}`} scene={scene} about={about} level={level} twice={settings.exerciseNames === 'twice' && !scene.drama} onAgain={() => setRun((r) => r + 1)} />;
 }
 
-function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe; twice: boolean; onAgain: () => void }) {
+function Run({ scene, about, level, twice, onAgain }: { scene: SceneDef; about: AboutMe; level: Level; twice: boolean; onAgain: () => void }) {
   const { prefs } = useSceneData();
   const reduced = useReducedMotion();
   const navigate = useNavigate();
-  const play = useMemo(() => startScene(scene, { about, twice, rnd: Math.random }), [scene, about, twice]);
+  const play = useMemo(() => startScene(scene, { about, twice, level, rnd: Math.random }), [scene, about, twice, level]);
   const [ps, setPs] = useState<PlayState>(() => initialState(play));
   const [log, setLog] = useState<Entry[]>([]);
   const [faces, setFaces] = useState<Partial<Record<CharacterId, { e: Expression; beat: number }>>>({});
@@ -150,7 +154,10 @@ function Run({ scene, about, twice, onAgain }: { scene: SceneDef; about: AboutMe
         const r = reaction('correct', Math.random);
         entries.push({ kind: 'line', id: uid(), who: a.who, segs: r.segs, end: r.end, sk: r.sk, face: 'happy' });
       }
-      if (result.note) entries.push({ kind: 'explain', id: uid(), tone: 'info', note: result.note });
+      // a colloquial answer without a particle (커피 주세요): show the full sentence too
+      const full = droppedText(given.segs, given.end, level);
+      const note = [result.note, full].filter(Boolean).join(' ');
+      if (note) entries.push({ kind: 'explain', id: uid(), tone: 'info', note });
     } else if (outcome === 'retry') {
       setFace(a.who, expressionFor({ kind: 'wrong', attempt: 1 }));
       const r = reaction('wrong', Math.random);

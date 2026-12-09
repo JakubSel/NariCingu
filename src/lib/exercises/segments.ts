@@ -1,5 +1,6 @@
 // Helpers for sentences made of segments: building, rendering, comparing and applying wrong forms.
 
+import { withFullForms } from '../grammar/dropped.ts';
 import type { Alternative, End, Seg, Sentence, Slot } from './types.ts';
 
 /** A free-standing word. */
@@ -29,9 +30,9 @@ export function normalize(text: string): string {
 
 export const sameText = (a: string, b: string) => normalize(a) === normalize(b);
 
-/** All accepted renderings of a sentence (main form + variants), normalized. */
+/** All accepted renderings of a sentence (main form + variants + the full form of a dropped particle), normalized. */
 export function acceptedTexts(s: Sentence): string[] {
-  return [s.segs, ...(s.variants ?? [])].map((v) => normalize(render(v)));
+  return withFullForms([s.segs, ...(s.variants ?? [])]).map((v) => normalize(render(v)));
 }
 
 export function isAccepted(s: Sentence, text: string): boolean {

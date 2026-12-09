@@ -5,6 +5,7 @@
 // nuance forms, synonyms) can be built with it. Answers are token lists; a tile set "allows" an answer when the
 // answer's tokens are a sub-multiset of the tiles.
 
+import { withFullForms } from '../grammar/dropped.ts';
 import { PICTURES, SYNONYMS } from '../../data/exercises/lexicon.ts';
 import type { TrapId } from '../../data/exercises/traps.ts';
 import { breakdown } from '../grammar/breakdown.ts';
@@ -301,7 +302,7 @@ function slotDistractors(item: SentenceItem, from: number, to: number): Candidat
 
 /** All accepted forms of the sentence: main form, other word orders, nuance forms (with their note). */
 function sentenceForms(item: SentenceItem): { segs: Seg[]; note?: string }[] {
-  return [{ segs: item.sentence.segs }, ...(item.sentence.variants ?? []).map((v) => ({ segs: v })), ...nuanceForms(item)];
+  return [...withFullForms([item.sentence.segs, ...(item.sentence.variants ?? [])]).map((segs) => ({ segs })), ...nuanceForms(item)];
 }
 
 /**

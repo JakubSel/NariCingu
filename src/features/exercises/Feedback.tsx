@@ -1,3 +1,4 @@
+import DroppedNote from '../../components/DroppedNote';
 import { Link } from 'react-router-dom';
 import PlayButton from '../../components/PlayButton';
 import { Derivation, PronunciationText, RuleChips } from '../../components/Pronunciation';
@@ -72,6 +73,7 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
                 <KoreanText segs={sentence.segs} end={sentence.end} scope={scope} className="block text-lg font-semibold" />
                 <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />
                 {'sk' in sentence && <div className="text-sm text-slate-600 dark:text-slate-400">{sentence.sk as string}</div>}
+                <DroppedNote segs={sentence.segs} end={sentence.end} className="mt-0.5" />
                 <Derivation text={text.replace(/[.?!]$/, '')} result={p} className="mt-1" />
                 <RuleChips rules={p.sequence.filter((r) => r !== 'voicing')} className="mt-1.5" />
                 {q.item.particle && q.type !== 'syllables' && <SentenceBreakdown segs={sentence.segs} className="mt-3" />}

@@ -1,3 +1,4 @@
+import DroppedNote from '../../components/DroppedNote';
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PlayButton from '../../components/PlayButton';
@@ -69,6 +70,7 @@ function Examples({ examples }: { examples: GrammarExample[] }) {
               <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block break-words" />
               <div className="text-sm text-slate-600 dark:text-slate-400">{ex.translation}</div>
               {ex.note && <div className="ko mt-0.5 text-xs text-amber-700 dark:text-amber-300">{ex.note}</div>}
+              <DroppedNote segs={segs ?? ex.korean.replace(/[.?!]$/, '').split(' ').map((t) => ({ t }))} className="mt-0.5" />
               {segs && (
                 <details className="mt-1">
                   <summary className="cursor-pointer text-xs font-medium text-indigo-600 dark:text-indigo-400">{sk.grammar.breakdown.title}</summary>

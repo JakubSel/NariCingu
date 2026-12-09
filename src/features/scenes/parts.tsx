@@ -1,3 +1,4 @@
+import DroppedNote from '../../components/DroppedNote';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import PlayButton from '../../components/PlayButton';
@@ -274,6 +275,7 @@ export function Explanation({
         <div className="mb-2">
           <div className="label mb-1">{t.revealed}</div>
           <BubbleText segs={reveal.segs} end={reveal.end} sk={reveal.sk} />
+          <DroppedNote segs={reveal.segs} end={reveal.end} className="mt-1" />
         </div>
       )}
       {misread && note && (

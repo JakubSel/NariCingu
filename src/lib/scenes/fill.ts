@@ -102,10 +102,16 @@ export function fillKo(text: string, ctx?: FillContext): { segs: Seg[]; end: End
 /** Slovak name of a job: "učiteľ / učiteľka". */
 export const jobSk = (job: string) => (lexByKorean(job)?.meaning ?? job).replace(/, /g, ' / ');
 export const citySk = (city: string) => lexByKorean(city)?.meaning ?? city;
-export const countrySk = (country: string, form: 'n' | 'g' = 'n') => COUNTRY_SK[country]?.[form] ?? country;
+export function countrySk(country: string, form: 'n' | 'g' | 'z' = 'n'): string {
+  if (form !== 'z') return COUNTRY_SK[country]?.[form] ?? country;
+  // "z" with the genitive: zo Slovenska (before s, z, š, ž), z Japonska
+  const g = countrySk(country, 'g');
+  return `${/^[szšž]/i.test(g) ? 'zo' : 'z'} ${g}`;
+}
+const countryForm = (form?: string) => (form === 'g' || form === 'z' ? form : 'n');
 
 /**
- * Slovak text with placeholders: {name} {country:g} {job} {city} {@} {@friend} {@.country:g} {d1:a}; `:ko` gives the
+ * Slovak text with placeholders: {name} {country:g} {country:z} (zo Slovenska) {job} {city} {@} {@friend} {@.country:g} {d1:a}; `:ko` gives the
  * Korean value, {@.country:nat} the nationality of a cast member (Japonka), {@?žartoval|žartovala} the form that fits
  * the member's gender.
  */
@@ -116,7 +122,7 @@ export function fillSk(text: string, ctx: FillContext): string {
     if (form === 'ko') return koValue(key, ctx).t;
     const a = ctx.about;
     if (key === 'name') return a.name;
-    if (key === 'country') return countrySk(a.country, form === 'g' ? 'g' : 'n');
+    if (key === 'country') return countrySk(a.country, countryForm(form));
     if (key === 'job') return jobSk(a.job);
     if (key === 'city') return citySk(a.city);
     if (key.startsWith('@')) {
@@ -124,7 +130,7 @@ export function fillSk(text: string, ctx: FillContext): string {
       const m = member(ctx, role);
       if (!fact) return m.sk;
       if (fact === 'country' && form === 'nat') return NATIONALITY_SK[m.country]?.[m.female ? 1 : 0] ?? countrySk(m.country);
-      if (fact === 'country') return countrySk(m.country, form === 'g' ? 'g' : 'n');
+      if (fact === 'country') return countrySk(m.country, countryForm(form));
       if (fact === 'job' && m.job) return jobSk(m.job);
       throw new Error(`Scene placeholder: unknown fact {${key}}`);
     }
@@ -132,6 +138,6 @@ export function fillSk(text: string, ctx: FillContext): string {
     if (!v) throw new Error(`Scene placeholder: unknown variable {${key}}`);
     return v.sk[form ?? 'n'] ?? v.sk.n;
   });
-  // a sentence may start with a variable ("{d1:a} a {d2:a}, prosím.")
-  return out.charAt(0).toUpperCase() + out.slice(1);
+  // a sentence may start with a variable ("{d1:a} a {d2:a}, prosím.", "Nie! {f1:one}, prosím.")
+  return (out.charAt(0).toUpperCase() + out.slice(1)).replace(/([.!?]\s+)(\p{Ll})/gu, (_, gap: string, c: string) => gap + c.toUpperCase());
 }
