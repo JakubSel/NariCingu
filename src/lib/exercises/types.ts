@@ -325,6 +325,8 @@ export interface AnswerResult {
   incomplete?: boolean;
   /** The topic the mistake counts under when it is not the item's (meaning: the topic of the difference). */
   topicId?: string;
+  /** The learner's answer as text, for „Nahlásiť problém“. */
+  given?: string;
   /** Trap syllable-sound: the words written as they sound, and the rules behind it. */
   sound?: { written: string; spoken: string }[];
   rules?: RuleId[];

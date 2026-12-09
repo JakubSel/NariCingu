@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { optionText, tilesText, withGiven } from '../../lib/report';
 import type { WordScope } from '../../lib/exercises/context';
 import { checkBuild, checkChoice } from '../../lib/exercises/questions';
 import type { AnswerResult, Choice } from '../../lib/exercises/types';
@@ -37,11 +38,11 @@ export default function PictureQuestionView({ q, scope, result, onAnswer }: { q:
   const sentenceLabel = (c: Choice) => <KoreanText segs={c.segs} end={c.end} scope={scope} className="text-lg" />;
   const tap = q.type === 'pic-tap' && !answered ? (word: string) => {
     setPicked(word);
-    onAnswer(checkTap(q, word));
+    onAnswer(withGiven(checkTap(q, word), word));
   } : undefined;
   const choose = (c: Choice) => {
     setPicked(scene.drawn.find((d) => !q.highlight.includes(d.word) && c.segs.some((s) => s.t === d.word))?.word ?? null);
-    onAnswer(checkChoice(c));
+    onAnswer(withGiven(checkChoice(c), optionText(c)));
   };
   const wrong = answered && !result.correct && picked ? [picked] : [];
 
@@ -69,12 +70,12 @@ export default function PictureQuestionView({ q, scope, result, onAnswer }: { q:
       {q.type === 'pic-true' && (
         <div className="mt-4 grid grid-cols-2 gap-2">
           {[true, false].map((v) => (
-            <TrueButton key={String(v)} label={v ? e.yes : e.no} answered={answered} isRight={v === q.isTrue} onClick={() => onAnswer(checkTrue(q, v))} />
+            <TrueButton key={String(v)} label={v ? e.yes : e.no} answered={answered} isRight={v === q.isTrue} onClick={() => onAnswer(withGiven(checkTrue(q, v), v ? e.yes : e.no))} />
           ))}
         </div>
       )}
       {q.type === 'pic-tap' && !answered && <p className="mt-3 text-sm text-slate-500">{t.tapHint}</p>}
-      {q.tiles && <TileBuilder tiles={q.tiles} answered={result} onCheck={(picked) => onAnswer(checkBuild({ type: 'build', item: q.item, tiles: q.tiles! }, picked))} />}
+      {q.tiles && <TileBuilder tiles={q.tiles} answered={result} onCheck={(picked) => onAnswer(withGiven(checkBuild({ type: 'build', item: q.item, tiles: q.tiles! }, picked), tilesText(picked)))} />}
     </div>
   );
 }

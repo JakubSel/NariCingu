@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { checkContrast, checkRoles } from '../../lib/exercises/particles';
 import { render } from '../../lib/exercises/segments';
+import { withGiven } from '../../lib/report';
 import type { AnswerResult, Question } from '../../lib/exercises/types';
 import { SENTENCE_ROLES, type SentenceRole } from '../../lib/grammar/breakdown';
 import { cn } from '../../lib/utils';
@@ -52,7 +53,7 @@ export function RolesQuestion({ q, result, onAnswer }: Props<'p-roles'>) {
         ))}
       </div>
       {!answered && (
-        <button type="button" className="btn-primary mt-4 w-full" disabled={!done} onClick={() => onAnswer(checkRoles(q, picked as SentenceRole[]))}>
+        <button type="button" className="btn-primary mt-4 w-full" disabled={!done} onClick={() => onAnswer(withGiven(checkRoles(q, picked as SentenceRole[]), picked.join(' ')))}>
           {e.check}
         </button>
       )}
@@ -87,7 +88,7 @@ export function ContrastQuestion({ q, scope, result, onAnswer }: Props<'p-contra
         </div>
       ))}
       {!answered && (
-        <button type="button" className="btn-primary w-full" disabled={!done} onClick={() => onAnswer(checkContrast(q, picked as number[]))}>
+        <button type="button" className="btn-primary w-full" disabled={!done} onClick={() => onAnswer(withGiven(checkContrast(q, picked as number[]), picked.join(' ')))}>
           {e.check}
         </button>
       )}

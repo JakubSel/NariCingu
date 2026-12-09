@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { lexByRef } from '../../lib/exercises/context';
 import { checkChoice } from '../../lib/exercises/questions';
 import { render } from '../../lib/exercises/segments';
+import { optionText, tilesText, withGiven } from '../../lib/report';
 import type { AnswerResult, Question, RuleChoice, Tile, VerbItem } from '../../lib/exercises/types';
 import { checkRule, checkVerbBuild } from '../../lib/exercises/verbs';
 import { cn } from '../../lib/utils';
@@ -45,7 +46,7 @@ export function VerbFormQuestion({ q, result, onAnswer }: Props<'v-form'>) {
     <>
       <p className="mb-2 font-semibold text-indigo-700 dark:text-indigo-300">{x.make(q.item.verb.form)}</p>
       <VerbHeader item={q.item} />
-      <Options options={q.options} answered={!!result} grid onChoose={(c) => onAnswer(checkChoice(c))} label={(c) => formLabel(c.segs[0].t)} />
+      <Options options={q.options} answered={!!result} grid onChoose={(c) => onAnswer(withGiven(checkChoice(c), optionText(c)))} label={(c) => formLabel(c.segs[0].t)} />
     </>
   );
 }
@@ -56,7 +57,7 @@ export function VerbBackQuestion({ q, result, onAnswer }: Props<'v-back'>) {
     <>
       <p className="mb-2 font-semibold text-indigo-700 dark:text-indigo-300">{x.back}</p>
       <VerbHeader item={q.item} shown={c.result + (isQuestionForm(c.form) ? '?' : '')} />
-      <Options options={q.options} answered={!!result} grid onChoose={(c) => onAnswer(checkChoice(c))} label={(c) => formLabel(c.segs[0].t)} />
+      <Options options={q.options} answered={!!result} grid onChoose={(c) => onAnswer(withGiven(checkChoice(c), optionText(c)))} label={(c) => formLabel(c.segs[0].t)} />
     </>
   );
 }
@@ -80,7 +81,7 @@ export function VerbRuleQuestion({ q, result, onAnswer }: Props<'v-rule'>) {
             disabled={answered}
             onClick={() => {
               setChosen(i);
-              onAnswer(checkRule(o));
+              onAnswer(withGiven(checkRule(o), o.rule));
             }}
             className={cn(optionClass(!answered ? 'idle' : o.correct ? 'correct' : chosen === i ? 'wrong' : 'dim'), 'ko text-sm font-medium')}
           >
@@ -131,7 +132,7 @@ export function VerbBuildQuestion({ q, result, onAnswer }: Props<'v-build'>) {
       </div>
       {!answered && (
         <div className="mt-4 flex gap-2">
-          <button type="button" className="btn-primary flex-1" disabled={!picked.length} onClick={() => onAnswer(checkVerbBuild(q, picked))}>
+          <button type="button" className="btn-primary flex-1" disabled={!picked.length} onClick={() => onAnswer(withGiven(checkVerbBuild(q, picked), tilesText(picked)))}>
             {e.check}
           </button>
           <button type="button" className="btn-secondary" disabled={!picked.length} onClick={() => setPicked([])}>

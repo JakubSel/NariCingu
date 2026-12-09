@@ -34,6 +34,7 @@ import { useLevel, useSettings } from '../../lib/settings';
 import { cn, seeded } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import Session, { type SessionSource } from './Session';
+import { newSeed, reportSettings } from '../../lib/report';
 import ExerciseTabs from './ExerciseTabs';
 import { Chip, TypeList } from './setup-parts';
 import { PICTURE_TYPES } from '../../lib/pictures/types';
@@ -570,7 +571,7 @@ export default function ExercisesPage() {
   const level = useLevel();
   const progress = useProgress();
   const [setup, setSetup] = useState<ExerciseSetup>(data.setup);
-  const [session, setSession] = useState<{ source: SessionSource; words: WordScope; key: number } | null>(null);
+  const [session, setSession] = useState<{ source: SessionSource; words: WordScope; key: number; seed: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [failed, setFailed] = useState<Set<string>>(new Set());
 
@@ -606,23 +607,25 @@ export default function ExercisesPage() {
   };
 
   const start = () => {
-    const ctx = contextFor(words);
+    const seed = newSeed();
+    const ctx = contextFor(words, seeded(seed));
     const questions = buildSession({ setup: { ...setup, topics: active }, ctx, stats: exerciseStore.get() });
     if (!questions.length) {
       setError(s.empty);
       return;
     }
-    setSession({ source: { kind: 'fixed', questions, startLevel: setup.startLevel }, words, key: Date.now() });
+    setSession({ source: { kind: 'fixed', questions, startLevel: setup.startLevel }, words, key: Date.now(), seed });
   };
 
   const steps = () => {
-    const ctx = contextFor(words);
+    const seed = newSeed();
+    const ctx = contextFor(words, seeded(seed));
     const source = stepSource({ pool: topicPool(active, ctx), stats: exerciseStore.get(), rnd: ctx.rnd });
     if (!source.size) {
       setError(s.noSteps);
       return;
     }
-    setSession({ source: { kind: 'steps', next: source.next, startLevel: setup.startLevel }, words, key: Date.now() });
+    setSession({ source: { kind: 'steps', next: source.next, startLevel: setup.startLevel }, words, key: Date.now(), seed });
   };
 
   if (session)
@@ -632,6 +635,11 @@ export default function ExercisesPage() {
           key={session.key}
           source={session.source}
           words={session.words}
+          report={{
+            where: session.source.kind === 'steps' ? 'exercises:steps' : 'exercises',
+            seed: session.seed,
+            settings: reportSettings(level, settings, { topics: active, types: setup.types, particleTypes: setup.particleTypes, verbTypes: setup.verbTypes, words: setup.words, length: setup.length }),
+          }}
           onAgain={session.source.kind === 'steps' ? steps : start}
           onExit={() => setSession(null)}
         />

@@ -7,6 +7,13 @@ const plural = (n: number, one: string, few: string, many: string) => (n === 1 ?
 export const LESSON_WEEK_OFFSET = 3;
 
 export const sk = {
+  report: {
+    button: 'Nahlásiť problém',
+    copied: 'Popis otázky je skopírovaný. Vlož ho do správy autorovi aplikácie a pripíš, čo je zle.',
+    manual: 'Schránka nie je dostupná: označ text nižšie a skopíruj ho (Ctrl+C, na mobile podrž prst).',
+    show: 'Zobraziť text',
+    label: 'Popis otázky pre autora aplikácie',
+  },
   nav: {
     overview: { label: 'Prehľad', short: 'Domov' },
     hangul: { label: 'Hangul', short: 'Hangul' },

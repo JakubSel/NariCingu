@@ -38,7 +38,10 @@ import { recordHearts, useSceneData, type AboutMe } from '../../lib/scenes/store
 import type { Prop, RAsk, SceneDef } from '../../lib/scenes/types';
 import { useLevel, useSettings } from '../../lib/settings';
 import type { Level } from '../../lib/level';
-import { cn } from '../../lib/utils';
+import { cn, seeded } from '../../lib/utils';
+import ReportButton from '../../components/ReportButton';
+import { makeReport, newSeed, reportSettings, type ReportBase } from '../../lib/report';
+import type { AnswerResult } from '../../lib/exercises/types';
 import { sk } from '../../strings/sk';
 import KoreanText from '../exercises/KoreanText';
 import TileBuilder from '../exercises/TileBuilder';
@@ -93,7 +96,11 @@ function Run({ scene, about, level, twice, onAgain }: { scene: SceneDef; about: 
   const { prefs } = useSceneData();
   const reduced = useReducedMotion();
   const navigate = useNavigate();
-  const play = useMemo(() => startScene(scene, { about, twice, level, rnd: Math.random }), [scene, about, twice, level]);
+  const settings = useSettings();
+  // „Nahlásiť problém“: the scene and its options are drawn from this seed
+  const seed = useMemo(newSeed, []);
+  const play = useMemo(() => startScene(scene, { about, twice, level, rnd: seeded(seed) }), [scene, about, twice, level, seed]);
+  const [last, setLast] = useState<{ key: string; result: AnswerResult } | null>(null);
   const [ps, setPs] = useState<PlayState>(() => initialState(play));
   const [log, setLog] = useState<Entry[]>([]);
   const [faces, setFaces] = useState<Partial<Record<CharacterId, { e: Expression; beat: number }>>>({});
@@ -146,6 +153,7 @@ function Run({ scene, about, level, twice, onAgain }: { scene: SceneDef; about: 
     const trap = result.correct || misread ? undefined : result.trap;
     const topicId = mistakeTopic(a, trap, misread);
     recordExerciseAnswer(sceneItemId(scene.id, a.id), result.correct, trap, topicId);
+    setLast({ key: a.key, result: { correct: result.correct, ...(trap ? { trap } : {}), given: render(given.segs, given.end) } });
     const { state, outcome } = applyAnswer(play, ps, result, given, aim);
     const entries: Entry[] = [{ kind: 'me', id: uid(), segs: given.segs, end: given.end, wrong: !result.correct, ...(result.correct ? { sk: a.answers[result.answer ?? aim].sk } : {}) }];
     if (outcome === 'correct') {
@@ -224,7 +232,27 @@ function Run({ scene, about, level, twice, onAgain }: { scene: SceneDef; about: 
           })}
         </div>
 
-        {ask && <AskPanel key={`${ask.key}-${ps.attempt}`} play={play} ask={ask} face={faceOf(ask.who)} beat={faces[ask.who]?.beat ?? 0} onFace={(e) => setFace(ask.who, e)} onAnswer={onAnswer} />}
+        {ask && (
+          <AskPanel
+            key={`${ask.key}-${ps.attempt}`}
+            play={play}
+            ask={ask}
+            face={faceOf(ask.who)}
+            beat={faces[ask.who]?.beat ?? 0}
+            onFace={(e) => setFace(ask.who, e)}
+            onAnswer={onAnswer}
+            report={{
+              seed: `${seed}:${ps.attempt}`,
+              base: {
+                where: `scene:${scene.id}`,
+                seed,
+                n: play.turns.slice(0, ps.index + 1).filter((x) => x.kind === 'ask').length,
+                settings: reportSettings(level, settings, { difficulty: prefs.difficulty, attempt: ps.attempt }),
+              },
+              last: last?.key === ask.key ? last.result : undefined,
+            }}
+          />
+        )}
       </RevealContext.Provider>
       <div ref={bottom} className="h-4" />
     </div>
@@ -261,6 +289,7 @@ export function AskPanel({
   beat,
   onFace,
   onAnswer,
+  report,
 }: {
   play: Playthrough;
   ask: RAsk;
@@ -268,13 +297,16 @@ export function AskPanel({
   beat: number;
   onFace: (e: Expression) => void;
   onAnswer: (a: RAsk, r: AskResult, given: { segs: Seg[]; end: End }, aim: number) => void;
+  /** „Nahlásiť problém“: the seed of the options, where the question is, the previous attempt. */
+  report?: { seed: string; base: ReportBase; last?: AnswerResult };
 }) {
   const { prefs } = useSceneData();
   const open = ask.answers.length > 1;
   const [intent, setIntent] = useState<number | null>(open ? null : 0);
   const [incomplete, setIncomplete] = useState(false);
-  const options = useMemo(() => (intent === null ? [] : askChoices(ask, intent, Math.random)), [ask, intent]);
-  const tiles = useMemo(() => askTiles(ask, Math.random), [ask]);
+  const rnd = (k: string) => (report ? seeded(`${report.seed}:${ask.key}:${k}`) : Math.random);
+  const options = useMemo(() => (intent === null ? [] : askChoices(ask, intent, rnd(`o${intent}`))), [ask, intent]);
+  const tiles = useMemo(() => askTiles(ask, rnd('t')), [ask]);
   const member = play.cast[ask.who]!;
 
   const choose = (c: AskChoice) => onAnswer(ask, checkAskChoice(ask, c, intent ?? 0), { segs: c.segs, end: c.end }, intent ?? 0);
@@ -343,6 +375,17 @@ export function AskPanel({
           />
           {incomplete && <p className="mt-2 text-sm font-medium text-amber-700 dark:text-amber-300">{t.incomplete}</p>}
         </>
+      )}
+      {report && (
+        <ReportButton
+          build={() =>
+            makeReport(
+              { ...report.base, type: prefs.difficulty === 'easy' ? 'scene-choose' : 'scene-build', item: ask.id, shown: { sk: [ask.task, intent !== null && open ? ask.answers[intent].intent : undefined].filter(Boolean).join(' – '), ...(ask.hint.length ? { ko: render(ask.hint, '') } : {}) } },
+              prefs.difficulty === 'easy' ? { options } : { tiles },
+              report.last,
+            )
+          }
+        />
       )}
     </section>
   );

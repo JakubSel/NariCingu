@@ -86,6 +86,12 @@ export const CheckIcon = (p: P) => (
   </svg>
 );
 
+export const FlagIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 21V4m0 0h11l-2 4 2 4H5" />
+  </svg>
+);
+
 export const XIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M18 6 6 18M6 6l12 12" />

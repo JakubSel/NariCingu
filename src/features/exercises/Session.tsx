@@ -16,6 +16,8 @@ import { sk } from '../../strings/sk';
 import Feedback from './Feedback';
 import KoreanText from './KoreanText';
 import QuestionView from './QuestionView';
+import ReportButton from '../../components/ReportButton';
+import { questionReport, type ReportBase } from '../../lib/report';
 
 const e = sk.exercises;
 
@@ -44,7 +46,20 @@ function StepIndicator({ step }: { step: StepState }) {
 }
 
 /** Calm session: no lives, feedback after every answer, summary with the mistakes grouped by topic at the end. */
-export default function Session({ source, words, onAgain, onExit }: { source: SessionSource; words: WordScope; onAgain: () => void; onExit: () => void }) {
+export default function Session({
+  source,
+  words,
+  report,
+  onAgain,
+  onExit,
+}: {
+  source: SessionSource;
+  words: WordScope;
+  /** „Nahlásiť problém“: where the session runs, its seed and settings. */
+  report?: Omit<ReportBase, 'n'>;
+  onAgain: () => void;
+  onExit: () => void;
+}) {
   const resolve = (q: Question | null | undefined, level: SyllableLevel) => (q ? resolveSyllables(q, level, { words, rnd: Math.random }) : null);
   const [step, setStep] = useState<StepState>(() => startState(source.startLevel));
   const [questions, setQuestions] = useState<Question[]>(() => {
@@ -202,6 +217,7 @@ export default function Session({ source, words, onAgain, onExit }: { source: Se
             {steps ? (step.done ? e.finish : e.next) : index + 1 < questions.length ? e.next : e.finish}
           </button>
         )}
+        {report && <ReportButton key={`report-${index}`} build={() => questionReport(q, { ...report, n: index + 1 }, result)} />}
       </div>
     </div>
   );

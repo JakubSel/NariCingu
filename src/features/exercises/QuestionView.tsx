@@ -17,6 +17,7 @@ import { VerbBackQuestion, VerbBuildQuestion, VerbFormQuestion, VerbRuleQuestion
 import SyllableQuestion from './SyllableQuestion';
 import TileBuilder from './TileBuilder';
 import PictureQuestionView from '../pictures/PictureQuestionView';
+import { optionText, tilesText, withGiven } from '../../lib/report';
 
 const e = sk.exercises;
 
@@ -80,7 +81,7 @@ function SentencePrompt({ q, scope }: { q: Extract<Question, { type: 'meaning' }
 }
 
 function Build({ q, result, onAnswer }: Props & { q: BuildQuestion }) {
-  return <TileBuilder tiles={q.tiles} answered={result} onCheck={(picked) => onAnswer(checkBuild(q, picked))} />;
+  return <TileBuilder tiles={q.tiles} answered={result} onCheck={(picked) => onAnswer(withGiven(checkBuild(q, picked), tilesText(picked)))} />;
 }
 
 function FindError({ q, result, onAnswer }: Props & { q: ErrorQuestion }) {
@@ -96,7 +97,7 @@ function FindError({ q, result, onAnswer }: Props & { q: ErrorQuestion }) {
             disabled={answered}
             onClick={() => {
               setTapped(i);
-              onAnswer(checkError(q, i));
+              onAnswer(withGiven(checkError(q, i), s.t));
             }}
             className={cn(
               'ko rounded-lg border-2 px-3 py-2 text-lg font-semibold transition',
@@ -133,7 +134,7 @@ export default function QuestionView(props: Props) {
             {[true, false].map((v) => {
               const isRight = v === q.isCorrect;
               return (
-                <JudgeButton key={String(v)} label={v ? e.yes : e.no} answered={answered} isRight={isRight} onClick={() => onAnswer(checkJudge(q, v))} />
+                <JudgeButton key={String(v)} label={v ? e.yes : e.no} answered={answered} isRight={isRight} onClick={() => onAnswer(withGiven(checkJudge(q, v), v ? e.yes : e.no))} />
               );
             })}
           </div>
@@ -163,7 +164,7 @@ export default function QuestionView(props: Props) {
             className="block text-2xl font-semibold"
           />
           {q.type !== 'distance' && <Meaning text={q.item.sk} />}
-          <Options options={q.options} answered={answered} grid onChoose={(c) => onAnswer(checkChoice(c))} label={(c) => <span className="ko text-xl font-semibold">{c.segs[0].t}</span>} />
+          <Options options={q.options} answered={answered} grid onChoose={(c) => onAnswer(withGiven(checkChoice(c), optionText(c)))} label={(c) => <span className="ko text-xl font-semibold">{c.segs[0].t}</span>} />
         </>
       );
       break;
@@ -172,7 +173,7 @@ export default function QuestionView(props: Props) {
         <>
           <Context q={q} scope={scope} />
           <p className="text-xl font-semibold">{q.item.sk}</p>
-          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(checkChoice(c))} label={sentenceLabel} />
+          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(withGiven(checkChoice(c), optionText(c)))} label={sentenceLabel} />
         </>
       );
       break;
@@ -181,7 +182,7 @@ export default function QuestionView(props: Props) {
         <>
           <Context q={q} scope={scope} />
           <SentencePrompt q={q} scope={scope} />
-          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(checkMeaning(c))} label={(c) => <span className="text-base">{c.sk}</span>} />
+          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(withGiven(checkMeaning(c), c.sk))} label={(c) => <span className="text-base">{c.sk}</span>} />
         </>
       );
       break;
@@ -215,7 +216,7 @@ export default function QuestionView(props: Props) {
           </div>
           <KoreanText segs={q.item.question.segs} end={q.item.question.end} scope={scope} className="block text-2xl font-semibold" />
           <Meaning text={q.item.sk} />
-          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(checkChoice(c))} label={sentenceLabel} />
+          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(withGiven(checkChoice(c), optionText(c)))} label={sentenceLabel} />
         </>
       );
       break;
@@ -265,7 +266,7 @@ export default function QuestionView(props: Props) {
           <p className="mb-2 font-semibold text-indigo-700 dark:text-indigo-300">{e.transform[q.item.instruction]}</p>
           <KoreanText segs={q.item.from.segs} end={q.item.from.end} scope={scope} className="block text-2xl font-semibold" />
           <Meaning text={q.item.sk} />
-          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(checkChoice(c))} label={sentenceLabel} />
+          <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(withGiven(checkChoice(c), optionText(c)))} label={sentenceLabel} />
         </>
       );
       break;

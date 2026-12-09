@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { withGiven } from '../../lib/report';
 import type { WordScope } from '../../lib/exercises/context';
 import { builtText, checkSyllables, SPACE } from '../../lib/exercises/syllables';
 import type { AnswerResult, Seg, SyllableTask, Tile } from '../../lib/exercises/types';
@@ -111,7 +112,7 @@ export default function SyllableQuestion({ task, sk: meaning, scope, result, onA
       </div>
       {!answered && (
         <div className="mt-4 flex gap-2">
-          <button type="button" className="btn-primary flex-1" disabled={!picked.some((t) => t.seg.t !== SPACE)} onClick={() => onAnswer(checkSyllables(task, picked))}>
+          <button type="button" className="btn-primary flex-1" disabled={!picked.some((t) => t.seg.t !== SPACE)} onClick={() => onAnswer(withGiven(checkSyllables(task, picked), picked.map((t) => t.seg.t).join('')))}>
             {e.check}
           </button>
           <button type="button" className="btn-secondary" disabled={!picked.length} onClick={() => setPicked([])}>

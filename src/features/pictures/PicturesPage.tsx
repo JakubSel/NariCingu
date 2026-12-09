@@ -4,7 +4,9 @@ import { LAYOUTS } from '../../data/pictures/layouts';
 import { ALL_COURSE_WORDS } from '../../lib/exercises/context';
 import { visit } from '../../lib/progress';
 import { pictureSession, pictureTypeLesson, pictureTypeTaught } from '../../lib/pictures/questions';
-import { useLevel } from '../../lib/settings';
+import { useLevel, useSettings } from '../../lib/settings';
+import { newSeed, reportSettings } from '../../lib/report';
+import { seeded } from '../../lib/utils';
 import { PICTURE_TYPES, type LayoutId, type PictureType } from '../../lib/pictures/types';
 import { ROUTES } from '../../lib/routes';
 import { PICTURE_LENGTHS, updatePrefs, useSceneData } from '../../lib/scenes/store';
@@ -21,7 +23,8 @@ const LAYOUT_IDS = Object.keys(LAYOUTS) as LayoutId[];
 /** "Čo je na obrázku": choose pictures, question types and length, then a calm session with feedback. */
 export default function PicturesPage() {
   const { prefs } = useSceneData();
-  const [session, setSession] = useState<{ source: SessionSource; key: number } | null>(null);
+  const [session, setSession] = useState<{ source: SessionSource; key: number; seed: string } | null>(null);
+  const settings = useSettings();
   const [error, setError] = useState<string | null>(null);
   useEffect(() => visit({ key: 'pictures', title: t.title, path: ROUTES.pictures }), []);
 
@@ -34,16 +37,24 @@ export default function PicturesPage() {
   const blocked = !prefs.pictures.length ? t.noPictures : !usable.length ? t.noTypes : null;
 
   const start = () => {
-    const questions = pictureSession(prefs.pictures, usable, prefs.pictureLength, Math.random, level);
+    const seed = newSeed();
+    const questions = pictureSession(prefs.pictures, usable, prefs.pictureLength, seeded(seed), level);
     if (!questions.length) return setError(t.noTypes);
     setError(null);
-    setSession({ source: { kind: 'fixed', questions, startLevel: 1 }, key: Date.now() });
+    setSession({ source: { kind: 'fixed', questions, startLevel: 1 }, key: Date.now(), seed });
   };
 
   if (session)
     return (
       <div className="mx-auto max-w-2xl">
-        <Session key={session.key} source={session.source} words={ALL_COURSE_WORDS} onAgain={start} onExit={() => setSession(null)} />
+        <Session
+          key={session.key}
+          source={session.source}
+          words={ALL_COURSE_WORDS}
+          report={{ where: 'pictures', seed: session.seed, settings: reportSettings(level, settings, { pictures: prefs.pictures, types: usable, length: prefs.pictureLength }) }}
+          onAgain={start}
+          onExit={() => setSession(null)}
+        />
       </div>
     );
 
