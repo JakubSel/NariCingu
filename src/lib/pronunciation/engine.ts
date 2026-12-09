@@ -54,6 +54,16 @@ export interface Override {
 
 export type Overrides = Record<string, Override>;
 
+/** One step of the derivation: the pronounced form after a rule changed it, and why (Slovak). */
+export interface PronunciationStep {
+  /** Pronounced form of the whole text after this step, in Hangul: 옷장 → 옫장 → 옫짱. */
+  hangul: string;
+  /** Rules of the step (usually one; 없어요: double final + liaison at once). */
+  rules: RuleId[];
+  /** What changed: "koncová ㅅ = t", "po t je ㅈ napäté". */
+  note: string;
+}
+
 export interface PronunciationResult {
   /** Careful (standard) pronunciation, e.g. "hak-sseŋ". */
   pronunciation: string;
@@ -63,6 +73,10 @@ export interface PronunciationResult {
   hangul: string;
   /** Rules that changed the sound (careful or colloquial form), in RULE_ORDER. */
   rules: RuleId[];
+  /** Careful form step by step, in the order the rules apply (empty when nothing changes in Hangul). */
+  steps: PronunciationStep[];
+  /** All rules in the order they apply: the steps first, then rules without a Hangul change (voicing, ㅢ). */
+  sequence: RuleId[];
 }
 
 /* ---------- tables ---------- */
@@ -106,6 +120,32 @@ const FINAL_PLUS_H: Record<string, [string, string]> = {
   ㅂ: ['', 'ㅍ'], ㅍ: ['', 'ㅍ'], ㄼ: ['ㄹ', 'ㅍ'],
 };
 
+/* ---------- derivation notes ---------- */
+
+/** Sound of a stop final: k, t or p (the 7 representative sounds). */
+const STOP_SOUND: Record<string, string> = { ㄱ: 'k', ㄷ: 't', ㅂ: 'p' };
+const NASAL_SOUND: Record<string, string> = { ㅇ: 'ŋ', ㄴ: 'n', ㅁ: 'm' };
+
+interface Event {
+  rule: RuleId;
+  note: string;
+}
+
+/** Collects the changes of one pass; `flush` turns them into one step (rules and notes in order). */
+class Trace {
+  steps: { syls: Syllable[]; rules: RuleId[]; note: string }[] = [];
+  private events: Event[] = [];
+  add(rule: RuleId, note: string) {
+    this.events.push({ rule, note });
+  }
+  flush(s: Syllable[]) {
+    if (!this.events.length) return;
+    const rules = [...new Set(this.events.map((e) => e.rule))];
+    this.steps.push({ syls: s.map((x) => ({ ...x })), rules, note: [...new Set(this.events.map((e) => e.note))].join('; ') });
+    this.events = [];
+  }
+}
+
 /* ---------- phonological passes ---------- */
 
 interface Work extends Syllable {
@@ -113,9 +153,10 @@ interface Work extends Syllable {
   tenseNext?: boolean;
 }
 
-function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>): Work[] {
+function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>, trace?: Trace): Work[] {
   const s: Work[] = input.map((x) => ({ ...x }));
   const n = s.length;
+  const note = (rule: RuleId, text: string) => trace?.add(rule, text);
 
   // A. ㅎ, palatalization, liaison
   for (let i = 0; i < n - 1; i++) {
@@ -125,28 +166,38 @@ function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>): Work
     if (a.fin === 'ㅎ' || a.fin === 'ㄶ' || a.fin === 'ㅀ') {
       const rest = a.fin === 'ㅎ' ? '' : a.fin === 'ㄶ' ? 'ㄴ' : 'ㄹ';
       if (a.fin !== 'ㅎ') rules.add('double-final');
+      if (a.fin !== 'ㅎ' && b.ini === 'ㄴ') note('double-final', `z koncovky ${a.fin} zaznie len ${rest}`);
+      const h = a.fin;
       if (ASPIRATE[b.ini] && b.ini !== 'ㅂ') {
+        note('aspiration', `ㅎ + ${b.ini} → ${ASPIRATE[b.ini]}`);
         b.ini = ASPIRATE[b.ini];
         a.fin = rest;
         rules.add('aspiration');
       } else if (b.ini === 'ㅅ') {
+        note('tensing', 'ㅎ + ㅅ → ㅆ');
         b.ini = 'ㅆ';
         a.fin = rest;
         rules.add('tensing');
       } else if (b.ini === 'ㅇ') {
+        note('h-drop', `${h === 'ㅎ' ? 'koncové ㅎ' : `ㅎ z ${h}`} sa pred samohláskou nevysloví`);
         a.fin = rest;
         rules.add('h-drop');
       } else if (b.ini === 'ㄴ') {
         a.fin = rest || 'ㄴ';
-        if (!rest) rules.add('nasalization');
+        if (!rest) {
+          note('nasalization', 'koncové ㅎ pred ㄴ → ㄴ');
+          rules.add('nasalization');
+        }
       }
     } else if (b.ini === 'ㅎ' && a.fin) {
       const plusH = FINAL_PLUS_H[a.fin];
       if (plusH) {
         if (a.fin === 'ㄷ' && b.vow === 'ㅣ') {
+          note('palatalization', 'ㄷ + 히 → 치');
           b.ini = 'ㅊ';
           rules.add('palatalization');
         } else {
+          note('aspiration', `${a.fin} + ㅎ → ${plusH[1]}`);
           b.ini = plusH[1];
         }
         if (a.fin.length && DOUBLE_NEUTRAL[a.fin]) rules.add('double-final');
@@ -159,6 +210,7 @@ function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>): Work
     }
 
     if (b.ini === 'ㅇ' && b.vow === 'ㅣ' && (a.fin === 'ㄷ' || a.fin === 'ㅌ' || a.fin === 'ㄾ')) {
+      note('palatalization', `${a.fin === 'ㄾ' ? 'ㅌ' : a.fin} + 이 → ${a.fin === 'ㄷ' ? '지' : '치'}`);
       b.ini = a.fin === 'ㄷ' ? 'ㅈ' : 'ㅊ';
       a.fin = a.fin === 'ㄾ' ? 'ㄹ' : '';
       rules.add('palatalization');
@@ -167,15 +219,20 @@ function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>): Work
     if (b.ini === 'ㅇ' && a.fin && a.fin !== 'ㅇ') {
       const split = SPLIT[a.fin];
       if (split) {
+        note('double-final', `z ${a.fin} ostáva ${split[0]}`);
+        note('liaison', `${split[1]} sa presunie do ďalšej slabiky`);
         [a.fin, b.ini] = split;
         rules.add('double-final');
       } else {
+        note('liaison', `${a.fin} sa presunie do ďalšej slabiky`);
         b.ini = a.fin;
         a.fin = '';
       }
       rules.add('liaison');
     }
   }
+
+  trace?.flush(s);
 
   // B. neutralization
   for (let i = 0; i < n; i++) {
@@ -184,18 +241,19 @@ function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>): Work
     const next = s[i + 1];
     if (DOUBLE_NEUTRAL[a.fin]) {
       rules.add('double-final');
-      if (a.fin === 'ㄺ' && next?.ini === 'ㄱ') {
-        a.fin = 'ㄹ';
-        a.tenseNext = true;
-      } else {
-        if (a.fin === 'ㄵ' || a.fin === 'ㄻ') a.tenseNext = true;
-        a.fin = DOUBLE_NEUTRAL[a.fin];
-      }
+      const kept = a.fin === 'ㄺ' && next?.ini === 'ㄱ' ? 'ㄹ' : DOUBLE_NEUTRAL[a.fin];
+      const sound = STOP_SOUND[kept];
+      note('double-final', `z koncovky ${a.fin} zaznie len ${kept}${sound ? ` = ${sound}` : ''}`);
+      if ((a.fin === 'ㄺ' && next?.ini === 'ㄱ') || a.fin === 'ㄵ' || a.fin === 'ㄻ') a.tenseNext = true;
+      a.fin = kept;
     } else if (NEUTRAL[a.fin] !== a.fin) {
+      note('final-seven', `koncová ${a.fin} = ${STOP_SOUND[NEUTRAL[a.fin]]}`);
       a.fin = NEUTRAL[a.fin];
       rules.add('final-seven');
     }
   }
+
+  trace?.flush(s);
 
   // C. ㄹ assimilation
   for (let i = 0; i < n - 1; i++) {
@@ -203,27 +261,35 @@ function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>): Work
     const b = s[i + 1];
     if (b.ini === 'ㄹ') {
       if (a.fin === 'ㄴ') {
+        note('lateralization', 'ㄴ + ㄹ → ㄹ + ㄹ');
         a.fin = 'ㄹ';
         rules.add('lateralization');
       } else if (a.fin === 'ㅁ' || a.fin === 'ㅇ' || STOP_FINALS.has(a.fin)) {
+        note('r-to-n', `po ${STOP_SOUND[a.fin] ?? a.fin} sa ㄹ vysloví ako ㄴ`);
         b.ini = 'ㄴ';
         rules.add('r-to-n');
       }
     } else if (a.fin === 'ㄹ' && b.ini === 'ㄴ') {
+      note('lateralization', 'ㄹ + ㄴ → ㄹ + ㄹ');
       b.ini = 'ㄹ';
       rules.add('lateralization');
     }
   }
+
+  trace?.flush(s);
 
   // D. nasalization
   for (let i = 0; i < n - 1; i++) {
     const a = s[i];
     const b = s[i + 1];
     if (STOP_FINALS.has(a.fin) && (b.ini === 'ㄴ' || b.ini === 'ㅁ')) {
+      note('nasalization', `koncové ${STOP_SOUND[a.fin]} pred ${b.ini} → ${NASAL_SOUND[NASAL[a.fin]]} (${NASAL[a.fin]})`);
       a.fin = NASAL[a.fin];
       rules.add('nasalization');
     }
   }
+
+  trace?.flush(s);
 
   // E. tensing
   for (let i = 0; i < n - 1; i++) {
@@ -231,10 +297,12 @@ function applyRules(input: Syllable[], dropH: boolean, rules: Set<RuleId>): Work
     const b = s[i + 1];
     const tenses = STOP_FINALS.has(a.fin) ? TENSE[b.ini] : a.tenseNext && b.ini !== 'ㅂ' ? TENSE[b.ini] : undefined;
     if (tenses) {
+      note('tensing', STOP_FINALS.has(a.fin) ? `po ${STOP_SOUND[a.fin]} je ${b.ini} napäté` : `po koncovke ${input[i].fin} je ${b.ini} napäté`);
       b.ini = tenses;
       rules.add('tensing');
     }
   }
+  trace?.flush(s);
 
   return s;
 }
@@ -292,11 +360,13 @@ interface Piece {
   latin: string;
   alt: string;
   hangul: string;
+  /** Steps of this chunk: its text after each change. */
+  steps: { text: string; rules: RuleId[]; note: string }[];
 }
 
-function transcribeRun(run: string, rules: Set<RuleId>): Piece {
+function transcribeRun(run: string, rules: Set<RuleId>, trace?: Trace): Omit<Piece, 'steps'> {
   const syls = [...run].map((ch) => decompose(ch)!);
-  const careful = applyRules(syls, false, rules);
+  const careful = applyRules(syls, false, rules, trace);
   // The colloquial pass only contributes h-drop; its knock-on effects (e.g. liaison in 으냉) are not reported.
   const colloquialRules = new Set<RuleId>();
   const colloquial = applyRules(syls, true, colloquialRules);
@@ -308,26 +378,46 @@ function transcribeRun(run: string, rules: Set<RuleId>): Piece {
   };
 }
 
+/** Note of a dictionary respelling (태권도 → 태꿘도). */
+const OVERRIDE_NOTE = 'výslovnosť podľa slovníka (výnimka)';
+
 function transcribeChunk(chunk: string, overrides: Overrides, rules: Set<RuleId>): Piece {
   const ov = findOverride(chunk, overrides);
+  const steps: Piece['steps'] = [];
   if (ov?.[1].pronunciation && ov[0] === chunk) {
     ov[1].rules?.forEach((r) => rules.add(r));
-    return { latin: ov[1].pronunciation, alt: ov[1].alt ?? ov[1].pronunciation, hangul: ov[1].respell ?? chunk };
+    const hangul = ov[1].respell ?? chunk;
+    if (hangul !== chunk && ov[1].rules?.length) steps.push({ text: hangul, rules: [...ov[1].rules], note: OVERRIDE_NOTE });
+    return { latin: ov[1].pronunciation, alt: ov[1].alt ?? ov[1].pronunciation, hangul, steps };
   }
   let text = chunk;
   if (ov?.[1].respell) {
     text = ov[1].respell + chunk.slice(ov[0].length);
     ov[1].rules?.forEach((r) => rules.add(r));
+    if (ov[1].rules?.length) steps.push({ text, rules: [...ov[1].rules], note: OVERRIDE_NOTE });
   }
   // Hangul runs are transcribed; punctuation and other characters pass through unchanged.
-  const out: Piece = { latin: '', alt: '', hangul: '' };
-  for (const part of text.split(/([가-힣]+)/)) {
-    if (!part) continue;
-    const p = /[가-힣]/.test(part) ? transcribeRun(part, rules) : { latin: part, alt: part, hangul: part };
+  const parts = text.split(/([가-힣]+)/).filter(Boolean);
+  const current = [...parts];
+  const out: Piece = { latin: '', alt: '', hangul: '', steps };
+  parts.forEach((part, k) => {
+    if (!/[가-힣]/.test(part)) {
+      out.latin += part;
+      out.alt += part;
+      out.hangul += part;
+      return;
+    }
+    const trace = new Trace();
+    const p = transcribeRun(part, rules, trace);
+    for (const st of trace.steps) {
+      current[k] = st.syls.map(compose).join('');
+      steps.push({ text: current.join(''), rules: st.rules, note: st.note });
+    }
+    current[k] = p.hangul;
     out.latin += p.latin;
     out.alt += p.alt;
     out.hangul += p.hangul;
-  }
+  });
   if (ov?.[1].alt && ov[0] === chunk) out.alt = ov[1].alt;
   return out;
 }
@@ -345,10 +435,24 @@ export function pronounce(text: string, overrides: Overrides = {}): Pronunciatio
     .map((chunk) => transcribeChunk(chunk, overrides, rules));
   const pronunciation = pieces.map((p) => p.latin).join(' ');
   const alt = pieces.map((p) => p.alt).join(' ');
+  // steps of the whole text: words change one after another, the others keep their current form
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const steps: PronunciationStep[] = [];
+  pieces.forEach((p, k) => {
+    for (const st of p.steps) {
+      words[k] = st.text;
+      steps.push({ hangul: words.join(' '), rules: st.rules, note: st.note });
+    }
+    words[k] = p.hangul;
+  });
+  const ordered = RULE_ORDER.filter((r) => rules.has(r));
+  const fromSteps = [...new Set(steps.flatMap((st) => st.rules))].filter((r) => rules.has(r));
   return {
     pronunciation,
     alt: alt !== pronunciation ? alt : undefined,
     hangul: pieces.map((p) => p.hangul).join(' '),
-    rules: RULE_ORDER.filter((r) => rules.has(r)),
+    rules: ordered,
+    steps,
+    sequence: [...fromSteps, ...ordered.filter((r) => !fromSteps.includes(r))],
   };
 }

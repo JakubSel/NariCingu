@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PlayButton from '../../components/PlayButton';
-import { PronunciationText } from '../../components/Pronunciation';
+import { Derivation, PronunciationText } from '../../components/Pronunciation';
 import type { Lex } from '../../lib/exercises/context';
 import { pronounce } from '../../lib/pronunciation';
 import { sk } from '../../strings/sk';
@@ -80,6 +80,7 @@ export default function WordPopover({ text, lex }: { text: string; lex: Lex }) {
             <div className="min-w-0 flex-1">
               <div className="ko text-lg font-bold">{lex.korean}</div>
               <PronunciationText pronunciation={p.pronunciation} alt={p.alt} className="block" />
+              <Derivation text={lex.korean} result={p} className="mt-0.5 font-sans text-xs font-normal" />
               <div className="mt-1 font-sans text-base font-normal text-slate-700 dark:text-slate-300">{lex.meaning}</div>
               <div className="mt-1 font-sans text-xs font-normal text-slate-500">{sk.exercises.word.unknown}</div>
             </div>

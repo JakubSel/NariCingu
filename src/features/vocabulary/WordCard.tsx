@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { EyeIcon } from '../../components/Icons';
 import PlayButton from '../../components/PlayButton';
-import { PronunciationText, RuleChips } from '../../components/Pronunciation';
+import { Derivation, PronunciationText, RuleChips } from '../../components/Pronunciation';
 import { accText } from '../../components/ui';
 import { attach } from '../../lib/grammar/forms';
 import { pronounce } from '../../lib/pronunciation';
@@ -46,7 +46,8 @@ export default function WordCard({ e, hide }: { e: VocabEntry; hide: boolean }) 
         {acc !== null && <span className={`chip shrink-0 ${accText(acc)}`}>{acc} %</span>}
       </div>
       {/* voicing applies to almost every word, so it is left out here (still shown in the Rules tab) */}
-      <RuleChips rules={e.rules.filter((r) => r !== 'voicing')} className="mt-3" />
+      <Derivation text={e.korean} result={pronounce(e.korean)} className="mt-2" />
+      <RuleChips rules={pronounce(e.korean).sequence.filter((r) => r !== 'voicing' && e.rules.includes(r))} className="mt-3" />
       {sentence && (
         <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
           <PlayButton text={sentence.korean} size="sm" variant="ghost" title={sk.common.play} />

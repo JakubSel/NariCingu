@@ -106,6 +106,7 @@ export const sk = {
   },
 
   rules: {
+    derivation: 'Postup krok za krokom',
     title: 'Pravidlá výslovnosti',
     subtitle: 'Prečo sa kórejčina nečíta presne tak, ako sa píše – a ako to počuť.',
     tryTitle: 'Vyskúšaj',

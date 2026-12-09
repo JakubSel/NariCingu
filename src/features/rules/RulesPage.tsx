@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import PlayButton from '../../components/PlayButton';
-import { PronunciationText, RuleChips } from '../../components/Pronunciation';
+import { Derivation, PronunciationText, RuleChips } from '../../components/Pronunciation';
 import { PageHeader } from '../../components/ui';
 import { RULE_GROUPS, RULE_SECTIONS, ruleSection, type RuleSection } from '../../data/pronunciation-rules';
 import { pronounce } from '../../lib/pronunciation';
@@ -47,6 +47,7 @@ function ExampleRow({ row }: { row: Row }) {
           {row.fromCourse && <span className="chip ml-2 bg-emerald-50 px-1.5 py-0 text-[10px] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{sk.rules.fromCourse}</span>}
         </div>
         {row.note && <div className="mt-0.5 text-xs text-amber-700 dark:text-amber-300">{row.note}</div>}
+        <Derivation text={row.korean} result={p} className="mt-0.5 text-xs" />
       </div>
     </li>
   );
@@ -112,10 +113,11 @@ function TryIt() {
               {r.hangul !== text.trim() && <span className="ko text-lg font-semibold text-slate-500">[{r.hangul}]</span>}
               <PronunciationText pronunciation={r.pronunciation} alt={r.alt} className="text-base" />
             </div>
+            <Derivation text={text.trim()} result={r} />
             {r.rules.length ? (
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-slate-500">{sk.rules.tryFired}</span>
-                <RuleChips rules={r.rules} />
+                <RuleChips rules={r.sequence} />
               </div>
             ) : (
               <p className="text-sm text-slate-500">{sk.rules.tryNoRules}</p>

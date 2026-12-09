@@ -119,6 +119,43 @@ describe('pronounce – reported rules', () => {
   });
 });
 
+describe('pronounce – step-by-step derivation', () => {
+  /** "옷장 → [옫장] (koncová ㅅ = t) → [옫짱] (po t je ㅈ napäté)" */
+  const chain = (word: string) => [word, ...p(word).steps.map((s) => `[${s.hangul}] (${s.note})`)].join(' → ');
+
+  const GOLDEN_STEPS: [string, string, RuleId[]][] = [
+    ['옷장', '옷장 → [옫장] (koncová ㅅ = t) → [옫짱] (po t je ㅈ napäté)', ['final-seven', 'tensing']],
+    ['옷이', '옷이 → [오시] (ㅅ sa presunie do ďalšej slabiky)', ['liaison']],
+    ['꽃집', '꽃집 → [꼳집] (koncová ㅊ = t) → [꼳찝] (po t je ㅈ napäté)', ['final-seven', 'tensing']],
+    ['낮잠', '낮잠 → [낟잠] (koncová ㅈ = t) → [낟짬] (po t je ㅈ napäté)', ['final-seven', 'tensing']],
+    ['숙제', '숙제 → [숙쩨] (po k je ㅈ napäté)', ['tensing']],
+    ['국적', '국적 → [국쩍] (po k je ㅈ napäté)', ['tensing']],
+    ['없어요', '없어요 → [업서요] (z ㅄ ostáva ㅂ; ㅅ sa presunie do ďalšej slabiky) → [업써요] (po p je ㅅ napäté)', ['double-final', 'liaison', 'tensing']],
+    ['한국말', '한국말 → [한궁말] (koncové k pred ㅁ → ŋ (ㅇ))', ['nasalization', 'voicing']],
+    ['읽다', '읽다 → [익다] (z koncovky ㄺ zaznie len ㄱ = k) → [익따] (po k je ㄷ napäté)', ['double-final', 'tensing']],
+  ];
+  it.each(GOLDEN_STEPS)('%s', (word, expected, sequence) => {
+    expect(chain(word)).toBe(expected);
+    expect(p(word).sequence).toEqual(sequence);
+  });
+
+  it('ends with the pronounced form and lists every reported rule', () => {
+    for (const [word] of GOLDEN) {
+      const r = p(word);
+      if (r.steps.length) expect(r.steps[r.steps.length - 1].hangul).toBe(r.hangul);
+      expect([...r.sequence].sort()).toEqual([...r.rules].sort());
+    }
+  });
+
+  it('tracks words of a sentence one after another', () => {
+    expect(p('옷장 있어요').steps.map((s) => s.hangul)).toEqual(['옫장 있어요', '옫짱 있어요', '옫짱 이써요']);
+  });
+
+  it('shows dictionary respellings as one step', () => {
+    expect(p('태권도').steps).toEqual([{ hangul: '태꿘도', rules: ['tensing'], note: 'výslovnosť podľa slovníka (výnimka)' }]);
+  });
+});
+
 describe('pronounce – other behaviour', () => {
   it('reads the possessive particle 의 as e in the overridden phrases', () => {
     expect(p('선생님의 책').pronunciation).toBe('sŏn-seŋ-ni-me čhek');

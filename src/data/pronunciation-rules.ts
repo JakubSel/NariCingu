@@ -72,8 +72,8 @@ export const RULE_SECTIONS: RuleSection[] = [
     name: 'Zmena na nosovku',
     term: 'nazalizácia, 비음화',
     chip: 'nosovka',
-    when: 'Keď sa koncové k, t alebo p stretne so ㄴ alebo ㅁ.',
-    what: 'Koncovka sa zmení na nosovku: k → ŋ, t → n, p → m. Ústa sa už chystajú na n / m, a tak sa nosovkou stane aj spoluhláska pred ním.',
+    when: 'Keď sa koncový zvuk k, t alebo p stretne so ㄴ alebo ㅁ. Ide o zvuky, nie o písmená: k = ㄱ ㄲ ㅋ (ㄳ ㄺ), t = ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ, p = ㅂ ㅍ (ㅄ ㄿ).',
+    what: 'Koncovka sa zmení na nosovku: k → ŋ, t → n, p → m. Ústa sa už chystajú na n / m, a tak sa nosovkou stane aj spoluhláska pred ním. Najprv platí pravidlo o 7 koncovkách (옷 → ot), až potom nosovka: 옷만 → [옫만] → [온만].',
     examples: [
       { korean: '입니다', meaning: 'je (formálne)' },
       { korean: '감사합니다', meaning: 'ďakujem' },
@@ -89,13 +89,15 @@ export const RULE_SECTIONS: RuleSection[] = [
     name: 'Napätá hláska',
     term: 'tenzifikácia, 경음화',
     chip: 'napätá',
-    when: 'Keď po koncovom k, t alebo p nasleduje ㄱ ㄷ ㅂ ㅅ alebo ㅈ.',
+    when: 'Keď po koncovom zvuku k, t alebo p nasleduje ㄱ ㄷ ㅂ ㅅ alebo ㅈ. Ide o zvuky, nie o písmená: k = ㄱ ㄲ ㅋ (ㄳ ㄺ), t = ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ, p = ㅂ ㅍ (ㅄ ㄿ).',
     what:
-      'Nasledujúca spoluhláska sa vysloví napäto, ako keby bola zdvojená: ㄱ → ㄲ, ㄷ → ㄸ, ㅂ → ㅃ, ㅅ → ㅆ, ㅈ → ㅉ. Hrdlo je stiahnuté a bez výdychu.',
+      'Nasledujúca spoluhláska sa vysloví napäto, ako keby bola zdvojená: ㄱ → ㄲ, ㄷ → ㄸ, ㅂ → ㅃ, ㅅ → ㅆ, ㅈ → ㅉ. Hrdlo je stiahnuté a bez výdychu. Často pracujú dve pravidlá za sebou: 옷장 → [옫장] (koncová ㅅ znie ako t) → [옫짱] (po t je ㅈ napäté).',
     examples: [
       { korean: '학교', meaning: 'škola' },
       { korean: '학생', meaning: 'študent' },
       { korean: '식당', meaning: 'reštaurácia' },
+      { korean: '옷장', meaning: 'šatník', note: 'ㅅ na konci = t, po ňom napäté ㅈ' },
+      { korean: '꽃집', meaning: 'kvetinárstvo', note: 'ㅊ na konci = t, po ňom napäté ㅈ' },
     ],
   },
   {
