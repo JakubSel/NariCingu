@@ -23,7 +23,7 @@ import KoreanText from '../exercises/KoreanText';
 import { openMojiSrc, pictureSrc } from '../exercises/Picture';
 import { Chip } from '../exercises/setup-parts';
 import { LabelsToggle } from '../pictures/PictureQuestionView';
-import PictureView, { ThingList } from '../pictures/PictureView';
+import MiniPicture, { MiniThingList } from '../pictures/MiniPicture';
 import Smiley from './Smiley';
 
 const t = sk.exercises.scenes;
@@ -189,9 +189,9 @@ export function PropView({ prop, placement, highlight }: { prop: Prop; placement
   if (prop.kind === 'picture' && placement)
     return (
       <div className="mt-2 -mx-1">
-        <PictureView placement={placement} labels={prefs.labels} highlight={highlight} />
+        <MiniPicture scene={prop.scene} placement={placement} labels={prefs.labels} answered={!!highlight} highlight={highlight} />
         <LabelsToggle />
-        <ThingList placement={placement} />
+        <MiniThingList scene={prop.scene} placement={placement} />
       </div>
     );
   if (prop.kind === 'thing') {

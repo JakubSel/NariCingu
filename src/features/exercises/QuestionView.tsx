@@ -215,6 +215,7 @@ export default function QuestionView(props: Props) {
     case 'pic-tap':
     case 'pic-describe':
     case 'pic-this':
+    case 'pic-say':
       body = <PictureQuestionView q={q} scope={scope} result={result} onAnswer={onAnswer} />;
       break;
     case 'transform':

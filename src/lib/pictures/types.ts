@@ -77,7 +77,7 @@ export interface Layout {
   types: PictureType[];
 }
 
-export const PICTURE_TYPES = ['pic-where', 'pic-what', 'pic-has', 'pic-two', 'pic-true', 'pic-tap', 'pic-describe', 'pic-this'] as const;
+export const PICTURE_TYPES = ['pic-where', 'pic-what', 'pic-has', 'pic-two', 'pic-true', 'pic-tap', 'pic-describe', 'pic-this', 'pic-say'] as const;
 export type PictureType = (typeof PICTURE_TYPES)[number];
 
 /** One picture question (also a member of the exercise Question union). */
@@ -96,11 +96,30 @@ export interface PictureQuestion {
   trap?: TrapId;
   /** pic-tap: the word to tap. */
   target?: string;
-  /** Words marked during the question (pic-describe: the thing; pic-this: both candidates). */
+  /** The one word marked during the question (pic-describe: the thing to describe; pic-this / pic-say: the thing pointed at). */
   mark: string[];
   /** Words highlighted after answering (the correct thing). */
   highlight: string[];
+  /** Slovak sentence naming the situation („Učiteľka ukazuje na vec ďaleko od seba.“). */
+  situation?: string;
+  /** pic-this / pic-say: who stands where and what the teacher points at. */
+  stage?: Stage;
 }
+
+/**
+ * The classroom stage of 이것 / 그것 / 저것: the teacher (speaker) on the left with a thing right next to her, the
+ * student (listener, pic-say only) on the right with a thing next to him, and a thing far from both on the back wall.
+ */
+export interface Stage {
+  near: string;
+  /** Next to the listener (그것); only with a listener. */
+  listener?: string;
+  far: string;
+  target: 'near' | 'listener' | 'far';
+}
+
+/** The word a stage points at. */
+export const stageTarget = (s: Stage): string => (s.target === 'near' ? s.near : s.target === 'far' ? s.far : s.listener!);
 
 export interface PlacedItem {
   word: string;

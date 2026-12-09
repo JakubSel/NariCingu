@@ -1,4 +1,5 @@
 import { droppedText } from '../../components/DroppedNote';
+import MiniPicture from '../pictures/MiniPicture';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import PlayButton from '../../components/PlayButton';
@@ -291,6 +292,10 @@ export function AskPanel({
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{ask.task}</p>
+          {ask.scene && play.placement && (
+            // the question's picture stays next to the answer (the chat bubble may scroll away on a phone)
+            <MiniPicture scene={ask.scene} placement={play.placement} labels={prefs.labels} className="mt-2 max-w-[18rem]" />
+          )}
           {ask.hint.length > 0 && (
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {t.hint} <KoreanText segs={ask.hint} scope={ALL_COURSE_WORDS} className="text-base font-semibold" />

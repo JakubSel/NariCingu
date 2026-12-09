@@ -9,6 +9,7 @@ import { wrongVariants } from '../exercises/questions.ts';
 import { normalize, render } from '../exercises/segments.ts';
 import { COMPREHENSION, type AnswerResult, type Choice, type End, type Seg, type Tile, type TrapId } from '../exercises/types.ts';
 import { isInPicture, placeItems } from '../pictures/place.ts';
+import { miniSceneFor } from '../pictures/mini.ts';
 import { PICTURE_TOPIC, pictureQuestionFor } from '../pictures/questions.ts';
 import type { PictureQuestion, Placement } from '../pictures/types.ts';
 import { seeded, shuffle } from '../utils.ts';
@@ -154,7 +155,8 @@ function resolveAsk(t: AskTurn, key: string, who: CharacterId, ctx: FillContext,
 
 function resolvePic(t: PicTurn, key: string, who: CharacterId, q: PictureQuestion, ctx: FillContext, when: Condition[]): [RLine, RAsk] {
   const s = q.item.sentence;
-  const line: RLine = { kind: 'line', key: `${key}-q`, who, segs: q.prompt.segs, end: q.prompt.end, sk: q.promptSk, prop: { kind: 'picture' }, when };
+  const scene = miniSceneFor(q);
+  const line: RLine = { kind: 'line', key: `${key}-q`, who, segs: q.prompt.segs, end: q.prompt.end, sk: q.promptSk, prop: { kind: 'picture', scene }, when };
   const ask: RAsk = {
     kind: 'ask',
     key,
@@ -167,6 +169,7 @@ function resolvePic(t: PicTurn, key: string, who: CharacterId, q: PictureQuestio
     wrong: wrongVariants(s).map((v) => ({ segs: v.segs, end: s.end, trap: v.trap, ...(v.alt.sk ? { sk: v.alt.sk } : {}), ...(v.note ? { note: v.note } : {}) })),
     register: q.item.register,
     highlight: q.highlight,
+    scene,
     why: q.item.why,
     when,
   };

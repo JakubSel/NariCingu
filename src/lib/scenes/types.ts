@@ -12,6 +12,7 @@
 
 import type { CharacterId } from '../../data/scenes/characters.ts';
 import type { End, Register, Seg, TrapId } from '../exercises/types.ts';
+import type { MiniScene } from '../pictures/mini.ts';
 import type { LayoutId, PictureType } from '../pictures/types.ts';
 import type { LineMood } from './expressions.ts';
 
@@ -63,7 +64,8 @@ export type Prop =
   | { kind: 'thing'; word: string }
   /** An emoji in the bubble (🎁) with its Slovak description. */
   | { kind: 'emoji'; text: string; label: string }
-  | { kind: 'picture' }
+  /** The scene picture; picture questions carry the mini-scene they show. */
+  | { kind: 'picture'; scene: MiniScene }
   /** Two people: the teacher near the learner (그 사람) and someone far away (저 사람) with a job badge; `far` may be a placeholder ({far}). */
   | { kind: 'people'; far: string };
 
@@ -202,6 +204,8 @@ export interface RAsk {
   register: Register;
   /** Picture turns: things to highlight after answering, and why the answer is right. */
   highlight?: string[];
+  /** Picture turns: the mini-scene of the question (shown again above the answer). */
+  scene?: MiniScene;
   why?: string;
   when: Condition[];
 }

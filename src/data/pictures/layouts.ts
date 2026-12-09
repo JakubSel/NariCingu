@@ -13,7 +13,7 @@ const ROOM_ITEMS = ['휴대폰', '시계', '안경', '지갑', '모자', '우산
 export const ROOM: Layout = {
   id: 'room',
   place: '방',
-  width: 520,
+  width: 540,
   height: 300,
   objects: [
     { id: 'tv', word: '텔레비전', shape: 'tv', box: { x: 22, y: 34, w: 90, h: 60 }, optional: true, labelAt: { x: 67, y: 20 } },
@@ -34,7 +34,7 @@ export const ROOM: Layout = {
     { id: 'wardrobe-on', ref: 'wardrobe', pos: '위', at: { x: 448, y: 32 }, kind: 'item' },
     { id: 'wardrobe-front', ref: 'wardrobe', pos: '앞', at: { x: 469, y: 268 }, kind: 'item' },
     // peeks out from behind the top right corner (the wardrobe is drawn over it)
-    { id: 'wardrobe-behind', ref: 'wardrobe', pos: '뒤', at: { x: 500, y: 60 }, kind: 'item', only: ['우산'] },
+    { id: 'wardrobe-behind', ref: 'wardrobe', pos: '뒤', at: { x: 498, y: 44 }, kind: 'item', only: ['우산'] },
   ],
   items: { item: ROOM_ITEMS },
   count: { item: [3, 4] },
@@ -68,7 +68,7 @@ export const CLASSROOM: Layout = {
   count: { item: [1, 2] },
   newWords: ['책상'],
   speaker: { x: 228, y: 236 },
-  types: ['pic-this', 'pic-has'],
+  types: ['pic-this', 'pic-say', 'pic-has'],
 };
 
 export const STREET_BUILDINGS = ['은행', '우체국', '약국', '빵집', '서점', '커피숍', '식당', '가게', '병원', '미용실'];

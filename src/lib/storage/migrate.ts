@@ -47,9 +47,9 @@ export const SETUP_V5_DEFAULTS = {
   verbTypes: ['v-form', 'v-build', 'v-rule', 'v-back', 'v-fill', 'v-error'],
 } as const;
 
-/** Exercise setup fields added in schema 7, with their defaults. */
+/** Exercise setup fields added in schema 7, with their defaults (every picture type on, also the ones added later). */
 export const SETUP_V7_DEFAULTS = {
-  pictureTypes: ['pic-where', 'pic-what', 'pic-has', 'pic-two', 'pic-true', 'pic-tap', 'pic-describe', 'pic-this'],
+  pictureTypes: ['pic-where', 'pic-what', 'pic-has', 'pic-two', 'pic-true', 'pic-tap', 'pic-describe', 'pic-this', 'pic-say'],
 } as const;
 
 /** Settings fields added in schema 5: formal verb forms are a class addition, off by default. */

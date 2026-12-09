@@ -2,7 +2,7 @@
 // SentenceItem (the correct sentence with accepted variants and trap slots), so options, tiles,
 // feedback and statistics work exactly as in the other exercises.
 
-import { capitalize, PLURAL_SK, POSITION_NOUNS, skNoun } from '../../data/exercises/slovak.ts';
+import { capitalize, PLURAL_SK, POSITION_NOUNS, skAccusative, skNoun } from '../../data/exercises/slovak.ts';
 import { LAYOUTS } from '../../data/pictures/layouts.ts';
 import { lexByKorean, withRefs } from '../exercises/context.ts';
 import { buildQuestion, sentenceChoices } from '../exercises/questions.ts';
@@ -14,7 +14,7 @@ import { FULL_LEVEL, isTopicTaught, unlockLesson, type Level } from '../level.ts
 import { attach, formalPresent, particle, politePresent, swappedParticle } from '../grammar/forms.ts';
 import { shuffle } from '../utils.ts';
 import { isInPicture, layoutOf, locations, occupied, placeItems, refObjects, samePos, thingAt, wordsInPicture, zoneOf } from './place.ts';
-import type { Layout, LayoutId, Placement, PictureQuestion, PictureType, Pos } from './types.ts';
+import { stageTarget, type Layout, type LayoutId, type Placement, type PictureQuestion, type PictureType, type Pos, type Stage } from './types.ts';
 
 export type { PictureQuestion };
 
@@ -31,6 +31,7 @@ export const PICTURE_NEEDS: Record<PictureType, string[]> = {
   'pic-tap': ['itda-eopda', 'position-nouns', 'question-words'],
   'pic-describe': ['itda-eopda', 'position-nouns', 'subject-i-ga'],
   'pic-this': ['demonstratives', 'formal-imnida', 'question-words', 'topic-eun-neun'],
+  'pic-say': ['demonstratives', 'formal-imnida', 'topic-eun-neun'],
 };
 
 /** May the type be asked at the level? */
@@ -59,6 +60,7 @@ export const PICTURE_TOPIC: Record<PictureType, string> = {
   'pic-tap': 'position-nouns',
   'pic-describe': 'position-nouns',
   'pic-this': 'demonstratives',
+  'pic-say': 'demonstratives',
 };
 
 
@@ -382,31 +384,47 @@ const describeQ: Maker = (layout, p, rnd) => {
   return { type: 'pic-describe', item: it, placement: p, prompt: { segs: [], end: '' }, promptSk: statementSk(o.word, o.ref, o.pos), tiles: q.tiles, mark: [o.word], highlight: [o.word] };
 };
 
-/** Classroom: 이것은 / 저것은 무엇입니까? → X입니다. (near = 이것, far = 저것) */
+/** Things of the classroom that can stand on the stage (known words with a picture). */
+const stageWords = (layout: Layout, p: Placement, zone: 'near' | 'far') => wordsInPicture(p).filter((x) => zoneOf(p, x) === zone && known(layout)(x) && lexByKorean(x) && x !== '책상');
+
+/** "Učiteľka ukazuje na …": the situation of a stage question. */
+const SITUATION: Record<Stage['target'], string> = {
+  near: 'Učiteľka ukazuje na vec pri sebe.',
+  listener: 'Učiteľka ukazuje na vec pri študentovi, s ktorým hovorí.',
+  far: 'Učiteľka ukazuje na vec ďaleko od seba.',
+};
+const DEM: Record<Stage['target'], string> = { near: '이것', listener: '그것', far: '저것' };
+const DEM_SK: Record<Stage['target'], string> = { near: 'Toto', listener: 'To', far: 'Tamto' };
+const DEM_WHY: Record<Stage['target'], string> = {
+  near: '이것 = toto, vec pri tom, kto hovorí (pri učiteľke)',
+  listener: '그것 = to, vec pri tom, s kým hovoríš (pri študentovi)',
+  far: '저것 = tamto, vec ďaleko od oboch',
+};
+
+/** Classroom: the teacher points and asks 이것은 / 저것은 무엇입니까? → X입니다. (near = 이것, far = 저것) */
 const thisQ: Maker = (layout, p, rnd, distance) => {
   if (layout.id !== 'classroom') return null;
-  const ok = (x: string) => known(layout)(x) && lexByKorean(x);
-  const near = pick(wordsInPicture(p).filter((x) => zoneOf(p, x) === 'near' && ok(x) && x !== '책상'), rnd);
-  const far = pick(wordsInPicture(p).filter((x) => zoneOf(p, x) === 'far' && ok(x)), rnd);
+  const near = pick(stageWords(layout, p, 'near'), rnd);
+  const far = pick(stageWords(layout, p, 'far'), rnd);
   if (!near || !far) return null;
   const isNear = distance ? distance === 'near' : rnd() < 0.5;
-  const [target, other] = isNear ? [near, far] : [far, near];
-  const dem = isNear ? '이것' : '저것';
+  const target: Stage['target'] = isNear ? 'near' : 'far';
+  const [thing, other] = isNear ? [near, far] : [far, near];
   const it = item(
     {
       type: 'pic-this',
       layout: layout.id,
       register: 'formal',
-      sk: `${isNear ? 'Toto' : 'Tamto'} ${isAre(target)} ${skName(target)}.`,
-      why: `${dem} = ${isNear ? 'toto, vec blízko toho, kto hovorí (učiteľa)' : 'tamto, vec ďaleko od nás'}. Formálna otázka 입니까? → formálna odpoveď 입니다.`,
+      sk: `${DEM_SK[target]} ${isAre(thing)} ${skName(thing)}.`,
+      why: `Učiteľka ukazuje na ${skAccusative(skName(thing))} – ${isAre(thing)} ${isNear ? 'pri nej' : 'ďaleko od nej'}, preto ${DEM[target]}. ${DEM_WHY[target]}. Formálna otázka 입니까? → formálna odpoveď 입니다.`,
       noteId: 'distance',
     },
     {
-      segs: [word(target), j('입니다')],
+      segs: [word(thing), j('입니다')],
       end: '.',
       slots: [
-        { at: 0, alts: [{ segs: [word(other)], trap: 'distance', sk: `${isNear ? 'Toto' : 'Tamto'} ${isAre(other)} ${skName(other)}.`, note: isNear ? `${capitalize(skName(other))} ${isAre(other)} ďaleko – na to by učiteľ povedal 저것.` : `${capitalize(skName(other))} ${isAre(other)} pri učiteľovi – na to by povedal 이것.` }] },
-        { at: 1, alts: [{ segs: [j(particle(target, 'copula'))], trap: 'register-mismatch' }, { segs: [j('입니까')], trap: 'imnida-question' }] },
+        { at: 0, alts: [{ segs: [word(other)], trap: 'distance', sk: `${DEM_SK[target]} ${isAre(other)} ${skName(other)}.`, note: isNear ? `${capitalize(skName(other))} ${isAre(other)} ďaleko – na to by učiteľka povedala 저것.` : `${capitalize(skName(other))} ${isAre(other)} pri učiteľke – na to by povedala 이것.` }] },
+        { at: 1, alts: [{ segs: [j(particle(thing, 'copula'))], trap: 'register-mismatch' }, { segs: [j('입니까')], trap: 'imnida-question' }] },
       ],
     },
   );
@@ -414,11 +432,58 @@ const thisQ: Maker = (layout, p, rnd, distance) => {
     type: 'pic-this',
     item: it,
     placement: p,
-    prompt: { segs: [w(dem), j('은'), w('무엇'), j('입니까')], end: '?' },
+    prompt: { segs: [w(DEM[target]), j('은'), w('무엇'), j('입니까')], end: '?' },
     promptSk: `Čo je ${isNear ? 'toto' : 'tamto'}?`,
+    situation: SITUATION[target],
+    stage: { near, far, target },
     options: sentenceChoices(it.sentence, rnd),
-    mark: [near, far],
-    highlight: [target],
+    mark: [thing],
+    highlight: [thing],
+  };
+};
+
+/** „Čo povie učiteľ?“: the teacher points at a thing and tells the student what it is – 이것은 / 그것은 / 저것은 X입니다. */
+const sayQ: Maker = (layout, p, rnd) => {
+  if (layout.id !== 'classroom') return null;
+  const near = pick(stageWords(layout, p, 'near'), rnd);
+  const far = pick(stageWords(layout, p, 'far'), rnd);
+  // the student's thing: another classroom thing (not in the room picture, it is on the student's desk)
+  const listener = pick((layout.items.item ?? []).filter((x) => x !== near && x !== far && known(layout)(x) && lexByKorean(x)), rnd);
+  if (!near || !far || !listener) return null;
+  const target = pick(['near', 'listener', 'far'] as const, rnd)!;
+  const stage: Stage = { near, listener, far, target };
+  const thing = stageTarget(stage);
+  const dems = (['near', 'listener', 'far'] as const).filter((d) => d !== target);
+  const otherThing = pick([near, listener, far].filter((x) => x !== thing), rnd)!;
+  const it = item(
+    {
+      type: 'pic-say',
+      layout: layout.id,
+      register: 'formal',
+      sk: `${DEM_SK[target]} ${isAre(thing)} ${skName(thing)}.`,
+      why: `${DEM_WHY[target]}. Učiteľka hovorí formálne: ${DEM[target]}은 ${thing}입니다.`,
+      noteId: 'distance',
+    },
+    {
+      segs: [w(DEM[target]), j('은'), word(thing), j('입니다')],
+      end: '.',
+      slots: [
+        { at: 0, alts: dems.map((d) => ({ segs: [w(DEM[d])], trap: 'distance' as const, sk: `${DEM_SK[d]} ${isAre(thing)} ${skName(thing)}.`, note: `${capitalize(skName(thing))} ${isAre(thing)} ${target === 'near' ? 'pri učiteľke' : target === 'listener' ? 'pri študentovi' : 'ďaleko od oboch'} – ${DEM[target]}.` })) },
+        { at: 2, alts: [{ segs: [word(otherThing)], trap: 'cue-mismatch', sk: `${DEM_SK[target]} ${isAre(otherThing)} ${skName(otherThing)}.` }] },
+      ],
+    },
+  );
+  return {
+    type: 'pic-say',
+    item: it,
+    placement: p,
+    prompt: { segs: [], end: '' },
+    promptSk: SITUATION[target],
+    situation: SITUATION[target],
+    stage,
+    options: sentenceChoices(it.sentence, rnd),
+    mark: [thing],
+    highlight: [thing],
   };
 };
 
@@ -431,6 +496,7 @@ const MAKERS: Record<PictureType, Maker> = {
   'pic-tap': tapQ,
   'pic-describe': describeQ,
   'pic-this': thisQ,
+  'pic-say': sayQ,
 };
 
 /** A question of the type about the placement (null when this placement cannot make it). */

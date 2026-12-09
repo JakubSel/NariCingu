@@ -166,6 +166,12 @@ export const SHAPES: Record<string, Draw> = {
 // hand-drawn icons for things without a bundled OpenMoji picture (same black line style)
 
 export const ICONS: Record<string, (cx: number, cy: number) => ReactNode> = {
+  지우개: (cx, cy) => (
+    <g className="pic-icon" transform={`rotate(-20 ${cx} ${cy})`}>
+      <rect x={cx - 14} y={cy - 7} width={28} height={14} rx={3} />
+      <path d={`M${cx - 2} ${cy - 7} v14`} />
+    </g>
+  ),
   컵: (cx, cy) => (
     <g className="pic-icon">
       <path d={`M${cx - 9} ${cy - 9} h16 v15 a5 5 0 0 1 -5 5 h-6 a5 5 0 0 1 -5 -5 z`} />

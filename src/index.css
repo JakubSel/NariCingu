@@ -96,6 +96,8 @@
 .pic-hit { fill: transparent; stroke: transparent; stroke-width: 3; }
 .pic-mark { fill: none; stroke: #6366f1; stroke-width: 3; stroke-dasharray: 7 5; }
 .pic-highlight { fill: none; stroke: #059669; stroke-width: 4; }
+.pic-wrong { fill: none; stroke: #e11d48; stroke-width: 4; stroke-dasharray: 10 4; }
+.pic-pointer { stroke: #4f46e5; fill: #4f46e5; }
 
 .dark .pic-wall { fill: #1e293b; }
 .dark .pic-floor { fill: #334155; }
@@ -126,6 +128,8 @@
 .dark .pic-label { fill: #e0e7ff; }
 .dark .pic-mark { stroke: #a5b4fc; }
 .dark .pic-highlight { stroke: #34d399; }
+.dark .pic-wrong { stroke: #fb7185; }
+.dark .pic-pointer { stroke: #a5b4fc; fill: #a5b4fc; }
 
 /* Scene smileys (src/features/scenes/Smiley.tsx). Face colours come per character from --face-light / --face-dark. */
 .smiley-face { fill: var(--face-light); stroke: #1f2937; stroke-width: 2.5; }

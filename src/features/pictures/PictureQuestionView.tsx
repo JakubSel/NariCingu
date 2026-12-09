@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { WordScope } from '../../lib/exercises/context';
 import { checkBuild, checkChoice } from '../../lib/exercises/questions';
 import type { AnswerResult, Choice } from '../../lib/exercises/types';
@@ -10,7 +10,8 @@ import { sk } from '../../strings/sk';
 import KoreanText from '../exercises/KoreanText';
 import { optionClass, Options } from '../exercises/Options';
 import TileBuilder from '../exercises/TileBuilder';
-import PictureView, { ThingList } from './PictureView';
+import { miniSceneFor } from '../../lib/pictures/mini';
+import MiniPicture, { MiniThingList } from './MiniPicture';
 
 const e = sk.exercises;
 const t = e.pictures;
@@ -29,24 +30,31 @@ export function LabelsToggle() {
 /** One "Čo je na obrázku" question: picture + prompt + answer (options, Áno / Nie, tap or tiles). */
 export default function PictureQuestionView({ q, scope, result, onAnswer }: { q: PictureQuestion; scope: WordScope; result?: AnswerResult; onAnswer: (r: AnswerResult) => void }) {
   const { prefs } = useSceneData();
-  const [tapped, setTapped] = useState<string | null>(null);
+  const scene = useMemo(() => miniSceneFor(q), [q]);
+  // the thing the learner wrongly picked (tapped or named by the chosen option): red after the answer
+  const [picked, setPicked] = useState<string | null>(null);
   const answered = !!result;
   const sentenceLabel = (c: Choice) => <KoreanText segs={c.segs} end={c.end} scope={scope} className="text-lg" />;
   const tap = q.type === 'pic-tap' && !answered ? (word: string) => {
-    setTapped(word);
+    setPicked(word);
     onAnswer(checkTap(q, word));
   } : undefined;
-  const highlight = answered ? q.highlight : [];
-  const mark = q.type === 'pic-tap' && tapped && answered && tapped !== q.target ? [...q.mark, tapped] : q.mark;
+  const choose = (c: Choice) => {
+    setPicked(scene.drawn.find((d) => !q.highlight.includes(d.word) && c.segs.some((s) => s.t === d.word))?.word ?? null);
+    onAnswer(checkChoice(c));
+  };
+  const wrong = answered && !result.correct && picked ? [picked] : [];
 
   return (
     <div>
-      <PictureView placement={q.placement} labels={prefs.labels} mark={mark} highlight={highlight} onTap={tap} />
+      {q.situation && <p className="mb-2 font-medium">{q.situation}</p>}
+      <MiniPicture scene={scene} placement={q.placement} labels={prefs.labels} answered={answered} highlight={answered ? q.highlight : []} wrong={wrong} onTap={tap} />
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
         <LabelsToggle />
-        {q.mark.length > 0 && q.type === 'pic-describe' && <span className="text-sm text-indigo-700 dark:text-indigo-300">◌ {t.marked}</span>}
+        {scene.focus && !scene.pointer && <span className="text-sm text-indigo-700 dark:text-indigo-300">◌ {t.marked}</span>}
       </div>
-      <ThingList placement={q.placement} onTap={tap} disabled={answered} mark={q.mark} />
+      {wrong.length > 0 && <p className="text-sm text-slate-600 dark:text-slate-400">{t.wrongPick}</p>}
+      <MiniThingList scene={scene} placement={q.placement} onTap={tap} disabled={answered} />
 
       {q.prompt.segs.length > 0 && (
         <div className="mt-4">
@@ -57,7 +65,7 @@ export default function PictureQuestionView({ q, scope, result, onAnswer }: { q:
       )}
       {q.type === 'pic-describe' && <p className="mt-3 text-base font-medium">{q.promptSk}</p>}
 
-      {q.options && <Options options={q.options} answered={answered} onChoose={(c) => onAnswer(checkChoice(c))} label={sentenceLabel} />}
+      {q.options && <Options options={q.options} answered={answered} onChoose={choose} label={sentenceLabel} />}
       {q.type === 'pic-true' && (
         <div className="mt-4 grid grid-cols-2 gap-2">
           {[true, false].map((v) => (
