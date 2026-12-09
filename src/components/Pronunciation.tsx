@@ -23,23 +23,23 @@ export function PronunciationText({ pronunciation, alt, className }: { pronuncia
 export function RuleChips({ rules, className }: { rules: readonly RuleId[]; className?: string }) {
   if (!rules.length) return null;
   return (
-    <span className={cn('flex flex-wrap gap-1.5', className)}>
+    <span className={cn('flex flex-wrap gap-x-1.5', className)}>
       {rules.map((r) => {
         const s = ruleSection(r);
         if (!s) return null;
         return (
-          <Link
-            key={r}
-            to={rulePath(s.id)}
-            title={s.name}
-            className={cn(
-              'rounded-full px-2 py-0.5 text-xs font-medium transition',
-              r === 'voicing'
-                ? 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700'
-                : 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25',
-            )}
-          >
-            {s.chip}
+          // the link is 44 px tall, the chip inside stays small
+          <Link key={r} to={rulePath(s.id)} title={s.name} className="group inline-flex min-h-[44px] items-center">
+            <span
+              className={cn(
+                'rounded-full px-2 py-0.5 text-xs font-medium transition',
+                r === 'voicing'
+                  ? 'bg-slate-100 text-slate-500 group-hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-slate-700'
+                  : 'bg-violet-50 text-violet-700 group-hover:bg-violet-100 dark:bg-violet-500/15 dark:text-violet-300 dark:group-hover:bg-violet-500/25',
+              )}
+            >
+              {s.chip}
+            </span>
           </Link>
         );
       })}

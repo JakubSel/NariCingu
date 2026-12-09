@@ -42,7 +42,7 @@ function ThemeToggle() {
   const isDark = theme === 'dark' || (theme === 'system' && darkQuery().matches);
   return (
     <button
-      className="btn-ghost h-10 w-10 p-0"
+      className="btn-ghost h-11 w-11 p-0"
       onClick={() => updateSettings({ theme: isDark ? 'light' : 'dark' })}
       title={isDark ? 'Svetlý režim' : 'Tmavý režim'}
       aria-label="Prepnúť tmavý režim"
@@ -134,7 +134,7 @@ export default function Layout() {
     <div className="min-h-screen md:flex">
       {/* Sidebar – desktop */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white px-3 py-5 dark:border-slate-800 dark:bg-slate-900 md:flex">
-        <Link to="/" className="mb-6 flex items-center gap-2.5 px-3">
+        <Link to="/" className="mb-6 flex min-h-[44px] items-center gap-2.5 px-3">
           <span className="ko grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-lg font-bold text-white">소</span>
           <span>
             <span className="block font-bold leading-tight">NariCingu</span>
@@ -176,14 +176,14 @@ export default function Layout() {
         {/* Top bar – mobile */}
         <header className="safe-top sticky top-0 z-20 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85 md:hidden">
           <div className="flex h-14 items-center gap-2 px-4">
-            <Link to="/" className="flex items-center gap-2">
+            <Link to="/" className="flex min-h-[44px] items-center gap-2">
               <span className="ko grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 font-bold text-white">소</span>
               <span className="font-bold">NariCingu</span>
             </Link>
             <div className="ml-auto flex items-center gap-1">
               <StreakBadge />
               <ThemeToggle />
-              <Link to="/nastavenia" className="btn-ghost h-10 w-10 p-0" aria-label="Nastavenia">
+              <Link to="/nastavenia" className="btn-ghost h-11 w-11 p-0" aria-label="Nastavenia">
                 <SlidersIcon />
               </Link>
             </div>

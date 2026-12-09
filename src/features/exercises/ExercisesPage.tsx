@@ -101,7 +101,7 @@ function SetupSection({
           </h2>
           {collapsed && <p className="hidden truncate text-sm text-slate-500 md:block">{summary}</p>}
         </div>
-        <button type="button" className="btn-ghost hidden h-8 shrink-0 gap-1 px-2 text-xs md:inline-flex" aria-expanded={!collapsed} aria-controls={body} onClick={onToggle}>
+        <button type="button" className="btn-ghost hidden h-11 shrink-0 gap-1 px-2 text-xs md:inline-flex" aria-expanded={!collapsed} aria-controls={body} onClick={onToggle}>
           {collapsed ? s.expand : s.collapse}
           <Chevron open={!collapsed} />
         </button>
@@ -173,7 +173,7 @@ function TopicSection({
           const id = `topic-group-${g.id}`;
           return (
             <div key={g.id}>
-              <button type="button" className="flex min-h-[2.5rem] w-full items-center gap-2 text-left" aria-expanded={open} aria-controls={id} onClick={() => onToggleGroup(`group:${g.id}`)}>
+              <button type="button" className="flex min-h-[44px] w-full items-center gap-2 text-left" aria-expanded={open} aria-controls={id} onClick={() => onToggleGroup(`group:${g.id}`)}>
                 <Chevron open={open} />
                 <span className="label flex-1">{g.title}</span>
                 <span className={cn('text-xs tabular-nums', chosen ? 'font-semibold text-indigo-600 dark:text-indigo-400' : 'text-slate-400')}>{s.selectedOf(chosen, chips.length)}</span>
@@ -502,8 +502,8 @@ function StatsPanel() {
             const topics = (t.topics.length ? t.topics : TRAPS[t.id].topicId ? [TRAPS[t.id].topicId] : []).map(topicName).filter(Boolean).slice(0, 2);
             return (
               <li key={t.id}>
-                <details className="group rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700">
-                  <summary className="flex cursor-pointer list-none items-center gap-2 text-sm">
+                <details className="group rounded-xl border border-slate-200 px-3 py-0.5 dark:border-slate-700">
+                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-sm">
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{TRAPS[t.id].title}</span>
                       {topics.length > 0 && <span className="block text-xs text-slate-500">{topics.join(' · ')}</span>}
@@ -517,8 +517,8 @@ function StatsPanel() {
           })}
           {comprehension > 0 && (
             <li>
-              <details className="group rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-sm">
+              <details className="group rounded-xl border border-slate-200 px-3 py-0.5 dark:border-slate-700">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-sm">
                   <span className="block min-w-0 flex-1 font-medium">{e.stats.comprehension}</span>
                   <span className="chip shrink-0 tabular-nums text-amber-700 dark:text-amber-300">{e.stats.times(comprehension)}</span>
                 </summary>

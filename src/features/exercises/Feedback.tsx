@@ -136,7 +136,7 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
         spellingLinks(result).map((l) => (
           <p key={l.to} className="mt-3 text-sm">
             {l.prefix}{' '}
-            <Link to={l.to} className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link to={l.to} className="py-3.5 font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               {l.label}
             </Link>
           </p>
@@ -145,7 +145,7 @@ export default function Feedback({ q, result, scope }: { q: Question; result: An
       {topic && !wordOnly && (
         <p className="mt-3 text-sm">
           {f.topic}{' '}
-          <Link to={grammarPath(topic.id)} className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+          <Link to={grammarPath(topic.id)} className="py-3.5 font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
             {topic.title}
           </Link>
         </p>

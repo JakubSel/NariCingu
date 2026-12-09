@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import PlayButton from '../../components/PlayButton';
 import { Derivation, PronunciationText } from '../../components/Pronunciation';
 import type { Lex } from '../../lib/exercises/context';
@@ -8,13 +9,20 @@ import { sk } from '../../strings/sk';
 const WIDTH = 240;
 
 /**
+ * True inside an option button: the word is then a focusable span (a button may not contain a button) and the
+ * popover opens without choosing the option.
+ */
+export const InsideButton = createContext(false);
+
+/**
  * A word outside the chosen vocabulary: dotted underline, tap / Enter opens a small popover
  * with meaning, pronunciation and audio. Closes on Esc, outside tap, scroll or the close button.
  */
 export default function WordPopover({ text, lex }: { text: string; lex: Lex }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-  const btn = useRef<HTMLButtonElement>(null);
+  const btn = useRef<HTMLElement>(null);
+  const nested = useContext(InsideButton);
   const pop = useRef<HTMLDivElement>(null);
   const id = useId();
 
@@ -51,22 +59,41 @@ export default function WordPopover({ text, lex }: { text: string; lex: Lex }) {
   }, [open]);
 
   const p = pronounce(lex.korean);
+  const toggle = (e: { stopPropagation: () => void; preventDefault: () => void }) => {
+    // never choose the option the word is in
+    e.stopPropagation();
+    e.preventDefault();
+    setOpen((o) => !o);
+  };
+  const trigger = {
+    'aria-expanded': open,
+    'aria-controls': open ? id : undefined,
+    onClick: toggle,
+    // the vertical padding makes a 44 px tall target without moving the line (inline padding takes no room)
+    className: 'cursor-help rounded py-2 underline decoration-slate-400 decoration-dotted decoration-2 underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+  };
   return (
     <>
-      <button
-        ref={btn}
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? id : undefined}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen((o) => !o);
-        }}
-        className="cursor-help rounded underline decoration-slate-400 decoration-dotted decoration-2 underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-      >
-        {text}
-      </button>
-      {open && pos && (
+      {nested ? (
+        <span
+          ref={btn}
+          role="button"
+          tabIndex={0}
+          {...trigger}
+          onKeyDown={(e: ReactKeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') toggle(e);
+          }}
+        >
+          {text}
+        </span>
+      ) : (
+        <button ref={btn as React.RefObject<HTMLButtonElement>} type="button" {...trigger}>
+          {text}
+        </button>
+      )}
+      {open &&
+        pos &&
+        createPortal(
         <div
           ref={pop}
           id={id}
@@ -89,8 +116,9 @@ export default function WordPopover({ text, lex }: { text: string; lex: Lex }) {
           <button type="button" onClick={() => setOpen(false)} className="btn-ghost mt-2 w-full px-2 py-1.5 text-xs">
             {sk.exercises.word.close}
           </button>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }

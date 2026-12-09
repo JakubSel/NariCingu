@@ -18,8 +18,9 @@ interface Props {
 }
 
 const sizes = {
-  sm: 'h-8 w-8',
-  md: 'h-10 w-10',
+  // 44 px: the smallest comfortable tap target
+  sm: 'h-11 w-11',
+  md: 'h-11 w-11',
   lg: 'h-14 w-14',
   xl: 'h-24 w-24',
 };

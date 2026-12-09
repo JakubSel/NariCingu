@@ -45,6 +45,7 @@ import type { AnswerResult } from '../../lib/exercises/types';
 import { sk } from '../../strings/sk';
 import KoreanText from '../exercises/KoreanText';
 import TileBuilder from '../exercises/TileBuilder';
+import { InsideButton } from '../exercises/WordPopover';
 import {
   BubbleText,
   CastSmiley,
@@ -474,7 +475,9 @@ function OptionRow({ option: o, onChoose }: { option: AskChoice; onChoose: () =>
         onClick={onChoose}
         className="min-h-[44px] min-w-0 flex-1 rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-lg transition hover:border-indigo-300 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-900"
       >
-        <KoreanText segs={o.segs} end={o.end} scope={ALL_COURSE_WORDS} />
+        <InsideButton.Provider value={true}>
+          <KoreanText segs={o.segs} end={o.end} scope={ALL_COURSE_WORDS} />
+        </InsideButton.Provider>
         {tr.shown && (
           <span data-translation className="mt-0.5 block text-sm text-slate-600 dark:text-slate-300">
             {o.sk}

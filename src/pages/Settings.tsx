@@ -263,11 +263,11 @@ export default function Settings() {
         <h2 className="mb-1 font-bold">{t.about}</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {t.credits}{' '}
-          <a href="https://openmoji.org/" target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline dark:text-indigo-400">
+          <a href="https://openmoji.org/" target="_blank" rel="noreferrer" className="py-3.5 text-indigo-600 hover:underline dark:text-indigo-400">
             openmoji.org
           </a>{' '}
           ·{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline dark:text-indigo-400">
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer" className="py-3.5 text-indigo-600 hover:underline dark:text-indigo-400">
             CC BY-SA 4.0
           </a>
         </p>

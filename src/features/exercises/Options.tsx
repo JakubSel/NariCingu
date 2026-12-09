@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
+import { InsideButton } from './WordPopover';
 
 export const optionClass = (state: 'idle' | 'correct' | 'wrong' | 'dim') =>
   cn(
@@ -28,7 +29,7 @@ export function Options<C extends { correct: boolean }>({ options, answered, onC
             }}
             className={cn(optionClass(state), grid && 'text-center')}
           >
-            {label(o)}
+            <InsideButton.Provider value={true}>{label(o)}</InsideButton.Provider>
           </button>
         );
       })}

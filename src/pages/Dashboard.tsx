@@ -180,7 +180,7 @@ export default function Dashboard() {
             <h2 className="flex items-center gap-2 font-bold">
               <SparkIcon className="text-indigo-500" /> Návrh na dnes
             </h2>
-            <Link to="/denny-trening" className="text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link to="/denny-trening" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Spustiť mix →
             </Link>
           </div>
