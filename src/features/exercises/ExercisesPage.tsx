@@ -4,6 +4,7 @@ import { PageHeader } from '../../components/ui';
 import { TRAPS } from '../../data/exercises/traps';
 import { menuTopics, topicChip, topicTitle, TOPIC_MENU, visibleChips, type TopicGroupId } from '../../data/exercises/topic-menu';
 import { grammarTopic } from '../../data/grammar/topics';
+import { isTopicTaught, topicLesson, type Level } from '../../lib/level';
 import {
   COURSE_LESSONS,
   KNOWN_FILTERS,
@@ -29,7 +30,7 @@ import {
 import { categoryCounts, fillWords, lessonSamples, selectedWords, wordScope, type WordProgress } from '../../lib/exercises/words';
 import { useProgress, visit } from '../../lib/progress';
 import { ROUTES } from '../../lib/routes';
-import { useSettings } from '../../lib/settings';
+import { useLevel, useSettings } from '../../lib/settings';
 import { cn, seeded } from '../../lib/utils';
 import { sk } from '../../strings/sk';
 import Session, { type SessionSource } from './Session';
@@ -43,9 +44,11 @@ const s = e.setup;
 
 const toggle = <T,>(list: readonly T[], x: T): T[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 const lessonTag = (topicId: string) => {
-  const lesson = grammarTopic(topicId)?.lesson;
-  return lesson != null ? sk.lesson.tag(lesson) : null;
+  const lesson = topicLesson(topicId);
+  return lesson === 'extra' ? sk.level.outside : sk.lesson.tag(lesson);
 };
+/** Course lessons up to „Prebraté po lekciu“. */
+const taughtLessons = (level: Level) => COURSE_LESSONS.filter((n) => n <= level.knownLesson);
 const groupNames = (cats: readonly WordCategory[]) => cats.map((c) => s.categories[c].toLowerCase()).join(', ');
 const chipLabel = (topicId: string) => topicChip(topicId)?.label ?? topicId;
 
@@ -126,6 +129,7 @@ function SetupSection({
 function TopicSection({
   setup,
   formalVerbs,
+  level,
   missing,
   failed,
   collapsed,
@@ -135,6 +139,7 @@ function TopicSection({
 }: {
   setup: ExerciseSetup;
   formalVerbs: boolean;
+  level: Level;
   missing: Set<string>;
   failed: Set<string>;
   collapsed: ReadonlySet<string>;
@@ -142,7 +147,7 @@ function TopicSection({
   onChange: (topics: string[]) => void;
   onFill: (topicId: string) => void;
 }) {
-  const preset = (group?: TopicGroupId) => onChange(menuTopics(formalVerbs, group));
+  const preset = (group?: TopicGroupId) => onChange(menuTopics(formalVerbs, group).filter((t) => isTopicTaught(t, level)));
   return (
     <>
       <div className="mb-4 flex flex-wrap gap-2">
@@ -163,7 +168,7 @@ function TopicSection({
         {TOPIC_MENU.map((g) => {
           const chips = visibleChips(formalVerbs)(g);
           const open = !collapsed.has(`group:${g.id}`);
-          const chosen = chips.filter((c) => setup.topics.includes(c.topicId)).length;
+          const chosen = chips.filter((c) => setup.topics.includes(c.topicId) && isTopicTaught(c.topicId, level)).length;
           const id = `topic-group-${g.id}`;
           return (
             <div key={g.id}>
@@ -175,18 +180,22 @@ function TopicSection({
               {open && (
                 <div id={id} className="mt-1 grid grid-cols-2 gap-2">
                   {chips.map((c) => {
-                    const on = setup.topics.includes(c.topicId);
+                    const taught = isTopicTaught(c.topicId, level);
+                    const on = taught && setup.topics.includes(c.topicId);
                     const tag = lessonTag(c.topicId);
+                    const lesson = topicLesson(c.topicId);
                     return (
                       <Chip
                         key={c.topicId}
                         on={on}
+                        disabled={!taught}
                         onClick={() => onChange(toggle(setup.topics, c.topicId))}
                         className={cn('flex w-full items-start gap-1.5 px-2.5 text-left sm:px-3', on && missing.has(c.topicId) && '!border-amber-500')}
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block leading-snug">{c.label}</span>
                           <span className="ko block text-xs font-normal opacity-80">{c.pattern}</span>
+                          {!taught && lesson !== 'extra' && <span className="block text-xs font-normal">{sk.level.notTaught}</span>}
                         </span>
                         {tag && <span className="shrink-0 rounded-md bg-white/70 px-1 text-[10px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">{tag}</span>}
                       </Chip>
@@ -194,8 +203,9 @@ function TopicSection({
                   })}
                 </div>
               )}
+              {open && chips.some((c) => topicLesson(c.topicId) === 'extra' && !isTopicTaught(c.topicId, level)) && <p className="mt-2 text-xs text-slate-500">{sk.level.outsideHint}</p>}
               {chips
-                .filter((c) => setup.topics.includes(c.topicId) && missing.has(c.topicId))
+                .filter((c) => setup.topics.includes(c.topicId) && isTopicTaught(c.topicId, level) && missing.has(c.topicId))
                 .map((c) => (
                   <div key={c.topicId} className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200" role="status">
                     <p>
@@ -217,8 +227,9 @@ function TopicSection({
 }
 
 /** "Ktoré slovíčka": lessons (by week, theme and sample words), word groups, known filter, live count. */
-function WordsSection({ words, count, onChange }: { words: WordChoice; count: number; onChange: (w: WordChoice) => void }) {
-  const allLessons = words.lessons.length === COURSE_LESSONS.length;
+function WordsSection({ words, count, level, onChange }: { words: WordChoice; count: number; level: Level; onChange: (w: WordChoice) => void }) {
+  const taught = taughtLessons(level);
+  const allLessons = taught.every((n) => words.lessons.includes(n));
   const allCats = words.categories.length === WORD_CATEGORIES.length;
   const counts = categoryCounts(words.lessons);
   return (
@@ -231,9 +242,16 @@ function WordsSection({ words, count, onChange }: { words: WordChoice; count: nu
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {COURSE_LESSONS.map((n) => (
-          <Chip key={n} on={words.lessons.includes(n)} onClick={() => onChange({ ...words, lessons: toggle(words.lessons, n).sort((a, b) => a - b) })} className="text-left">
+          <Chip
+            key={n}
+            on={n <= level.knownLesson && words.lessons.includes(n)}
+            disabled={n > level.knownLesson}
+            onClick={() => onChange({ ...words, lessons: toggle(words.lessons, n).sort((a, b) => a - b) })}
+            className="text-left"
+          >
             <span className="block">
               {sk.lesson.tag(n)} · {sk.lesson.theme(n)}
+              {n > level.knownLesson && <span className="font-normal"> · {sk.level.notTaught}</span>}
             </span>
             <span className="ko block truncate text-xs font-normal opacity-75">{lessonSamples(n).join(', ')}…</span>
           </Chip>
@@ -354,6 +372,7 @@ function StartBar({ summary, warning, reason, blocked, onStart }: { summary: str
 function SetupForm({
   setup,
   formalVerbs,
+  level,
   count,
   missing,
   failed,
@@ -365,6 +384,7 @@ function SetupForm({
 }: {
   setup: ExerciseSetup;
   formalVerbs: boolean;
+  level: Level;
   count: number;
   missing: Set<string>;
   failed: Set<string>;
@@ -377,7 +397,7 @@ function SetupForm({
   const [collapsed, toggleCollapsed] = useCollapsed();
   const [step, setStep] = useState<SectionId>(1);
   const top = useRef<HTMLDivElement>(null);
-  const active = activeTopics(setup, formalVerbs);
+  const active = activeTopics(setup, formalVerbs, level);
   const withParticles = active.some((t) => PARTICLE_POOL_TOPICS.has(t));
   const withVerbs = active.some((t) => VERB_POOL_TOPICS.has(t));
   const withPictures = active.some((t) => PICTURE_POOL_TOPICS.has(t));
@@ -391,7 +411,7 @@ function SetupForm({
     1: active.length ? `${s.topicsN(active.length)}: ${active.slice(0, 3).map(chipLabel).join(', ')}${active.length > 3 ? '…' : ''}` : s.noTopics,
     2: [
       s.wordsN(count),
-      w.lessons.length === COURSE_LESSONS.length ? s.allLessons : w.lessons.map((n) => sk.lesson.tag(n)).join(', '),
+      taughtLessons(level).every((n) => w.lessons.includes(n)) ? s.allLessons : w.lessons.filter((n) => n <= level.knownLesson).map((n) => sk.lesson.tag(n)).join(', '),
       w.categories.length === WORD_CATEGORIES.length ? s.allCategories : w.categories.map((c) => s.categories[c]).join(', '),
       ...(w.known !== 'all' ? [s.knowns[w.known]] : []),
     ].join(' · '),
@@ -437,6 +457,7 @@ function SetupForm({
           <TopicSection
             setup={setup}
             formalVerbs={formalVerbs}
+            level={level}
             missing={missing}
             failed={failed}
             collapsed={collapsed}
@@ -445,7 +466,7 @@ function SetupForm({
             onFill={onFill}
           />,
         )}
-        {section(2, 'words', s.words, s.wordsHint, <WordsSection words={setup.words} count={count} onChange={(words) => onChange({ ...setup, words })} />)}
+        {section(2, 'words', s.words, s.wordsHint, <WordsSection words={setup.words} count={count} level={level} onChange={(words) => onChange({ ...setup, words })} />)}
         {section(3, 'kinds', s.kinds, s.kindsHint, <KindsSection setup={setup} withParticles={withParticles} withVerbs={withVerbs} withPictures={withPictures} stepsBlocked={!!blockedCommon} onChange={onChange} onSteps={onSteps} />)}
       </div>
 
@@ -537,15 +558,16 @@ function StatsPanel() {
   );
 }
 
-/** Selected topics that are available with the current settings (Formálne tvary only with the setting). */
-function activeTopics(setup: ExerciseSetup, formalVerbs: boolean): string[] {
+/** Selected topics that are available with the current settings (Formálne tvary only with the setting, only taught topics). */
+function activeTopics(setup: ExerciseSetup, formalVerbs: boolean, level: Level): string[] {
   const visible = new Set(menuTopics(formalVerbs));
-  return setup.topics.filter((t) => visible.has(t));
+  return setup.topics.filter((t) => visible.has(t) && isTopicTaught(t, level));
 }
 
 export default function ExercisesPage() {
   const data = useExerciseData();
   const settings = useSettings();
+  const level = useLevel();
   const progress = useProgress();
   const [setup, setSetup] = useState<ExerciseSetup>(data.setup);
   const [session, setSession] = useState<{ source: SessionSource; words: WordScope; key: number } | null>(null);
@@ -555,14 +577,15 @@ export default function ExercisesPage() {
   useEffect(() => visit({ key: 'exercises', title: e.title, path: ROUTES.exercises }), []);
 
   const vocabProgress = progress.items as Record<string, WordProgress>;
-  const scopeOf = (w: WordChoice) => wordScope(selectedWords(w, vocabProgress));
-  const words = useMemo(() => scopeOf(setup.words), [setup.words, vocabProgress]);
+  // lessons after „Prebraté po lekciu“ stay chosen in the setup but are left out
+  const scopeOf = (w: WordChoice) => wordScope(selectedWords({ ...w, lessons: w.lessons.filter((n) => n <= level.knownLesson) }, vocabProgress));
+  const words = useMemo(() => scopeOf(setup.words), [setup.words, vocabProgress, level.knownLesson]);
   const contextFor = (w: WordScope, rnd?: () => number) =>
-    makeContext({ words: w, names: settings.exerciseNames, unknownWords: settings.unknownWords, formalVerbs: settings.formalVerbs, rnd });
-  const active = activeTopics(setup, settings.formalVerbs);
+    makeContext({ words: w, names: settings.exerciseNames, unknownWords: settings.unknownWords, formalVerbs: settings.formalVerbs, level, rnd });
+  const active = activeTopics(setup, settings.formalVerbs, level);
   const missing = useMemo(
     () => new Set(words.size ? missingTopics(active, contextFor(words, seeded('setup'))) : active),
-    [active.join(), words, settings.exerciseNames, settings.unknownWords, settings.formalVerbs],
+    [active.join(), words, settings.exerciseNames, settings.unknownWords, settings.formalVerbs, level.knownLesson, level.extraParticles],
   );
 
   const change = (next: ExerciseSetup) => {
@@ -624,6 +647,7 @@ export default function ExercisesPage() {
           <SetupForm
             setup={setup}
             formalVerbs={settings.formalVerbs}
+            level={level}
             count={words.size}
             missing={missing}
             failed={failed}

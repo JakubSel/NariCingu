@@ -1,4 +1,5 @@
 import type { NameSet } from '../data/exercises/names';
+import { levelOf, type Level } from './level';
 import { createStore } from './store';
 
 export type Theme = 'system' | 'light' | 'dark';
@@ -17,6 +18,10 @@ export interface Settings {
   unknownWords: boolean;
   /** Formal verb forms (-ㅂ니다 / -습니다) in verb exercises – a class addition, off by default. */
   formalVerbs: boolean;
+  /** „Prebraté po lekciu“: last course lesson taught in class; null = always the latest lesson in the data. */
+  knownLesson: number | null;
+  /** „Doplnkové častice (mimo kurzu)“: particle pages from the learner's own notes may be practised. */
+  extraParticles: boolean;
 }
 
 export const settingsStore = createStore<Settings>('naricingu:settings', () => ({
@@ -29,9 +34,15 @@ export const settingsStore = createStore<Settings>('naricingu:settings', () => (
   exerciseNames: 'textbook',
   unknownWords: true,
   formalVerbs: false,
+  knownLesson: null,
+  extraParticles: false,
 }));
 
 export const useSettings = settingsStore.use;
+
+/** What the learner has covered (setting „Prebraté po lekciu“ and the extra particles switch). */
+export const useLevel = (): Level => levelOf(settingsStore.use());
+export const currentLevel = (): Level => levelOf(settingsStore.get());
 
 export function updateSettings(patch: Partial<Settings>) {
   settingsStore.set((s) => ({ ...s, ...patch }));

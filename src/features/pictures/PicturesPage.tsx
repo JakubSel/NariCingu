@@ -3,7 +3,8 @@ import { PageHeader } from '../../components/ui';
 import { LAYOUTS } from '../../data/pictures/layouts';
 import { ALL_COURSE_WORDS } from '../../lib/exercises/context';
 import { visit } from '../../lib/progress';
-import { pictureSession } from '../../lib/pictures/questions';
+import { pictureSession, pictureTypeLesson, pictureTypeTaught } from '../../lib/pictures/questions';
+import { useLevel } from '../../lib/settings';
 import { PICTURE_TYPES, type LayoutId, type PictureType } from '../../lib/pictures/types';
 import { ROUTES } from '../../lib/routes';
 import { PICTURE_LENGTHS, updatePrefs, useSceneData } from '../../lib/scenes/store';
@@ -24,12 +25,16 @@ export default function PicturesPage() {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => visit({ key: 'pictures', title: t.title, path: ROUTES.pictures }), []);
 
-  const offered = PICTURE_TYPES.filter((ty) => prefs.pictures.some((l) => LAYOUTS[l].types.includes(ty)));
+  const level = useLevel();
+  const inPictures = PICTURE_TYPES.filter((ty) => prefs.pictures.some((l) => LAYOUTS[l].types.includes(ty)));
+  // types needing untaught grammar are hidden, listed below with their week
+  const offered = inPictures.filter((ty) => pictureTypeTaught(ty, level));
+  const later = inPictures.filter((ty) => !pictureTypeTaught(ty, level));
   const usable = prefs.pictureTypes.filter((ty) => offered.includes(ty));
   const blocked = !prefs.pictures.length ? t.noPictures : !usable.length ? t.noTypes : null;
 
   const start = () => {
-    const questions = pictureSession(prefs.pictures, usable, prefs.pictureLength, Math.random);
+    const questions = pictureSession(prefs.pictures, usable, prefs.pictureLength, Math.random, level);
     if (!questions.length) return setError(t.noTypes);
     setError(null);
     setSession({ source: { kind: 'fixed', questions, startLevel: 1 }, key: Date.now() });
@@ -58,6 +63,11 @@ export default function PicturesPage() {
           </div>
         </div>
         <TypeList title={t.types} all={offered} selected={prefs.pictureTypes} onToggle={(ty: PictureType) => updatePrefs({ pictureTypes: toggle(prefs.pictureTypes, ty) })} />
+        {later.length > 0 && (
+          <p className="-mt-2 text-xs text-slate-500">
+            {sk.level.lockedTypes} {later.map((ty) => `${e.types[ty].title} (${sk.level.notTaughtFrom(sk.lesson.tag(pictureTypeLesson(ty)))})`).join(', ')}
+          </p>
+        )}
         <div>
           <h3 className="label mb-2">{t.length}</h3>
           <div className="grid grid-cols-3 gap-2">

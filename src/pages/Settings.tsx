@@ -12,6 +12,7 @@ import { progressStore, type Progress } from '../lib/progress';
 import { addLegacy, getLegacy, migrateImportedProgress } from '../lib/storage';
 import { updateSettings, useSettings, type Theme } from '../lib/settings';
 import { cn } from '../lib/utils';
+import LevelPicker from '../features/exercises/LevelPicker';
 
 function useKoreanVoices() {
   const [voices, setVoices] = useState(koreanVoices);
@@ -160,6 +161,14 @@ export default function Settings() {
 
       <section className="card mb-4 space-y-5 p-5">
         <h2 className="font-bold">{t.exercises}</h2>
+        <LevelPicker />
+        <label className="flex cursor-pointer items-center justify-between gap-3">
+          <span>
+            <span className="block text-sm font-medium">{sk.level.extra}</span>
+            <span className="block text-xs text-slate-500">{sk.level.extraHint}</span>
+          </span>
+          <input type="checkbox" checked={s.extraParticles} onChange={(e) => updateSettings({ extraParticles: e.target.checked })} className="h-5 w-5 shrink-0 accent-indigo-600" />
+        </label>
         <div>
           <div className="mb-2 text-sm font-medium" id="names-label">
             {t.names}

@@ -6,7 +6,9 @@ import { TAUGHT_ENDINGS, TAUGHT_PHRASES, TAUGHT_WORDS } from '../../data/taught.
 import vocabulary from '../../data/vocabulary.json';
 import { NAME_SETS } from '../../data/exercises/names.ts';
 import { conjugate } from '../verbs/conjugate.ts';
-import { COURSE, lexByForm, lexByRef, type Lex } from './context.ts';
+import { COURSE, lexByForm, lexByRef, taughtAt, type Lex } from './context.ts';
+import { isTopicTaught, type Level } from '../level.ts';
+import { currentLevel } from '../settings.ts';
 import type { Seg } from './types.ts';
 
 /** Indexes of segments that belong to a taught fixed phrase (이름이 뭐예요, …에 살아요, …에서 왔어요). */
@@ -68,7 +70,7 @@ const isFormOf = (text: string, head: string) => (['polite', 'formal', 'formalQu
  * Classifies every non-empty segment. `unknown` = not a course word, taught word or ending, name,
  * personal slot, nor a glossed new word – the vocabulary test fails on it.
  */
-export function classifySegs(segs: readonly Seg[], extraNames: readonly string[] = []): Token[] {
+export function classifySegs(segs: readonly Seg[], extraNames: readonly string[] = [], level: Level = currentLevel()): Token[] {
   const inPhrase = taughtPhraseSegs(segs);
   const names = new Set([...NAMES, ...extraNames]);
   const out: Token[] = [];
@@ -83,7 +85,8 @@ export function classifySegs(segs: readonly Seg[], extraNames: readonly string[]
     if (seg.join && ENDINGS.has(t)) return push('ending');
     if (inPhrase.has(at)) return push('phrase', lex);
     if (lex && !lex.extra) return push(lex.phrase ? 'phrase' : 'course', lex);
-    if (lex?.taught || TAUGHT.has(t)) return push('taught', lex);
+    // words taught on a grammar page are known once their topic is taught („Prebraté po lekciu“)
+    if (lex?.taught ? taughtAt(lex, level) : TAUGHT.has(t) && isTopicTaught(TAUGHT.get(t)!.topicId, level)) return push('taught', lex);
     const verb = COURSE_VERB_FORMS.get(t);
     if (verb) return push('course', verb);
     if (HADA_NOUNS.has(t) && /^(안|해요|합니다|합니까)$/.test(segs[at + 1]?.t ?? '')) return push('course');

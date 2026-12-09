@@ -26,7 +26,9 @@ import {
 import { makeVerbQuestion, PRACTICE_SHARE, verbPool, verbTypes as verbTypesOf, type VerbPoolItem } from './verbs.ts';
 import { shuffle } from '../utils.ts';
 import { withoutNuanceTraps } from './nuance.ts';
-import { layoutsFor, makePictureQuestion, PICTURE_TOPIC } from '../pictures/questions.ts';
+import { layoutsFor, pictureTypeTaught, PICTURE_TOPIC, taughtPictureQuestion } from '../pictures/questions.ts';
+import { limitItem } from './level-filter.ts';
+import { FULL_LEVEL, type Level } from '../level.ts';
 import { PICTURE_TYPES, type PictureType } from '../pictures/types.ts';
 
 export interface ExerciseStats {
@@ -51,13 +53,13 @@ export interface PoolEntry {
 /** Topics that have picture questions. */
 export const PICTURE_POOL_TOPICS = new Set(Object.values(PICTURE_TOPIC));
 
-/** One picture question per (picture, type) of the selected topics. */
-export function picturePool(topics: ReadonlySet<string>, rnd: () => number): PoolEntry[] {
+/** One picture question per (picture, type) of the selected topics; only types whose grammar is taught. */
+export function picturePool(topics: ReadonlySet<string>, rnd: () => number, level: Level = FULL_LEVEL): PoolEntry[] {
   const out: PoolEntry[] = [];
   for (const type of PICTURE_TYPES as readonly PictureType[]) {
-    if (!topics.has(PICTURE_TOPIC[type])) continue;
+    if (!topics.has(PICTURE_TOPIC[type]) || !pictureTypeTaught(type, level)) continue;
     for (const layout of layoutsFor(type)) {
-      const q = makePictureQuestion(type, layout, rnd);
+      const q = taughtPictureQuestion(type, layout, rnd, level);
       if (q) out.push({ item: q.item, origin: 'picture', question: q });
     }
   }
@@ -116,7 +118,7 @@ export function topicPool(topics: readonly string[], ctx: GenContext, perTopic =
   if ([...set].some((t) => PARTICLE_POOL_TOPICS.has(t)))
     for (const i of particlePool(ctx)) if (set.has(i.topicId) && hand(i)) out.push({ item: i, origin: 'particle' });
 
-  if ([...set].some((t) => PICTURE_POOL_TOPICS.has(t))) out.push(...picturePool(set, ctx.rnd));
+  if ([...set].some((t) => PICTURE_POOL_TOPICS.has(t))) out.push(...picturePool(set, ctx.rnd, ctx.level));
 
   if ([...set].some((t) => VERB_POOL_TOPICS.has(t))) {
     const pool = verbPool(ctx, { practice: true });
@@ -124,7 +126,13 @@ export function topicPool(topics: readonly string[], ctx: GenContext, perTopic =
     for (const i of pool.practice) if (set.has(i.topicId)) out.push({ item: i, origin: 'practice' });
   }
   // without a context that decides it, 은/는 ↔ 이/가 is a nuance, never a mistake (nuance.ts)
-  return out.map((e) => (e.item.kind === 'sentence' && e.origin !== 'picture' ? { ...e, item: withoutNuanceTraps(e.item) } : e));
+  const plain = out.map((e) => (e.item.kind === 'sentence' && e.origin !== 'picture' ? { ...e, item: withoutNuanceTraps(e.item) } : e));
+  // „Prebraté po lekciu“: only items whose words and grammar are taught; untaught wrong options are dropped
+  return plain.flatMap((e) => {
+    if (e.origin === 'picture') return [e];
+    const item = limitItem(e.item, ctx.level);
+    return item ? [{ ...e, item }] : [];
+  });
 }
 
 /** Selected topics that get no item from the selected words. */

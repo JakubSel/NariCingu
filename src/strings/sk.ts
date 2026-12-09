@@ -440,6 +440,23 @@ export const sk = {
     },
   },
 
+  /** „Prebraté po lekciu“ and the extra particles switch (src/lib/level.ts). */
+  level: {
+    label: 'Prebraté po lekciu',
+    option: (tag: string, theme: string) => `po ${tag} · ${theme}`,
+    latest: 'najnovšia',
+    hint: 'Vety, scénky aj obrázky použijú len gramatiku a slovíčka, ktoré ste už prebrali.',
+    notTaught: 'ešte neprebraté',
+    notTaughtFrom: (tag: string) => `od ${tag}`,
+    outside: 'mimo kurzu',
+    outsideHint: 'Častice označené „mimo kurzu“ na hodine neboli – zapneš ich v Nastaveniach (Doplnkové častice).',
+    extra: 'Doplnkové častice (mimo kurzu)',
+    extraHint: 'Častice z vlastných poznámok (의, 도, 만, (으)로, s kým, 에게 / 한테 / 께, 까지, 보다, 아 / 야), ktoré na hodine neboli. Ich stránky v Gramatike sú vždy dostupné.',
+    lockedScene: (tag: string) => `Odomkne sa po ${tag}`,
+    lockedSceneExtra: 'Potrebuje doplnkové častice',
+    lockedTypes: 'Ešte neprebraté:',
+  },
+
   settings: {
     exercises: 'Cvičenia',
     names: 'Mená v cvičeniach',

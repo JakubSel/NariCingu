@@ -7,13 +7,47 @@ import { LAYOUTS } from '../../data/pictures/layouts.ts';
 import { lexByKorean, withRefs } from '../exercises/context.ts';
 import { buildQuestion, sentenceChoices } from '../exercises/questions.ts';
 import { j, w } from '../exercises/segments.ts';
-import type { AnswerResult, Register, Seg, Sentence, SentenceItem, Slot } from '../exercises/types.ts';
+import type { AnswerResult, Register, Seg, Sentence, SentenceItem, Slot, TrapId } from '../exercises/types.ts';
+import { trapTaught } from '../exercises/level-filter.ts';
+import { needsTaught, segNeeds } from '../grammar/needs.ts';
+import { FULL_LEVEL, isTopicTaught, unlockLesson, type Level } from '../level.ts';
 import { attach, formalPresent, particle, politePresent, swappedParticle } from '../grammar/forms.ts';
 import { shuffle } from '../utils.ts';
 import { isInPicture, layoutOf, locations, occupied, placeItems, refObjects, samePos, thingAt, wordsInPicture, zoneOf } from './place.ts';
 import type { Layout, LayoutId, Placement, PictureQuestion, PictureType, Pos } from './types.ts';
 
 export type { PictureQuestion };
+
+/**
+ * Topics a question type needs before it may be asked („Prebraté po lekciu“): the position questions wait for
+ * Pozície, „Toto alebo tamto“ for the demonstratives and formal 입니다.
+ */
+export const PICTURE_NEEDS: Record<PictureType, string[]> = {
+  'pic-where': ['itda-eopda', 'location-eodi-e', 'position-nouns', 'question-words'],
+  'pic-what': ['itda-eopda', 'position-nouns', 'question-words', 'subject-i-ga'],
+  'pic-has': ['itda-eopda', 'subject-i-ga'],
+  'pic-two': ['itda-eopda', 'hago-wa-gwa', 'question-words', 'subject-i-ga'],
+  'pic-true': ['itda-eopda', 'position-nouns', 'subject-i-ga'],
+  'pic-tap': ['itda-eopda', 'position-nouns', 'question-words'],
+  'pic-describe': ['itda-eopda', 'position-nouns', 'subject-i-ga'],
+  'pic-this': ['demonstratives', 'formal-imnida', 'question-words', 'topic-eun-neun'],
+};
+
+/** May the type be asked at the level? */
+export const pictureTypeTaught = (type: PictureType, level: Level) => PICTURE_NEEDS[type].every((t) => isTopicTaught(t, level));
+
+/** Week (lesson) from which a picture type can be asked. */
+export const pictureTypeLesson = (type: PictureType) => unlockLesson(PICTURE_NEEDS[type]);
+
+/** Wrong options and tiles that test untaught grammar are left out. */
+export function limitPictureQuestion(q: PictureQuestion, level: Level): PictureQuestion {
+  const ok = (trap: TrapId | undefined, segs: Seg[]) => trapTaught(trap, level) && needsTaught(segNeeds(segs), level);
+  return {
+    ...q,
+    ...(q.options ? { options: q.options.filter((o) => o.correct || ok(o.trap, o.segs)) } : {}),
+    ...(q.tiles ? { tiles: q.tiles.filter((t) => !t.trap || ok(t.trap, [t.seg])) } : {}),
+  };
+}
 
 /** Grammar topic of each question type (statistics, feedback link, setup). */
 export const PICTURE_TOPIC: Record<PictureType, string> = {
@@ -439,14 +473,23 @@ export function checkTap(q: PictureQuestion, tapped: string): AnswerResult {
  * A session of the Obrázky page: (picture, type) pairs rotate in shuffled rounds, so every chosen picture
  * and type comes up evenly.
  */
-export function pictureSession(layouts: readonly LayoutId[], types: readonly PictureType[], length: number, rnd: () => number): PictureQuestion[] {
-  const combos = layouts.flatMap((l) => LAYOUTS[l].types.filter((t) => types.includes(t)).map((t) => [l, t] as const));
+/** A question of a taught type, without untaught distractors; null when too few options are left. */
+export function taughtPictureQuestion(type: PictureType, layout: LayoutId, rnd: () => number, level: Level): PictureQuestion | null {
+  if (!pictureTypeTaught(type, level)) return null;
+  const q = makePictureQuestion(type, layout, rnd);
+  if (!q) return null;
+  const limited = limitPictureQuestion(q, level);
+  return limited.options && limited.options.length < 2 ? null : limited;
+}
+
+export function pictureSession(layouts: readonly LayoutId[], types: readonly PictureType[], length: number, rnd: () => number, level: Level = FULL_LEVEL): PictureQuestion[] {
+  const combos = layouts.flatMap((l) => LAYOUTS[l].types.filter((t) => types.includes(t) && pictureTypeTaught(t, level)).map((t) => [l, t] as const));
   const out: PictureQuestion[] = [];
   let order: (typeof combos)[number][] = [];
   for (let guard = 0; out.length < length && combos.length && guard < length * 6; guard++) {
     if (!order.length) order = shuffle(combos, rnd);
     const [l, t] = order.shift()!;
-    const q = makePictureQuestion(t, l, rnd);
+    const q = taughtPictureQuestion(t, l, rnd, level);
     if (q) out.push(q);
   }
   return out;

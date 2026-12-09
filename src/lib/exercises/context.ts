@@ -5,6 +5,8 @@ import { WORD_TAGS, type WordTag } from '../../data/exercises/lexicon.ts';
 import { NAME_SETS, type NameSet, type Person } from '../../data/exercises/names.ts';
 import { TAUGHT_WORDS } from '../../data/taught.ts';
 import vocabulary from '../../data/vocabulary.json';
+import { FULL_LEVEL, isTopicTaught, type Level } from '../level.ts';
+import { currentLevel } from '../settings.ts';
 import type { ExerciseType, ParticleType, PictureType, Seg, SyllableLevel, VerbType } from './types.ts';
 
 export const SESSION_LENGTHS = [10, 15, 20] as const;
@@ -150,12 +152,15 @@ export const isContentWord = (l: Lex) => !l.extra && l.tags.length > 0;
 export type WordScope = ReadonlySet<string>;
 export const ALL_COURSE_WORDS: WordScope = new Set(COURSE.map((l) => l.ref));
 
-/** Is the word outside the chosen vocabulary (extra word, or course word that is not selected)? */
-export function isOutOfScope(ref: string | undefined, words: WordScope): boolean {
+/** Is a word taught on a grammar page known at the level (위, 앞 … only after Pozície)? */
+export const taughtAt = (l: Lex, level: Level) => !!l.taught && isTopicTaught(l.taught, level);
+
+/** Is the word outside the chosen vocabulary (extra word, course word that is not selected, or not taught yet)? */
+export function isOutOfScope(ref: string | undefined, words: WordScope, level: Level = currentLevel()): boolean {
   if (!ref) return false;
   const l = lexByRef(ref);
-  if (!l || l.taught || l.phrase) return false;
-  return l.extra || !words.has(ref);
+  if (!l || taughtAt(l, level) || l.phrase) return false;
+  return l.extra || !words.has(ref) || (l.lesson !== null && l.lesson > level.knownLesson);
 }
 
 export interface GenContext {
@@ -166,18 +171,23 @@ export interface GenContext {
   words: WordScope;
   /** Highest lesson the learner is assumed to know (grammar of earlier lessons may appear in sentences). */
   knownLesson: number;
+  /** What the learner has covered: only taught grammar and taught words are used. */
+  level: Level;
   /** Setting "Formálne tvary slovies": formal verb forms (-ㅂ니다 / -습니다) in verb exercises. */
   formalVerbs: boolean;
 }
 
-export function makeContext(opts: { words?: WordScope; names: NameSet; unknownWords: boolean; formalVerbs?: boolean; knownLesson?: number; rnd?: () => number }): GenContext {
+export function makeContext(opts: { words?: WordScope; names: NameSet; unknownWords: boolean; formalVerbs?: boolean; level?: Level; knownLesson?: number; rnd?: () => number }): GenContext {
+  // `knownLesson` alone (tests): that lesson with everything else unlocked
+  const level = opts.level ?? (opts.knownLesson !== undefined ? { ...FULL_LEVEL, knownLesson: opts.knownLesson } : FULL_LEVEL);
   return {
     rnd: opts.rnd ?? Math.random,
     people: NAME_SETS[opts.names],
     unknownWords: opts.unknownWords,
     words: opts.words ?? ALL_COURSE_WORDS,
-    // the setup is chosen by topic, not by lesson: the learner knows the grammar of all lessons in the app
-    knownLesson: opts.knownLesson ?? Math.max(...COURSE_LESSONS),
+    // the setup is chosen by topic and words; „Prebraté po lekciu“ limits grammar and words
+    knownLesson: level.knownLesson,
+    level,
     formalVerbs: opts.formalVerbs ?? false,
   };
 }
@@ -198,8 +208,8 @@ export class Picker {
 
   /** A word with `tag` (null = any tag) that passes `filter`. */
   word(tag: WordTag | null, filter: (l: Lex) => boolean = () => true, opts: { allowExtra?: boolean } = {}): Lex | undefined {
-    const ok = (l: Lex) => (tag === null || l.tags.includes(tag)) && !this.used.has(l.korean) && filter(l);
-    const course = COURSE.filter((l) => ok(l) && this.ctx.words.has(l.ref));
+    const ok = (l: Lex) => (tag === null || l.tags.includes(tag)) && !this.used.has(l.korean) && filter(l) && (!l.taught || taughtAt(l, this.ctx.level));
+    const course = COURSE.filter((l) => ok(l) && this.ctx.words.has(l.ref) && (l.lesson ?? 0) <= this.ctx.knownLesson);
     const extraAllowed = (opts.allowExtra ?? true) && this.ctx.unknownWords && !this.extraUsed;
     const extra = extraAllowed ? EXTRA.filter(ok) : [];
     const useExtra = extra.length > 0 && (course.length === 0 || this.ctx.rnd() < EXTRA_CHANCE);

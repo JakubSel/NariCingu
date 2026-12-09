@@ -5,15 +5,16 @@ import { sk } from '../../strings/sk';
 
 const e = sk.exercises;
 
-export function Chip({ on, onClick, children, className }: { on: boolean; onClick: () => void; children: ReactNode; className?: string }) {
+export function Chip({ on, onClick, children, className, disabled }: { on: boolean; onClick: () => void; children: ReactNode; className?: string; disabled?: boolean }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
+      disabled={disabled}
       className={cn(
-        'rounded-xl border-2 px-3 py-2 text-sm font-semibold transition',
-        on ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300',
+        'min-h-[44px] rounded-xl border-2 px-3 py-2 text-sm font-semibold transition',
+        disabled ? 'cursor-not-allowed border-dashed border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-500' : on ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300',
         className,
       )}
     >

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { ROUTES } from '../../lib/routes';
 import { cn } from '../../lib/utils';
 import { sk } from '../../strings/sk';
+import LevelPicker from './LevelPicker';
 
 const t = sk.exercises.tabs;
 const TABS = [
@@ -10,10 +11,11 @@ const TABS = [
   { to: ROUTES.pictures, label: t.pictures, end: false },
 ];
 
-/** Vety · Scénky · Obrázky – the three kinds of exercises. */
+/** Vety · Scénky · Obrázky – the three kinds of exercises – and „Prebraté po lekciu“ under them. */
 export default function ExerciseTabs() {
   return (
-    <nav aria-label={t.label} className="mb-5 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/70">
+    <>
+    <nav aria-label={t.label} className="mb-3 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/70">
       {TABS.map((tab) => (
         <NavLink
           key={tab.to}
@@ -30,5 +32,7 @@ export default function ExerciseTabs() {
         </NavLink>
       ))}
     </nav>
+    <LevelPicker className="mb-5 rounded-2xl border border-slate-200 px-3 py-2 dark:border-slate-700" hint={false} />
+    </>
   );
 }
